@@ -1,0 +1,29 @@
+<section class="section product-intro" aria-labelledby="architecture-title">
+  <h1 id="architecture-title">How Inframan runs <em>in your cloud</em></h1>
+  <p>See what lives in your AWS account or Google Cloud project, how the Inframan control plane connects to it, and what happens between a Git push and production.</p>
+  <div class="product-actions"><a class="btn primary" href="/book-a-demo/">Book a demo</a><a class="btn" href="/docs/">Read the visual guide</a><a class="btn" href="/features/">Browse features</a></div>
+</section>
+<section class="section diagram-section">
+  <!-- ARCHITECTURE_DIAGRAM -->
+  <div class="architecture-notes">
+    <div><h2>What stays in your account</h2><p>Your workloads, container registry, secrets, and monitoring stores run in your cloud. The cloud provider bills you for the resources in that account.</p></div>
+    <div><h2>How changes are made</h2><p>The Inframan instance can run on a VM in your project or on Inframan hosting. Its workers make changes through Temporal workflows using scoped cloud access that you can revoke.</p></div>
+    <div><h2>Where zero trust applies</h2><p>Eligible Google Cloud infrastructures can enable network policy and service-to-service mutual TLS at creation. Review the mode and network requirements before choosing this setup.</p><a href="/security/">Security and access</a></div>
+  </div>
+</section>
+<section class="section diagram-section" id="releases">
+  <!-- RELEASE_DIAGRAM -->
+  <p class="diagram-followup"><a href="/application-deployment/">Explore application deployment</a></p>
+</section>
+<section class="section diagram-section" id="telemetry">
+  <!-- TELEMETRY_DIAGRAM -->
+  <p class="diagram-followup"><a href="/observability/">Explore observability</a></p>
+</section>
+<section class="section product-related">
+  <h2>Deploy into your account</h2>
+  <div class="product-actions">
+    <a class="btn" href="/aws/">Explore AWS</a>
+    <a class="btn" href="/google-cloud/">Explore Google Cloud</a>
+    <a class="btn" href="/docs/provision/landing-zone/">Component reference</a>
+  </div>
+</section>

@@ -1,0 +1,134 @@
+<p>This guide takes you from nothing to an application running on your own infrastructure, reachable over HTTPS on your own domain. Most of the time is spent waiting for the cluster to be created.</p>
+<h2 id="before-you-begin">Before you begin</h2>
+<p>You need:</p>
+<ul>
+<li>An Inframan console you can sign in to, with the <strong>Admin</strong> role. If your team uses a hosted console, an Admin invites you by email.</li>
+<li>A Google Cloud project with billing enabled, or an AWS account, where you can create IAM roles.</li>
+<li>A GitHub repository with a <code>Dockerfile</code> that starts a web server. No app handy? See <a href="#a-sample-app">A sample app</a>.</li>
+<li>A domain or subdomain whose DNS you control, such as <code>hello.example.com</code>.</li>
+</ul>
+<h2 id="1-connect-your-cloud-account">1. Connect your cloud account</h2>
+<ol>
+<li>
+<p>Go to <strong>Settings</strong> → <strong>Cloud accounts</strong> and click <strong>Add cloud account</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-cloud-accounts-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-cloud-accounts-1.webp" alt="The Cloud accounts settings page with Add cloud account boxed" loading="lazy" decoding="async"></a><figcaption>The Cloud accounts settings page with Add cloud account boxed</figcaption></figure>
+</li>
+<li>
+<p>Enter a name, choose the cloud, and enter the project ID or AWS account ID. Click <strong>Continue</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-cloud-accounts-2.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-cloud-accounts-2.webp" alt="The Add a cloud account dialog with the name production and the project ID acme-prod-4821 filled in, and Continue boxed" loading="lazy" decoding="async"></a><figcaption>The Add a cloud account dialog with the name production and the project ID acme-prod-4821 filled in, and Continue boxed</figcaption></figure>
+</li>
+<li>
+<p>Copy the script, run it in Cloud Shell or AWS CloudShell, then click <strong>Verify</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-3.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-3.webp" alt="The account's setup dialog with Copy script and Verify boxed" loading="lazy" decoding="async"></a><figcaption>The account's setup dialog with Copy script and Verify boxed</figcaption></figure>
+</li>
+</ol>
+<p>The account turns <strong>verified</strong>. Details: <a href="/docs/provision/cloud-accounts/">Connect a cloud account</a>.</p>
+<h2 id="2-create-an-infrastructure">2. Create an infrastructure</h2>
+<ol>
+<li>
+<p>Go to <strong>Infrastructures</strong> and click <strong>New Infrastructure</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-create-infrastructure-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-create-infrastructure-1.webp" alt="The Infrastructure page with New Infrastructure boxed" loading="lazy" decoding="async"></a><figcaption>The Infrastructure page with New Infrastructure boxed</figcaption></figure>
+</li>
+<li>
+<p>Choose the cloud account, enter a name, and pick a region. The defaults are fine for everything else.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-create-infrastructure-5.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-create-infrastructure-5.webp" alt="The Configure Your Infrastructure form with Infrastructure name filled in as staging and the Region selector boxed" loading="lazy" decoding="async"></a><figcaption>The Configure Your Infrastructure form with Infrastructure name filled in as staging and the Region selector boxed</figcaption></figure>
+</li>
+<li>
+<p>Click <strong>Provision cluster</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-create-infrastructure-8.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-create-infrastructure-8.webp" alt="The bottom of the form with Provision cluster boxed" loading="lazy" decoding="async"></a><figcaption>The bottom of the form with Provision cluster boxed</figcaption></figure>
+</li>
+<li>
+<p>When the page says <strong>Provisioning is paused for one setup</strong>, run the script it shows and click <strong>Verify</strong>.</p>
+</li>
+</ol>
+<p>Provisioning usually takes 10 to 15 minutes. Carry on with the next two steps while it runs. Details: <a href="/docs/provision/create-infrastructure/">Create an infrastructure</a>.</p>
+<h2 id="3-connect-github">3. Connect GitHub</h2>
+<ol>
+<li>
+<p>Go to <strong>Settings</strong> → <strong>GitHub</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-7.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-7.webp" alt="The settings sidebar with GitHub boxed, opening the GitHub authentication page" loading="lazy" decoding="async"></a><figcaption>The settings sidebar with GitHub boxed, opening the GitHub authentication page</figcaption></figure>
+</li>
+<li>
+<p>Click <strong>Connect Personal Account</strong>, or <strong>Connect Organization</strong> for a GitHub organization.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-8.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-8.webp" alt="The GitHub authentication page with Connect Personal Account and Connect Organization boxed" loading="lazy" decoding="async"></a><figcaption>The GitHub authentication page with Connect Personal Account and Connect Organization boxed</figcaption></figure>
+</li>
+<li>
+<p>Create the app on GitHub, then install it on your repository.</p>
+</li>
+</ol>
+<p>Details: <a href="/docs/deploy/connect-github/">Connect GitHub</a>.</p>
+<h2 id="4-point-your-domain-at-the-infrastructure">4. Point your domain at the infrastructure</h2>
+<p>Once the infrastructure is <strong>Ready</strong>:</p>
+<ol>
+<li>
+<p>Open it, then <strong>Settings</strong> → <strong>Domains</strong>. Copy the load balancer's IP address.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-9.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-9.webp" alt="The infrastructure's Domains settings with Domains and the network load balancer's IP address boxed" loading="lazy" decoding="async"></a><figcaption>The infrastructure's Domains settings with Domains and the network load balancer's IP address boxed</figcaption></figure>
+</li>
+<li>
+<p>At your DNS provider, create an <strong>A record</strong> for your domain pointing at that IP. On AWS there's an IP per zone: create a record for each.</p>
+</li>
+<li>
+<p>Back on <strong>Domains</strong>, enter your domain and add it.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-10.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-10.webp" alt="The add-domain form with hello.example.com in the Domain field and Add domain boxed" loading="lazy" decoding="async"></a><figcaption>The add-domain form with hello.example.com in the Domain field and Add domain boxed</figcaption></figure>
+</li>
+<li>
+<p>Wait for it to turn <strong>active</strong>. That's your Let's Encrypt certificate being issued.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-11.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-11.webp" alt="A domain on the Domains list with its active status boxed" loading="lazy" decoding="async"></a><figcaption>A domain on the Domains list with its active status boxed</figcaption></figure>
+</li>
+</ol>
+<p>Details: <a href="/docs/deploy/domains/">Custom domains</a>.</p>
+<h2 id="5-deploy-the-repository">5. Deploy the repository</h2>
+<ol>
+<li>
+<p>Go to <strong>Deployments</strong>, click <strong>Deploy</strong>, and on <strong>New deployment</strong> choose <strong>Repository</strong>.</p>
+</li>
+<li>
+<p>Pick your GitHub account, repository and branch.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-13.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-13.webp" alt="The repository form with the GitHub account, repository and branch fields boxed, a repository picked" loading="lazy" decoding="async"></a><figcaption>The repository form with the GitHub account, repository and branch fields boxed, a repository picked</figcaption></figure>
+</li>
+<li>
+<p>Check the deployment's name. Leave the pipelines selected.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-14.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-14.webp" alt="The repository form with the application name and the selected pipelines boxed" loading="lazy" decoding="async"></a><figcaption>The repository form with the application name and the selected pipelines boxed</figcaption></figure>
+</li>
+<li>
+<p>On your service's card, choose your domain under <strong>Domain</strong>, and check the <strong>Port</strong> your server listens on.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-15.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-15.webp" alt="A service card with a domain chosen and the Port field boxed" loading="lazy" decoding="async"></a><figcaption>A service card with a domain chosen and the Port field boxed</figcaption></figure>
+</li>
+<li>
+<p>Click <strong>Configure</strong>, open <strong>Scaling</strong>, and choose <strong>Resource-based (HPA)</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-16.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-16.webp" alt="The service's configure panel with the Scaling tab and Resource-based (HPA) boxed" loading="lazy" decoding="async"></a><figcaption>The service's configure panel with the Scaling tab and Resource-based (HPA) boxed</figcaption></figure>
+</li>
+<li>
+<p>Click <strong>Open PR</strong>, choose the base branch, and create the pull request.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-17.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-17.webp" alt="The bottom of the repository form with Open PR boxed" loading="lazy" decoding="async"></a><figcaption>The bottom of the repository form with Open PR boxed</figcaption></figure>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-18.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-18.webp" alt="The Create config PR dialog with the default base branch and Create PR boxed" loading="lazy" decoding="async"></a><figcaption>The Create config PR dialog with the default base branch and Create PR boxed</figcaption></figure>
+</li>
+</ol>
+<p>Inframan opens a pull request that adds <code>inframan.yaml</code> to your repository. Details: <a href="/docs/deploy/create-application/">Deploy a repository</a>.</p>
+<h2 id="6-merge-and-watch-it-ship">6. Merge, and watch it ship</h2>
+<p>Merge the pull request. The merge is a push, so it starts your first release.</p>
+<p>Open the deployment's <strong>Releases</strong> tab to follow it: clone, build, deploy. When it's done, open <code>https://&lt;your-domain&gt;</code>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-19.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-19.webp" alt="An application's Releases tab with its Deployments view boxed, each release with its status" loading="lazy" decoding="async"></a><figcaption>An application's Releases tab with its Deployments view boxed, each release with its status</figcaption></figure>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/app-overview.webp"><img src="https://www.inframan.cloud/shots/docs/app-overview.webp" alt="An application: its last release (revision 198, 14 services), a right-sizing hint, and every service with the commit it serves" loading="lazy" decoding="async"></a><figcaption>An application: its last release (revision 198, 14 services), a right-sizing hint, and every service with the commit it serves</figcaption></figure>
+<h2 id="what-you-have-now">What you have now</h2>
+<ul>
+<li>A Kubernetes cluster in your account, with an ingress, automatic TLS, a registry and a monitoring stack.</li>
+<li>A deployment that releases on every push, as numbered <a href="/docs/deploy/revisions/">revisions</a> you can roll back.</li>
+<li>Metrics, logs and alerts for it, under <strong>Observability</strong>. See <a href="/docs/monitor/overview/">Monitor</a>.</li>
+</ul>
+<h2 id="next-steps">Next steps</h2>
+<div class="manual-component"><div class="manual-card"><strong><a href="/docs/provision/add-ons/postgresql/">Add a database</a></strong><p>Install PostgreSQL and connect it to your service in one line.</p></div><div class="manual-card"><strong><a href="/docs/get-started/ai-assistants/">Connect an AI assistant</a></strong><p>Let Claude or Cursor deploy, debug and read your logs with your permissions.</p></div><div class="manual-card"><strong><a href="/docs/deploy/inframan-yaml/">Tune inframan.yaml</a></strong><p>Scaling, resources, health checks, secrets and per-environment settings.</p></div><div class="manual-card"><strong><a href="/docs/optimize/overview/">Save money</a></strong><p>Scale to zero, sleep at night, and right-size what you run.</p></div></div>
+<h2 id="a-sample-app">A sample app</h2>
+<p>A minimal Node.js server and <code>Dockerfile</code>, if you need something to deploy:</p>
+<div class="manual-component"><pre><code class="language-js"><span>const</span> http = <span>require</span>(<span>"http"</span>);
+<span>const</span> port = process.<span>env</span>.<span>PORT</span> || <span>8080</span>;
+http
+  .<span>createServer</span>(<span>(<span>req, res</span>) =&gt;</span> res.<span>end</span>(<span>"Hello from Inframan\n"</span>))
+  .<span>listen</span>(port, <span>() =&gt;</span> <span>console</span>.<span>log</span>(<span>`listening on <span>${port}</span>`</span>));
+</code></pre><pre><code class="language-dockerfile"><span>FROM</span> node:<span>22</span>-alpine
+<span>WORKDIR</span><span> /app</span>
+<span>COPY</span><span> server.js .</span>
+<span>CMD</span><span> [<span>"node"</span>, <span>"server.js"</span>]</span>
+</code></pre></div>
+<p>Set the service's <strong>Port</strong> to <code>8080</code>.</p>
+

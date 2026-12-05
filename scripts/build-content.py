@@ -1,0 +1,683 @@
+#!/usr/bin/env python3
+"""Render editorial/product content, shared navigation, blog, and RSS. No dependencies."""
+import html
+import json
+import math
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+import xml.etree.ElementTree as ET
+from email.utils import format_datetime
+from urllib.parse import urlencode
+from manual_docs import render_manual
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / 'dist'
+ORIGIN = 'https://getinframan.online'
+GOOGLE_TAG = '''<!-- Google Tag Manager -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KHB7TK94"></script>
+<!-- End Google Tag Manager -->'''
+PUBLISHED = '2026-11-01'
+PAGES = json.loads((ROOT / 'content/pages.json').read_text())
+PRICING = json.loads((ROOT / 'content/pricing.json').read_text())
+ARTICLES = json.loads((ROOT / 'content/articles.json').read_text())
+FAQS = json.loads((ROOT / 'content/faq.json').read_text())
+pricing_rates = {rate['id']: rate for rate in PRICING['rates']}
+compute = pricing_rates['vcpu']
+memory = pricing_rates['ram']
+for item in FAQS:
+    if item['id'] == 'pricing':
+        item['answer'] = item['answer'].format(
+            vcpu_minute=compute['perMinute'], ram_minute=memory['perMinute']
+        )
+
+ARTICLES = [json.loads(path.read_text()) for path in sorted((ROOT / 'content/posts').glob('*.json'))] + ARTICLES
+LABELS = {f"/{p['slug']}/":p['label'] for p in PAGES}
+LABELS.update({'/pricing/':'Pricing','/faq/':'Frequently asked questions','/features/':'Features','/architecture/':'Architecture','/roadmap/':'Roadmap','/managed-cloud/':'Managed cloud','/cloud-automation/':'Cloud automation','/for-engineering-leaders/':'For engineering leaders','/how-to-connect/':'Deployment quickstart','/blog/':'Engineering blog','/book-a-demo/':'Book a demo'})
+LABELS.update({'/docs/': 'Documentation', '/no-marketing/': 'Plaintext briefing', '/compare/': 'Compare your options'})
+LABELS.update({f"/blog/{article['slug']}/": article['title'] for article in ARTICLES})
+LABELS.update({
+    f"/docs/{chapter['slug']}/": chapter['title']
+    for chapter in json.loads((ROOT / 'content/docs/reference/index.json').read_text())
+})
+for a in ARTICLES:
+    a['published'] = a.get('published', PUBLISHED)
+    text = ' '.join(re.sub('<[^>]*>', ' ', s['html']) for s in a['sections'])
+    a['words'] = len(text.split())
+    a['minutes'] = max(1, math.ceil(a['words'] / 200))
+ARTICLES.sort(key=lambda article: article.get('seriesDate', article['published']), reverse=True)
+
+def esc(value):
+    return html.escape(str(value), quote=True)
+
+def link(url, text, cls=''):
+    extra = ' target="_blank" rel="noopener"' if url.startswith('https://') else ''
+    return f'<a href="{esc(url)}" class="{cls}"{extra}>{text}</a>'
+
+def brand(*, lazy=False):
+    loading = "lazy" if lazy else "eager"
+    return f'<a class="brand" href="/" aria-label="Inframan home"><img class="brand-logo" src="/assets/inframan-mark.webp" alt="" width="48" height="48" loading="{loading}" decoding="async"><span class="brand-wordmark">inframan</span></a>'
+
+def mode_link(path):
+    if path == '/no-marketing/':
+        return '<a class="nav-mode" href="/">Full website</a>'
+    return '<a class="nav-mode" href="/no-marketing/">No marketing</a>'
+
+def header(path):
+    if path == '/no-marketing/':
+        return '<header class="site-header"><nav class="frame nav briefing-nav" aria-label="Main navigation">'+brand()+mode_link(path)+'</nav></header>'
+    items = [
+        ('/platform/', 'Platform'), ('/features/', 'Features'), ('/compare/', 'Compare'),
+        ('/blog/', 'Blog'), ('/pricing/', 'Pricing'), ('/docs/', 'Docs')
+    ]
+    links = ''
+    for url, label in items:
+        active = path == url or (url in ('/blog/', '/docs/') and path.startswith(url))
+        current = ' aria-current="page"' if active else ''
+        links += f'<a href="{url}"{current}>{label}</a>'
+    sign_in = '<a class="nav-signin" href="https://dashboard.inframan.cloud/login">Sign in</a>'
+    start = '<a class="btn primary nav-cta" href="/how-to-connect/#staging">Start staging</a>'
+    menu = '<button class="menu-toggle" type="button" aria-controls="navlinks" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true">☰</span></button>'
+    return (
+        '<header class="site-header"><nav class="frame nav" aria-label="Main navigation">'
+        + brand() + '<div class="navlinks" id="navlinks">' + links
+        + '<a class="mobile-nav-cta" href="/book-a-demo/">Book a walkthrough</a></div>'
+        + sign_in + start + menu + '</nav></header>'
+    )
+
+
+def booking_header():
+    return '<header class="site-header"><nav class="frame booking-nav" aria-label="Booking navigation">'+brand()+'<a class="booking-home-link" href="/">← Back to website</a>'+'</nav></header>'
+
+def footer(extra=""):
+    groups = [
+      ('PLATFORM',[('/platform/','Overview'),('/features/','Features'),('/architecture/','Architecture'),('/application-deployment/','Application deployment'),('/kubernetes-management/','Kubernetes management'),('/observability/','Observability'),('/cloud-cost-optimization/','Cloud cost optimization'),('/ai-devops/','AI assistant workflows')]),
+      ('SOLUTIONS',[('/managed-cloud/','Managed cloud'),('/cloud-automation/','Cloud automation'),('/google-cloud/','Google Cloud'),('/aws/','AWS'),('/for-engineering-leaders/','For engineering leaders'),('/compare/','Compare your options')]),
+      ('RESOURCES',[('/faq/','FAQ'),('/roadmap/','Roadmap'),('/blog/','Engineering blog'),('/how-to-connect/','Deployment quickstart'),('/docs/','Visual documentation'),('/blog/feed.xml','RSS feed ↗')]),
+      ('COMPANY',[('/about/','About Inframan'),('/pricing/','Pricing'),('/security/','Security & access'),('/book-a-demo/','Book a demo'),('mailto:naman@inframan.cloud','naman@inframan.cloud'),('https://www.linkedin.com/company/inframan-hq/','LinkedIn ↗'),('/no-marketing/','Plaintext briefing')])
+    ]
+    body = ''.join('<div><span class="mono">'+name+'</span>'+''.join(link(u,esc(t)) for u,t in items)+'</div>' for name,items in groups)
+    return '<footer class="frame footer"><div class="footer-top"><div class="footer-identity">'+brand(lazy=True)+'<p>Cloud operations, connected.<br>Engineering time, protected.</p></div><div class="footer-groups">'+body+'</div></div>'+extra+'<div class="footer-bottom mono"><span>INFRAMAN · MANAGED CLOUD OPERATIONS IN YOUR ACCOUNT</span><span>© <span id="year">2026</span> INFRAMAN</span></div></footer>'
+
+def head(path, title, description, crumbs, article=None, listing=False):
+    url = ORIGIN + path
+    theme = 'light' if path.startswith('/blog/') else 'dark'
+    theme_color = '#faf7ff' if theme == 'light' else '#211632'
+    social_image = ORIGIN + (article.get('socialImage', '/assets/inframan-social.png') if article else '/assets/inframan-social.png')
+    social_alt = article.get('socialAlt', 'Inframan: managed cloud and cloud automation in your own account') if article else 'Inframan: managed cloud and cloud automation in your own account'
+    org = {'@type':'Organization','@id':ORIGIN+'/#organization','name':'Inframan','url':ORIGIN+'/','sameAs':['https://www.inframan.cloud/'],'logo':{'@type':'ImageObject','url':ORIGIN+'/assets/inframan-logo.png','width':193,'height':193},'email':'naman@inframan.cloud'}
+    web = {'@type':'WebSite','@id':ORIGIN+'/#website','name':'Inframan','url':ORIGIN+'/','publisher':{'@id':org['@id']},'inLanguage':'en'}
+    page = {'@type':'WebPage','@id':url+'#webpage','url':url,'name':title,'description':description,'isPartOf':{'@id':web['@id']},'publisher':{'@id':org['@id']},'inLanguage':'en','breadcrumb':{'@id':url+'#breadcrumb'},'primaryImageOfPage':{'@type':'ImageObject','url':ORIGIN+'/assets/inframan-social.png','width':1200,'height':630}}
+    breadcrumb = {'@type':'BreadcrumbList','@id':url+'#breadcrumb','itemListElement':[{'@type':'ListItem','position':i+1,'name':name,'item':ORIGIN+u} for i,(u,name) in enumerate([('/','Inframan')]+crumbs)]}
+    graph = [org,web,page,breadcrumb]
+    page['primaryImageOfPage']['url'] = social_image
+    if not crumbs:
+        page.pop('breadcrumb')
+        graph = [org,web,page]
+    if path.startswith('/docs/') and path != '/docs/':
+        guide_id = url + '#guide'
+        page['mainEntity'] = {'@id': guide_id}
+        graph.append({
+            '@type': 'TechArticle', '@id': guide_id, 'headline': title.split(' | ')[0],
+            'description': description, 'url': url,
+            'mainEntityOfPage': {'@id': page['@id']}, 'author': {'@id': org['@id']},
+            'publisher': {'@id': org['@id']}, 'inLanguage': 'en'
+        })
+    faq_items = {'/faq/': FAQS, '/pricing/': PRICING['faq']}.get(path)
+    if faq_items:
+        page['@type'] = ['WebPage', 'FAQPage']
+        page['mainEntity'] = [
+            {'@type': 'Question', '@id': f"{url}#{item['id']}", 'name': item['question'],
+             'acceptedAnswer': {'@type': 'Answer', 'text': item['answer']}}
+            for item in faq_items
+        ]
+    if article:
+        graph.append({'@type':'BlogPosting','@id':url+'#article','headline':article['title'],'description':description,'url':url,'mainEntityOfPage':{'@id':page['@id']},'datePublished':article['published'],'author':{'@id':org['@id']},'publisher':{'@id':org['@id']},'articleSection':article['category'],'wordCount':article['words'],'inLanguage':'en','image':[social_image]})
+        if article.get('modified'):
+            graph[-1]['dateModified'] = article['modified']
+    if article and article.get('variant') == 'field-guide':
+        page['mainEntity'] = {'@id': url + '#article'}
+        graph[-1]['abstract'] = article['dek']
+        graph[-1]['hasPart'] = [
+            {'@type': 'WebPageElement', 'name': section['title'], 'url': url + '#' + section['id']}
+            for section in article['sections']
+        ]
+    if listing:
+        graph.append({'@type':'ItemList','name':'Inframan engineering articles','itemListElement':[{'@type':'ListItem','position':i+1,'url':ORIGIN+'/blog/'+a['slug']+'/','name':a['title']} for i,a in enumerate(ARTICLES)]})
+    metas = {'og:site_name':'Inframan','og:type':'article' if article else 'website','og:url':url,'og:title':title,'og:description':description,'og:image':ORIGIN+'/assets/inframan-social.png','og:image:width':'1200','og:image:height':'630','og:image:alt':'Inframan: managed cloud and cloud automation in your own account','twitter:card':'summary_large_image','twitter:title':title,'twitter:description':description,'twitter:image':ORIGIN+'/assets/inframan-social.png','twitter:image:alt':'Inframan: managed cloud and cloud automation in your own account'}
+    metas.update({'og:image':social_image,'twitter:image':social_image,'og:image:alt':social_alt,'twitter:image:alt':social_alt})
+    metahtml = ''.join(f'<meta '+('property' if k.startswith('og:') else 'name')+f'="{k}" content="{esc(v)}">' for k,v in metas.items())
+    if article:
+        metahtml += f'<meta property="article:published_time" content="{article["published"]}"><meta property="article:section" content="{esc(article["category"])}">'
+        if article.get('modified'):
+            metahtml += f'<meta property="article:modified_time" content="{esc(article["modified"])}">'
+    schema = json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':'))
+    content_styles = '' if path.startswith('/docs/') or path == '/book-a-demo/' else '<link rel="stylesheet" href="/content.css">'
+    return f'''<!doctype html><html lang="en" data-theme="{theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="{theme_color}"><link rel="canonical" href="{url}"><link rel="icon" type="image/png" sizes="193x193" href="/assets/inframan-logo.png"><link rel="preload" href="/assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="alternate" type="application/rss+xml" title="Inframan engineering blog" href="/blog/feed.xml"><link rel="stylesheet" href="/theme.css">{content_styles}<script src="/site.js" defer></script>{metahtml}<script type="application/ld+json">{schema}</script></head><body><a class="skip" href="#main">Skip to content</a>{booking_header() if path == '/book-a-demo/' else header(path)}'''
+
+def breadcrumb(items):
+    return '<nav class="breadcrumb" aria-label="Breadcrumb">'+link('/','Inframan')+''.join('<span aria-hidden="true">/</span>'+ (link(u,esc(t)) if u else f'<span>{esc(t)}</span>') for u,t in items)+'</nav>'
+
+def cards(items):
+    return '<div class="intent-grid">'+''.join('<a class="intent-card" href="'+esc(u)+'"><span class="mono">'+esc(k)+'</span><h3>'+esc(t)+'</h3><p>'+esc(c)+'</p><span class="intent-link">'+esc(label)+' <span aria-hidden="true">↗</span></span></a>' for k,t,c,u,label in items)+'</div>'
+
+def related_pages(urls):
+    return '<div class="related-pages">'+''.join(link(u,esc(('Pricing FAQ' if u == '/faq/#pricing' else LABELS.get(u,u)))+' <span aria-hidden="true">↗</span>') for u in urls)+'</div>'
+
+def cta(title, copy, secondary='/how-to-connect/', secondary_label='Read the quickstart'):
+    return '<section class="section section-edge landing-cta"><h2>'+esc(title)+'</h2><p>'+esc(copy)+'</p><div class="actions">'+link('/book-a-demo/','Book a walkthrough','btn primary')+link(secondary,secondary_label,'btn')+'</div></section>'
+
+def write(path, value):
+    target = DIST / path.lstrip('/') / 'index.html'
+    target.parent.mkdir(parents=True,exist_ok=True)
+    target.write_text(value,encoding='utf-8')
+
+diagrams = {name: (ROOT / f'content/diagrams/{name}.html').read_text()
+            for name in ('architecture', 'release', 'telemetry')}
+page_diagrams = {'/application-deployment/': 'release', '/observability/': 'telemetry'}
+
+
+def add_product_css(page_head, extra=''):
+    return page_head.replace('</head>', '<link rel="stylesheet" href="/product.css">' + extra + '</head>')
+
+
+for p in PAGES:
+    path = '/'+p['slug']+'/'
+    body = '<main class="frame" id="main"><section class="section section-edge landing-intro">'+breadcrumb([(None,p['label'])])+'<p class="kicker mono">'+p['kicker']+'</p><h1>'+p['headline']+'</h1><p class="landing-lead">'+esc(p['lead'])+'</p><div class="actions">'+link('/book-a-demo/','Review your setup →','btn primary')+link('/how-to-connect/','Read the quickstart ↗','btn')+'</div></section>'
+    body += '<section class="section section-edge"><div class="content-intro"><h2>'+p['introTitle']+'</h2><div class="editorial-copy">'+''.join('<p>'+esc(t)+'</p>' for t in p['intro'])+'</div></div></section>'
+    product_head = head(path, p['title'], p['description'], [(path, p['label'])])
+    if path in page_diagrams:
+        product_head = add_product_css(product_head)
+        body += '<section class="section diagram-section">' + diagrams[page_diagrams[path]] + '</section>'
+    if path == '/platform/':
+        body += '<section class="section section-edge"><div class="related-pages">' + link('/features/', 'Browse platform features') + link('/architecture/', 'See how the platform fits together') + '</div></section>'
+    body += (
+        '<section class="section section-edge"><div class="section-intro">'
+        '<h2>' + esc(p.get('cardsTitle', 'What you can do')) + '</h2></div>' + cards(p['cards']) + '</section>'
+    )
+    if p['slug'] in ('platform','application-deployment'):
+        body += '<section class="section section-edge content-screen"><div class="section-intro"><p class="kicker mono">INSIDE THE PRODUCT</p><h2>A release you can <em>follow.</em></h2></div><figure><div class="content-screen-viewport"><img src="/assets/guides/dashboard-4.webp" srcset="/assets/guides/dashboard-4-640.webp 640w, /assets/guides/dashboard-4-960.webp 960w, /assets/guides/dashboard-4.webp 1600w" sizes="(max-width: 700px) 660px, (max-width: 1300px) 85vw, 1090px" decoding="async" alt="Actual Inframan console showing clone, build, deploy, and readiness stages of a deployment" width="1600" height="1036" loading="lazy"></div><figcaption class="mono">Actual Inframan console · Deployment pipeline</figcaption></figure></section>'
+    body += '<section class="section section-edge"><div class="section-intro"><p class="kicker mono">A PRACTICAL FIRST STEP</p><h2>Evaluate with <em>a real workload.</em></h2></div><ol class="numbered-steps">'+''.join('<li><h3>'+esc(t)+'</h3><p>'+esc(c)+'</p></li>' for t,c in p['steps'])+'</ol></section>'
+    body += '<section class="section section-edge"><div class="section-intro"><p class="kicker mono">BEFORE YOU START</p><h2>Your questions, <em>answered.</em></h2></div><div class="faq-list">'+''.join('<details'+(' open' if i==0 else '')+'><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>' for i,(q,a) in enumerate(p['faq']))+'</div><div class="related-heading mono">KEEP EXPLORING</div>'+related_pages(p['related'])+'</section>'
+    body += cta(p['cta'],p['ctaCopy'])+'</main>'
+    write(path, product_head + body + footer() + '</body></html>')
+
+def cover_image(article, sizes, *, lazy=False, decorative=False):
+    cover = article['cover']
+    thumbnail = cover.removesuffix('.webp') + '-640.webp'
+    alt = '' if decorative else article['socialAlt']
+    priority = 'loading="lazy"' if lazy else 'fetchpriority="high"'
+    return (
+        f'<img src="{esc(cover)}" srcset="{esc(thumbnail)} 640w, {esc(cover)} 1200w" '
+        f'sizes="{esc(sizes)}" width="1200" height="630" alt="{esc(alt)}" '
+        f'decoding="async" {priority}>'
+    )
+
+def article_date(value, *, abbreviated=False, series=False):
+    day = datetime.fromisoformat(value)
+    month = day.strftime('%b' if abbreviated else '%B')
+    attribute = ' data-series-date' if series else ''
+    return f'<time datetime="{esc(value)}"{attribute}>{day.day} {month} {day.year}</time>'
+
+
+def article_card(a):
+    cover = '<div class="blog-card-image">' + cover_image(
+        a, '(max-width: 700px) 92vw, (max-width: 1000px) 44vw, 380px',
+        lazy=True, decorative=True
+    ) + '</div>' if a.get('cover') else ''
+    card_date = article_date(a.get('seriesDate', a['published']), abbreviated=True, series='seriesDate' in a)
+    return (
+        '<article class="blog-card" data-article data-category="' + esc(a['category']) +
+        '" data-search="' + esc(a['seoTitle'] + ' ' + a['description']) + '">'
+        '<a href="/blog/' + esc(a['slug']) + '/">' + cover +
+        '<div class="blog-card-top"><span class="mono">' + esc(a['category']) + '</span>' + card_date +
+        '</div><h3>' + esc(a['title']) + '</h3><p>' + esc(a['dek']) +
+        '</p><div class="blog-card-bottom"><span class="mono">' + str(a['minutes']) +
+        ' MIN READ</span></div></a></article>'
+    )
+
+new_guides = [article for article in ARTICLES if article.get('editorial')]
+home_featured = next(article for article in new_guides if article['slug'] == 'deploy-ai-api-to-production')
+featured = next(article for article in ARTICLES if article['slug'] == 'prove-a-byoc-cloud-migration')
+categories = sorted({a['category'] for a in ARTICLES}, key=str.casefold)
+filters = ''.join(
+    f'<option value="{esc(category)}">{esc(category)}</option>'
+    for category in categories
+)
+featured_image = cover_image(featured, '(max-width: 700px) 92vw, (max-width: 1300px) 47vw, 600px', decorative=True)
+featured_url = '/blog/' + featured['slug'] + '/'
+featured_date = article_date(featured.get('seriesDate', featured['published']), series='seriesDate' in featured)
+path = '/blog/'
+body = f"""
+<main class="frame blog-main" id="main">
+  <section class="section blog-intro">
+    <div class="blog-intro-grid">
+      <h1>Inframan <em>Blog</em></h1>
+      <p class="landing-lead">Field notes for engineers who deploy, scale and pay for cloud infrastructure.</p>
+    </div>
+  </section>
+  <section class="section blog-feature-section" aria-labelledby="featured-title">
+    <a class="blog-feature" href="{featured_url}">
+      <div class="blog-feature-copy">
+        <p class="kicker mono">Featured · {esc(featured['category'])}</p>
+        <h2 id="featured-title">{esc(featured['title'])}</h2>
+        <p>{esc(featured['dek'])}</p>
+        <span class="feature-link">Read article <span aria-hidden="true">→</span></span>
+        <div class="mono feature-meta">{featured_date} · {featured['minutes']} min read</div>
+      </div>
+      <div class="blog-feature-image">{featured_image}</div>
+    </a>
+  </section>
+  <section class="section blog-library" aria-labelledby="library-title">
+    <div class="blog-library-heading">
+      <h2 id="library-title">All articles</h2>
+      <div class="journal-tools" id="journal-tools" hidden>
+        <select id="blog-topic" aria-label="Filter articles by topic"><option value="All">All topics</option>{filters}</select>
+        <input id="blog-search" type="search" aria-label="Search articles" placeholder="Search articles" autocomplete="off">
+      </div>
+    </div>
+    <p class="journal-status" id="blog-result-count" role="status" aria-live="polite"></p>
+    <div class="blog-grid">{''.join(article_card(a) for a in ARTICLES)}</div>
+    <div class="blog-empty" id="blog-empty" hidden><h3>No articles match that search.</h3>
+      <button type="button" class="btn" id="blog-reset">Clear search and filters</button>
+    </div>
+    <div class="blog-rss"><a href="/blog/feed.xml">Follow the blog with RSS</a></div>
+  </section>
+</main>
+"""
+write(
+    path,
+    head(path, 'Inframan Blog | DevOps, Cloud & Engineering Guides',
+         'Practical Inframan guides to deploying AI applications, cloud automation, Kubernetes, BYOC, and cloud cost optimization.',
+         [(path, 'Blog')], listing=True)
+    + body + footer() + '<script src="/blog.js" defer></script></body></html>'
+)
+
+for a in ARTICLES:
+    path = '/blog/'+a['slug']+'/'
+    published_date = article_date(a['published'])
+    series_date = 'Series date ' + article_date(a['seriesDate'], series=True) if 'seriesDate' in a else published_date
+    variant = a.get('variant','')
+    kicker = a['category']
+    body = '<main class="frame '+esc(variant)+'" id="main"><header class="section section-edge article-header">'+breadcrumb([('/blog/','Blog'),(None,a['category'])])+'<p class="kicker mono">'+esc(kicker)+'</p><h1>'+esc(a['title'])+'</h1><p class="article-dek">'+esc(a['dek'])+'</p><div class="article-meta"><a href="/about/">Inframan team</a><span aria-hidden="true">·</span><span>'+series_date+'</span><span aria-hidden="true">·</span><span>'+str(a['minutes'])+' min read</span></div></header>'
+    if a.get('editorial'):
+        body = body.removesuffix('</header>') + '<p class="article-shortcuts"><a href="#' + esc(a['sections'][0]['id']) + '">Jump to the steps</a></p></header>'
+    if a.get('diagram'):
+        diagram = '/assets/blog/' + esc(a['diagram'])
+        figure = (
+            '<figure class="article-cover article-architecture" aria-describedby="architecture-caption">'
+            '<picture>'
+            f'<source media="(max-width: 640px)" srcset="{diagram}-mobile.svg" width="390" height="861">'
+            f'<img src="{diagram}.svg" width="1120" height="574" alt="{esc(a["socialAlt"])}" fetchpriority="high">'
+            '</picture>'
+            '<figcaption id="architecture-caption">GitHub, the console, the CLI and AI assistants reach the role-checked API. '
+            'Cloud workers act through identities you create in your own account, and the monitoring stack sends alerts back to the API. '
+            + link('https://inframan.mintlify.site/get-started/how-it-works', 'Official architecture guide') + '</figcaption>'
+            '</figure>'
+        )
+        body = body.removesuffix('</header>') + figure + '</header>'
+    elif a.get('cover'):
+        figure = '<figure class="article-cover">' + cover_image(a, '(max-width: 1300px) 92vw, 1200px') + '</figure>'
+        body = body.removesuffix('</header>') + figure + '</header>'
+    toc_links = ''.join(link('#'+s['id'],esc(s['title'])) for s in a['sections'])
+    toc = '<nav class="desktop-toc" aria-label="On this page"><p class="mono">IN THIS ARTICLE</p>'+toc_links+'</nav>'
+    if variant:
+        toc += '<details class="mobile-toc"><summary>In this guide</summary><nav aria-label="Article contents">'+toc_links+'</nav></details>'
+    body += '<div class="section section-edge article-layout"><aside class="article-sidebar">'+toc+'<a class="article-back mono" href="/blog/">All articles</a></aside><article class="article-body" aria-label="'+esc(a['title'])+'">'+''.join('<section id="'+s['id']+'"><h2>'+esc(s['title'])+'</h2>'+s['html']+'</section>' for s in a['sections'])
+    if 'seriesDate' in a:
+        body += '<p class="article-published-date">Originally published ' + published_date + '</p>'
+    body += '<div class="article-product"><p>' + esc(a['productCopy']) + '</p>'
+    body += link(a['product'], esc(a['productLabel'])) + '</div></article></div>'
+    related = [next(item for item in ARTICLES if item['slug']==s) for s in a['related']]
+    body += '<section class="section section-edge"><div class="section-intro"><h2>Related articles</h2></div><div class="blog-grid blog-grid-related">'+''.join(article_card(r) for r in related)+'</div></section>'
+    body += '</main>'
+    article_head = head(path,a['seoTitle'],a['description'],[('/blog/','Blog'),(path,a['title'])],article=a)
+    if variant and variant != 'field-guide':
+        article_head = article_head.replace('</head>','<link rel="stylesheet" href="/incident-guide.css"></head>')
+    write(path,article_head+body+footer()+'</body></html>')
+
+FEATURE_DOCS = {'kubernetes-in-your-cloud': '/docs/provision/create-infrastructure/',
+ 'managed-platform-services': '/docs/provision/landing-zone/',
+ 'cloud-account-checks': '/docs/provision/cloud-accounts/',
+ 'managed-postgres': '/docs/provision/add-ons/postgresql/',
+ 'postgres-backups': '/docs/provision/add-ons/postgresql/',
+ 'run-view': '/docs/deploy/builds/',
+ 'immutable-revisions': '/docs/deploy/revisions/',
+ 'traffic-splits': '/docs/deploy/revisions/',
+ 'instant-rollback': '/docs/deploy/revisions/',
+ 'automatic-https-addresses': '/docs/deploy/domains/',
+ 'event-driven-autoscaling': '/docs/optimize/autoscaling/',
+ 'scale-to-zero': '/docs/optimize/scale-to-zero/',
+ 'metrics-logs-traces': '/docs/monitor/overview/',
+ 'request-metrics': '/docs/monitor/metrics/',
+ 'alerts': '/docs/monitor/alerts/',
+ 'notifications': '/docs/monitor/notifications/',
+ 'monitoring-retention': '/docs/monitor/monitoring-stack/',
+ 'custom-alerts': '/docs/monitor/custom-alerts/',
+ 'native-cloud-pricing': '/docs/get-started/billing/',
+ 'business-hours': '/docs/optimize/business-hours/',
+ 'karpenter-on-gke': '/docs/provision/node-pools/',
+ 'right-sizing-pull-requests': '/docs/optimize/right-sizing/',
+ 'image-scanning': '/docs/secure/vulnerabilities/',
+ 'daily-rescans': '/docs/secure/vulnerabilities/',
+ 'signed-images': '/docs/deploy/builds/',
+ 'service-cloud-identities': '/docs/secure/workload-identity/',
+ 'secrets-never-in-history': '/docs/secure/secrets/',
+ 'zero-trust': '/docs/secure/network/',
+ 'mcp-server': '/docs/get-started/ai-assistants/',
+ 'agent-permissions': '/docs/secure/ai-assistants/',
+ 'agent-playbook': '/docs/get-started/ai-assistants/',
+ 'investigations': '/docs/monitor/investigations/',
+ 'agent-templates': '/docs/agents/examples/'}
+
+def render_feature_catalogue():
+    catalogue = json.loads((ROOT / 'content/features.json').read_text())
+    groups = catalogue['groups']
+    features = catalogue['features']
+    def filter_chips(name, label, options):
+        chips = ''.join(
+            f'<label class="feature-chip"><input type="radio" name="{name}" value="{value}"'
+            + (' checked' if not value else '') + f'><span>{esc(text)}</span></label>'
+            for value, text in options
+        )
+        return f'<fieldset class="feature-filter"><legend>{label}</legend>{chips}</fieldset>'
+
+    filters = (
+        '<div class="feature-toolbar" id="feature-catalogue" hidden><form data-feature-filters aria-label="Filter features">'
+        + filter_chips('cloud', 'Cloud', [('', 'All clouds'), ('gcp', 'Google Cloud'), ('aws', 'AWS')])
+        + filter_chips('group', 'Pillar', [('', 'All pillars')] + [(group['id'], group['name']) for group in groups])
+        + filter_chips('status', 'Status', [('', 'Any status'), ('available', 'Available'), ('beta', 'Beta')])
+        + '<div class="feature-filter-footer"><p id="feature-results" role="status"></p>'
+        + '<button type="reset" class="feature-reset">Clear filters</button></div></form></div>'
+        + '<p class="feature-empty" id="feature-empty" hidden>No features match these filters.</p>'
+    )
+    intro = '''<section class="section product-intro" aria-labelledby="features-title">
+      <h1 id="features-title">Inframan <em>platform features</em></h1>
+      <p>Find the capabilities you need to provision Kubernetes, ship releases, and run services in your own AWS or Google Cloud account.</p>
+      <div class="product-actions"><a href="/architecture/" class="btn primary">See the architecture</a><a href="/roadmap/" class="btn">See the roadmap</a></div>
+    </section>'''
+    sections = []
+    for group in groups:
+        group_id = group['id']
+        cards = []
+        for name, summary, slug, status, cloud, scope in features[group_id]:
+            providers = 'AWS · Google Cloud' if cloud == 'aws gcp' else 'Google Cloud'
+            qualifiers = providers + (' · ' + scope if scope else '')
+            url = FEATURE_DOCS[slug]
+            cards.append(f'''<article class="catalog-card" data-feature data-status="{status}" data-cloud="{cloud}">
+              <div class="catalog-meta"><span class="catalog-tag">{status.title()}</span><span>{esc(qualifiers)}</span></div>
+              <h3><a href="{url}">{esc(name)}</a></h3>
+              <p>{esc(summary)}</p>
+            </article>''')
+        sections.append(f'''<section id="{group_id}" class="feature-group" data-feature-group="{group_id}" aria-labelledby="{group_id}-title">
+          <div class="feature-group-heading"><div><h2 id="{group_id}-title">{esc(group["name"])}</h2><p>{esc(group["summary"])}</p></div>
+          <a href="{group["route"]}">{esc(group["link"])}</a></div>
+          <div class="catalog-cards">{''.join(cards)}</div>
+        </section>''')
+    full = '<p class="feature-full"><a href="/docs/">Read the product documentation</a></p>'
+    return intro + '<div class="section catalog-section">' + filters + ''.join(sections) + full + '</div>'
+
+
+def faq_accordion(items=FAQS):
+    entries = []
+    for item in items:
+        if item.get('questionLink'):
+            entries.append(
+                f'<div class="site-faq-item" id="{esc(item["id"])}">'
+                f'<a class="site-faq-question" href="{esc(item["href"])}">{esc(item["question"])}</a>'
+                f'<div class="site-faq-answer"><p>{esc(item["answer"])}</p></div></div>'
+            )
+            continue
+        more = link(item['href'], esc(item['label'])) if 'href' in item else ''
+        entries.append(
+            f'<details class="site-faq-item" name="inframan-faq" id="{item["id"]}">'
+            f'<summary>{esc(item["question"])}</summary><div class="site-faq-answer">'
+            f'<p>{esc(item["answer"])}</p>{more}</div></details>'
+        )
+    return '<div class="site-faq-list">' + ''.join(entries) + '</div>'
+
+
+def render_faq():
+    return (
+        '<section class="section product-faq site-faq-layout" aria-labelledby="faq-title">'
+        '<h1 id="faq-title">Frequently asked questions</h1>' + faq_accordion() + '</section>'
+    )
+
+
+def render_pricing():
+    rates = []
+    controls = []
+    for rate in PRICING['rates']:
+        rate_id = esc(rate['id'])
+        unit = esc(rate['unit'])
+        rates.append(f'''
+        <div class="pricing-rate">
+          <dt>{esc(rate["label"])}</dt>
+          <dd><strong>${rate["monthly"]}</strong><span>per {unit} / month</span>
+            <small>${esc(rate["perMinute"])} / minute</small></dd>
+        </div>''')
+        controls.append(f'''
+        <div class="pricing-control">
+          <div class="pricing-control-head">
+            <label for="pricing-{rate_id}">{unit}</label>
+            <input id="pricing-{rate_id}" type="number" inputmode="decimal" min="0" max="1000000" step="any"
+              value="{rate["default"]}" data-monthly-rate="{rate["monthly"]}" aria-describedby="pricing-help">
+          </div>
+          <input id="pricing-{rate_id}-range" type="range" min="0" max="{rate["scale"]}" step="0.1"
+            value="{rate["default"]}" aria-label="Adjust {unit}">
+        </div>''')
+    features = ''.join(f'<li>{esc(feature)}</li>' for feature in PRICING['features'])
+    default_total = sum(rate['monthly'] * rate['default'] for rate in PRICING['rates'])
+    template = (ROOT / 'content/pricing.html').read_text()
+    return (template.replace('<!-- PRICING_RATES -->', ''.join(rates))
+            .replace('<!-- PRICING_FEATURES -->', features)
+            .replace('        <!-- PRICING_INPUTS -->', ''.join(controls).lstrip('\n'))
+            .replace('<!-- PRICING_TOTAL -->', f'${default_total:,.2f}')
+            .replace('<!-- PRICING_FAQ -->', faq_accordion(PRICING['faq'])))
+
+
+pricing_head = head(
+    '/pricing/', 'Inframan Pricing | Metered vCPU and RAM',
+    'See Inframan’s metered rates for vCPU and RAM and estimate your monthly platform fee. AWS and Google Cloud infrastructure is billed separately.',
+    [('/pricing/', 'Pricing')]
+)
+pricing_head = pricing_head.replace('</head>', '<link rel="stylesheet" href="/pricing.css"><script src="/pricing.js" defer></script></head>')
+write('/pricing/', pricing_head + '<main class="frame pricing-page" id="main">' + render_pricing()
+      + '</main>' + footer() + '</body></html>')
+
+
+product_pages = {
+    '/faq/': ('FAQ', 'Inframan FAQ | Deployment, Pricing and Cloud Ownership',
+              'Get answers about what Inframan does, what you can deploy, how pricing works, and where your code and data live.'),
+    '/features/': ('Features', 'Inframan Features | BYOC DevOps, CI/CD and Kubernetes',
+                   'Browse Inframan features for AWS and Google Cloud, from Kubernetes provisioning and CI/CD to observability, security, and the MCP server.'),
+    '/architecture/': ('Architecture', 'Inframan Architecture | Control Plane, AWS and Google Cloud',
+                       'See how the Inframan control plane connects to your AWS or Google Cloud account, how Git releases ship, and where logs, metrics, and traces live.'),
+    '/roadmap/': ('Roadmap', 'Inframan Product Roadmap | Upcoming Platform Features',
+                  'Follow upcoming Inframan platform features, including pipeline triggers, deployment approvals, traffic controls, and agent workflows.'),
+}
+for path, (label, title, description) in product_pages.items():
+    slug = path.strip('/')
+    if slug == 'features':
+        body = render_feature_catalogue()
+    elif slug == 'faq':
+        body = render_faq()
+    else:
+        body = (ROOT / f'content/{slug}.html').read_text()
+    for diagram_id, diagram in diagrams.items():
+        body = body.replace(f'<!-- {diagram_id.upper()}_DIAGRAM -->', diagram)
+    product_head = head(path, title, description, [(path, label)])
+    extra = '<script src="/product.js" defer></script>' if slug == 'features' else ''
+    write(path, add_product_css(product_head, extra) + '<main class="frame product-page" id="main">'
+          + breadcrumb([(None, label)]) + body + '</main>' + footer() + '</body></html>')
+
+compare_head = add_product_css(head(
+    '/compare/', 'DIY Kubernetes or a BYOC Platform? | Inframan',
+    'Compare building your Kubernetes platform, choosing BYOC, or using hosted PaaS. Review ownership, recurring work, and the cost model.',
+    [('/compare/', 'Compare your options')]
+))
+write('/compare/', compare_head + '<main class="frame product-page" id="main">'
+      + (ROOT / 'content/compare.html').read_text() + '</main>' + footer() + '</body></html>')
+
+docs_paths = render_manual(ROOT, head, footer, write)
+
+
+def assistant_links():
+    providers = json.loads((ROOT / 'content/assistant-prompts.json').read_text())
+    links = []
+    copy_prompt = next(provider['prompt'] for provider in providers if provider['id'] == 'copy')
+    for provider in providers:
+        if provider['id'] == 'copy':
+            continue
+        name = esc(provider['name'])
+        url = provider['url'] + '?' + urlencode({'q': provider['prompt']})
+        action = f'Ask {name} about Inframan (opens in a new tab)'
+        links.append(
+            f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="{action}">'
+            f'<span class="assistant-mark"><img src="/assets/assistants/{esc(provider["icon"])}" width="20" height="20" alt="" loading="lazy" decoding="async"></span>'
+            f'<span>{name}</span></a>'
+        )
+    return (
+        '<details class="footer-assistants">'
+        '<summary>Ask AI about Inframan</summary>'
+        '<div class="assistant-links">' + ''.join(links) +
+        '<button class="assistant-copy" type="button" data-copy-prompt>'
+        '<span class="assistant-mark" aria-hidden="true"><span class="assistant-copy-icon"></span></span>'
+        '<span data-copy-label aria-live="polite">Copy prompt</span></button></div>'
+        '<div class="assistant-fallback" hidden>'
+        '<label for="assistant-prompt">Copy the selected prompt</label>'
+        f'<textarea id="assistant-prompt" rows="5" readonly>{esc(copy_prompt)}</textarea></div>'
+        '</details>'
+    )
+
+
+# A concise homepage leads to detailed pages rather than repeating them.
+home_head = head(
+    '/', 'Inframan | BYOC Platform for AWS and Google Cloud',
+    'Provision and run Kubernetes, CI/CD, scaling and observability in your own AWS or Google Cloud account. Start with a staging service.',
+    []
+)
+home_head = home_head.replace('</head>','<link rel="stylesheet" href="/home.css"><script src="/ask-ai.js" defer></script></head>')
+home = (ROOT / 'content/home.html').read_text()
+home = home.replace('<!-- HOME_BOUNDARY -->', (ROOT / 'content/home-boundary.html').read_text())
+home_guides = '<div class="blog-grid">' + ''.join(article_card(article) for article in [home_featured] + [a for a in new_guides if a is not home_featured]) + '</div>'
+write('/', home_head + home.replace('<!-- FEATURED_GUIDES -->', home_guides).replace('<!-- FAQ_ACCORDION -->', faq_accordion()) + footer(assistant_links()) + '</body></html>')
+
+booking_assets = '<link rel="stylesheet" href="/booking-page.css"><script src="/booking.js" defer></script>'
+booking_widget = (ROOT/'content/booking-widget.html').read_text()
+
+# Share the calendar and its invitation flow between the two entry points.
+book_head = head('/book-a-demo/','Book an Inframan Demo | Choose Your Preferred Time','Choose a preferred time for a 30-minute Inframan walkthrough. Review your cloud setup, explore the platform, and plan a practical first rollout.',[('/book-a-demo/','Book a demo')])
+book_head = book_head.replace('</head>',booking_assets+'</head>')
+book_footer = '<footer class="frame booking-footer"><span>INFRAMAN · 30-MINUTE WALKTHROUGH</span><div class="booking-contact-links" aria-label="Contact Inframan"><a href="mailto:naman@inframan.cloud">naman@inframan.cloud</a><a href="https://www.linkedin.com/company/inframan-hq/" target="_blank" rel="noopener">LinkedIn ↗</a></div></footer>'
+write('/book-a-demo/',book_head+'<main class="frame booking-page" id="main">'+booking_widget+'</main>'+book_footer+'</body></html>')
+
+briefing_path = '/no-marketing/'
+briefing_head = head(briefing_path, 'Inframan | No-marketing Product Briefing',
+    'See the cloud operations problem Inframan solves, how deployments work in your AWS or Google Cloud account, and book a walkthrough.', [(briefing_path, 'No marketing')])
+briefing_head = briefing_head.replace('</head>',booking_assets+'<link rel="stylesheet" href="/briefing.css"></head>')
+briefing = (ROOT/'content/briefing.html').read_text()
+briefing_widget = booking_widget.replace('<h1>Let’s talk about<br><em>your cloud.</em></h1>', '<h3>30-minute video call</h3>')
+write(briefing_path,briefing_head+briefing.replace('<!-- BOOKING_WIDGET -->',briefing_widget)+book_footer+'</body></html>')
+
+# Keep all retained pages on the same navigational system. Preserve their content.
+generated = {'index.html','book-a-demo/index.html','no-marketing/index.html'} | {p['slug']+'/index.html' for p in PAGES} | {path.strip('/')+'/index.html' for path in product_pages} | {path.strip('/')+'/index.html' for path in docs_paths}
+for target in DIST.rglob('*.html'):
+    if target.is_relative_to(DIST / 'crm'):
+        continue
+    text = target.read_text()
+    relative = target.relative_to(DIST).as_posix()
+    if relative == '404.html':
+        continue
+    path = '/' if relative == 'index.html' else '/'+target.parent.relative_to(DIST).as_posix()+'/'
+    if relative in generated or relative.startswith('blog/'):
+        continue
+    text = re.sub(r'<header class="site-header">.*?</header>',lambda m:header(path),text,count=1,flags=re.S)
+    text = re.sub(r'<footer\b.*?</footer>',lambda m:footer(),text,count=1,flags=re.S)
+    if 'href="/content.css"' not in text:
+        text = text.replace('</head>','<link rel="stylesheet" href="/content.css"><link rel="alternate" type="application/rss+xml" title="Inframan engineering blog" href="/blog/feed.xml"></head>')
+    target.write_text(text)
+
+for target in DIST.rglob('*.html'):
+    if target.is_relative_to(DIST / 'crm'):
+        continue
+    text = target.read_text()
+    text = text.replace('href="/#contact"','href="/book-a-demo/"').replace('href="#contact"','href="/book-a-demo/"')
+    # Refresh retained pages as well as generated ones without duplicating the container.
+    text = re.sub(r'<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->', '', text, flags=re.S)
+    text = text.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + GOOGLE_TAG, 1)
+    text = text.replace('content="#0a0a0a"', 'content="#211632"')
+    text = text.replace('geist-latin-wght-normal.woff2" as="font"', 'rubik-latin.woff2" as="font"')
+    text = re.sub(r'<link rel="preload" href="/assets/fonts/(?:instrument-serif|jetbrains-mono)[^>]*>', '', text)
+    if 'href="/assets/fonts/rubik-latin.woff2"' not in text:
+        text = text.replace('</head>', '<link rel="preload" href="/assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin></head>')
+    if ('data-screen=' in text or 'data-workflow=' in text) and 'src="/tours.js"' not in text:
+        text = text.replace('</head>', '<script src="/tours.js" defer></script></head>')
+    if 'href="/brand.css"' not in text:
+        text = text.replace('</head>', '<link rel="stylesheet" href="/brand.css"></head>')
+    if target.is_relative_to(DIST / 'blog') and 'href="/journal.css"' not in text:
+        text = text.replace('</head>', '<link rel="stylesheet" href="/journal.css"></head>')
+    target.write_text(text)
+
+rss = ET.Element('rss',{'version':'2.0'})
+channel = ET.SubElement(rss,'channel')
+for tag,val in [('title','Inframan engineering blog'),('link',ORIGIN+'/blog/'),('description','Practical guides to cloud automation, delivery, Kubernetes, and BYOC.'),('language','en')]:
+    ET.SubElement(channel,tag).text = val
+for a in ARTICLES:
+    item = ET.SubElement(channel,'item')
+    url = ORIGIN+'/blog/'+a['slug']+'/'
+    publication = datetime.fromisoformat(a['published']+'T00:00:00+05:30')
+    for tag,val in [('title',a['title']),('link',url),('guid',url),('description',a['dek']),('category',a['category']),('pubDate',format_datetime(publication))]:
+        ET.SubElement(item,tag).text = val
+ET.indent(rss,space='  ')
+ET.ElementTree(rss).write(DIST/'blog/feed.xml',encoding='utf-8',xml_declaration=True)
+llms = '''# Inframan
+
+> Inframan is a bring-your-own-cloud (BYOC) DevOps platform for AWS and Google Cloud. It provisions Kubernetes and operates the gateway, CI/CD, and monitoring inside the customer’s cloud account.
+
+## Product and resources
+
+'''
+resource_details = {
+    '/': 'Product overview and an interactive Git-to-production deployment pipeline.',
+    '/docs/': 'Complete visual product manual for provisioning, deployment, monitoring, security, optimization, and agents.',
+    '/features/': 'Capabilities by pillar, cloud provider, and release status.',
+    '/architecture/': 'Control plane, cloud boundary, deployment flow, and in-cluster observability diagrams.',
+    '/roadmap/': 'Product work in development and planned next.',
+    '/pricing/': 'Metered vCPU and RAM rates, monthly fee calculator, and separate AWS or Google Cloud charges.',
+    '/compare/': 'Compare DIY Kubernetes, Inframan BYOC, and hosted PaaS operating models.',
+    '/faq/': 'Six answers covering setup, deployments, pricing, technical requirements, and code and data ownership.',
+    '/security/': 'Cloud permissions, secret handling, and responsibilities.',
+}
+for path, label in [('/', 'Overview')] + list(LABELS.items()):
+    summary = f": {resource_details[path]}" if path in resource_details else ''
+    llms += f'- [{label}]({ORIGIN}{path}){summary}\n'
+llms += '\n## Documentation chapters\n\n'
+for chapter in json.loads((DIST / 'docs/search-index.json').read_text()):
+    if chapter['path'] != '/docs/':
+        llms += f'- [{chapter["title"]}]({ORIGIN}{chapter["path"]}): {chapter["description"]}\n'
+llms += '\n## AI assistant entry\n- Setup and boundaries: https://getinframan.online/agents.md\n- Read the instance-specific MCP resource inframan://instructions before acting.\n'
+llms += '\n## Metered pricing (USD)\n'
+for rate in PRICING['rates']:
+    llms += f'- {rate["label"]}: ${rate["monthly"]} per {rate["unit"]} per month, prorated at ${rate["perMinute"]} per minute.\n'
+llms += '\n## Frequently asked questions\n\n'
+for item in FAQS:
+    llms += f'### {item["question"]}\n\n{item["answer"]}\n\n'
+llms += '\n## Engineering guides\n'
+for a in ARTICLES:
+    llms += f'- [{a["title"]}]({ORIGIN}/blog/{a["slug"]}/)\n'
+llms += '\n## Boundaries\n- Workloads and the observability stack run in the customer cloud account.\n- The cloud provider bills underlying resources; the platform fee is separate.\n- Confirm provider, region, workload compatibility, permissions, and support scope before rollout.\n- Unfamiliar incidents and architecture decisions require engineering judgment.\n- Documentation: https://getinframan.online/docs/\n- Contact: naman@inframan.cloud\n'
+(DIST/'llms.txt').write_text(llms)
+agent_rates = '\n'.join(
+    f"- {rate['label']}: ${rate['monthly']} per {rate['unit']} per month, "
+    f"prorated at ${rate['perMinute']} per minute."
+    for rate in PRICING['rates']
+)
+agent_guide = (ROOT / 'content/agents.md').read_text()
+(DIST / 'agents.md').write_text(agent_guide.replace('<!-- METERED_RATES -->', agent_rates))
+
+print(json.dumps({'product_pages_rendered':len(PAGES),'blog_articles_rendered':len(ARTICLES),'article_word_counts':{a['slug']:a['words'] for a in ARTICLES},'blog_rss_items':len(ARTICLES)}))

@@ -1,0 +1,38 @@
+<p>Inframan has a built-in <a href="https://modelcontextprotocol.io">MCP</a> server. Connect an AI assistant to it and the assistant can do what you can do in the console: read logs, metrics and traces, create applications, change traffic, provision infrastructure. It acts as you, with your role, and asks you before each action.</p>
+<h2 id="get-your-server-url">Get your server URL</h2>
+<p>In the console, click <strong>Connect AI</strong>, the plug icon at the right of the header (on a phone, it's in the account menu). It shows the URL for your instance:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Your console</th><th>MCP server URL</th></tr></thead><tbody><tr><td>Hosted</td><td><code>https://&lt;console-domain&gt;/api/i/&lt;instance-id&gt;/mcp</code></td></tr><tr><td>In your own Google Cloud project</td><td><code>https://&lt;console-domain&gt;/api/mcp</code></td></tr></tbody></table></div>
+<h2 id="connect">Connect</h2>
+<div class="manual-component"><div class="manual-component"><strong>Claude Code</strong><pre><code class="language-bash">claude mcp add --transport http inframan &lt;your-mcp-url&gt;
+</code></pre><p>Then run <code>/mcp</code> inside Claude Code and pick <strong>Authenticate</strong>. A browser window completes the sign-in.</p></div><div class="manual-component"><strong>Claude.ai and Claude Desktop</strong><ol>
+<li>Open <strong>Settings</strong>, then <strong>Connectors</strong>.</li>
+<li>Choose <strong>Add custom connector</strong>.</li>
+<li>Paste your MCP server URL and save.</li>
+<li>Press <strong>Connect</strong> and sign in when the browser opens.</li>
+</ol></div><div class="manual-component"><strong>Cursor</strong><p>Save this as <code>.cursor/mcp.json</code> in your project:</p><pre><code class="language-json"><span>{</span>
+  <span>"mcpServers"</span><span>:</span> <span>{</span>
+    <span>"inframan"</span><span>:</span> <span>{</span>
+      <span>"url"</span><span>:</span> <span>"&lt;your-mcp-url&gt;"</span>
+    <span>}</span>
+  <span>}</span>
+<span>}</span>
+</code></pre><p>Reload Cursor and sign in when prompted.</p></div></div>
+<p>Signing in shows a consent screen with the assistant's name, the instance, the account you're signed in as, and the role it will act with. See <a href="/docs/secure/ai-assistants/">AI assistant access</a> for how tokens and permissions work.</p>
+<h2 id="the-assistant-reads-the-playbook-first">The assistant reads the playbook first</h2>
+<p>Alongside its tools, the server publishes a resource, <code>inframan://instructions</code>, that the assistant is told to read before any Inframan work. It's rebuilt on every read, with your instance's current state, and carries the platform's rules: the order to do things in, the <code>inframan.yaml</code> schema, how to make a service public, and which steps need a person. The assistant works from Inframan's own instructions rather than guessing.</p>
+<h2 id="things-to-ask">Things to ask</h2>
+<ul>
+<li><em>Why did the last release of <code>shop</code> fail?</em></li>
+<li><em>Show me the error logs for the <code>api</code> service in the last hour.</em></li>
+<li><em>Which requests to <code>checkout</code> are slowest? Open the slowest trace.</em></li>
+<li><em>Deploy <code>github.com/acme/shop</code> on my non-production infrastructure.</em></li>
+<li><em>Install PostgreSQL called <code>main</code> and connect it to <code>api</code> as <code>DATABASE_URL</code>.</em></li>
+<li><em>Send 10% of traffic to the newest revision of <code>shop</code>.</em></li>
+<li><em>Roll <code>shop</code> back to revision 41.</em></li>
+<li><em>Delete the <code>backend-worker</code> service from <code>shop</code>, and keep its disk.</em></li>
+</ul>
+<p>The assistant asks for metrics and logs by name, and Inframan builds the queries, so you never need to write PromQL or LogQL.</p>
+<h2 id="what-an-assistant-wont-do">What an assistant won't do</h2>
+<p>Some actions stay with a person in the console, such as destroying an infrastructure, deleting a deployment, deleting data, setting secret values, changing node pools and approving an agent's tool call. The assistant tells you when a step is yours. See the <a href="/docs/secure/ai-assistants/#what-always-stays-with-a-person">full list</a>.</p>
+<aside class="manual-callout"><strong>Warning</strong><p>An assistant can create resources your cloud provider bills for, such as an infrastructure or a database. Keep tool approvals switched on.</p></aside>
+

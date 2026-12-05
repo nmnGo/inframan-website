@@ -1,0 +1,44 @@
+{
+  "slug": "aws-disaster-recovery-account-access",
+  "category": "Cloud strategy",
+  "title": "Could you recover if you lost access to your AWS account?",
+  "seoTitle": "AWS Disaster Recovery When You Lose Account Access",
+  "description": "An AWS account-suspension story and a practical disaster recovery drill for backups, deployment access, DNS, and customer-facing services.",
+  "dek": "Your backup can be healthy and still be out of reach. Run a recovery drill where the production AWS account is unavailable.",
+  "published": "2026-11-16",
+  "modified": "2026-11-30",
+  "cover": "/assets/blog/aws-disaster-recovery-account-access.webp",
+  "socialImage": "/assets/blog/aws-disaster-recovery-account-access.jpg",
+  "socialAlt": "Two violet laptops, one with an unlock symbol, beside two hardware security keys.",
+  "sections": [
+    {
+      "id": "account-access",
+      "title": "When the account itself is unavailable",
+      "html": "<p>In one account-suspension story, the team rotated the flagged key within a day, but restoring account access took more than 30 days. The website and backend went offline. The team brought critical services up in another cloud while it worked on recovering the account. Time to recover the service and time to regain access were separate measurements.</p>"
+    },
+    {
+      "id": "restore-one-customer-action",
+      "title": "Bring back one thing a customer needs",
+      "html": "<p>Pick a task such as signing in or opening a saved project. In a test environment, put the production console and credentials out of bounds and try bringing that task back.</p><ul><li>Open the backup and its encryption key from the recovery environment.</li><li>Restore the database, then have the app read it.</li><li>Deploy the app and try its normal traffic path. Write down anything still tied to the original registry, identity provider, DNS account, or secret store.</li></ul>"
+    },
+    {
+      "id": "measure-recovery",
+      "title": "Record two numbers when you finish",
+      "html": "<p>Record how long it took to serve the first successful request and how much data the restore would have lost. Compare those numbers with your recovery targets. Testing one critical service gives a small team a concrete basis for deciding what else needs a separate recovery location.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "AWS Well-Architected: Test a restore to verify backups",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html"
+    ]
+  ],
+  "related": [
+    "byoc-paas-heroku-alternative",
+    "gcp-deployment-checklist"
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Map your recovery dependencies",
+  "seriesDate": "2026-10-18",
+  "productCopy": "If recovering an app depends on the same AWS account you may lose access to, bring a simple map of its DNS, backups and deploy credentials. We’ll show where Inframan’s pieces sit and help you identify what your own recovery rehearsal has to prove."
+}

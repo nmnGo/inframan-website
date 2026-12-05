@@ -1,0 +1,57 @@
+{
+  "slug": "byoc-vendor-access-test",
+  "category": "Bring your own cloud",
+  "title": "Before you buy BYOC, rehearse turning off vendor access",
+  "seoTitle": "BYOC Security: How to Test and Revoke Vendor Access",
+  "description": "Evaluate BYOC security in AWS or Google Cloud. Map vendor permissions, inspect audit logs and rehearse revoking access in a sandbox.",
+  "dek": "Bring your own cloud (BYOC) puts workloads in your account. Before you sign, verify what the vendor can access, then disconnect it in a sandbox and see which operations still work.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/byoc-vendor-access-test.webp",
+  "socialImage": "/assets/blog/byoc-vendor-access-test.jpg",
+  "socialAlt": "A brass key inside a lavender server enclosure with a network plug outside.",
+  "sections": [
+    {
+      "id": "map-permissions",
+      "title": "What can a BYOC vendor actually access?",
+      "html": "<p>Ask for the identities used to provision infrastructure, maintain it, and provide support. For each, record what it can read or change, how long access lasts, and where you can see evidence of its actions. Include the distinction between reading logs and reading the data those logs describe.</p><p>A control plane can sit apart from the components that run and store your workloads. Dunith Danushka explains that split. WarpStream describes a model in which customer-run agents connect outbound and the vendor has no direct cloud-account access. Ask two BYOC vendors the same question and you may get very different answers.</p>"
+    },
+    {
+      "id": "read-the-logs",
+      "title": "How do you verify the permissions?",
+      "html": "<p>On AWS, inspect the role policy and the trust policy. One defines what the role can do. The other defines who can assume it. For a vendor that assumes roles across customer accounts, ask how it uses external IDs to keep those accounts separate. On Google Cloud, ask which principal can impersonate the service account and which resources its roles cover.</p><p>Deploy one revision in a sandbox. Have a cloud administrator find the relevant management action in the cloud audit logs and confirm which identity performed it. Compare what the platform said it did with what the account recorded.</p>"
+    },
+    {
+      "id": "rehearse-disconnect",
+      "title": "What should still work after you revoke access?",
+      "html": "<p>Have your cloud administrator revoke access in that sandbox. Check whether the running app still serves requests, whether your team can read its logs, whether it can restore a backup, and whether it can ship another release. Each operation can have a different dependency on the vendor.</p><p>A test API might stay healthy and your team might retain its data while new Git deployments stop. Record who owns the replacement deployment path and how long it took to verify. If the vendor supports reauthorization, test it before closing the sandbox.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "WarpStream’s BYOC security architecture",
+      "https://medium.com/%40warpstream/secure-by-default-how-warpstreams-byoc-deployment-model-secures-the-most-sensitive-workloads-8029c12ec1a9"
+    ],
+    [
+      "Dunith Danushka’s guide to BYOC deployments",
+      "https://medium.com/event-driven-utopia/understanding-the-byoc-deployment-model-c14d0d9bdf53"
+    ],
+    [
+      "AWS guidance on third-party IAM roles",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html"
+    ],
+    [
+      "Inframan cloud account connection documentation",
+      "https://inframan.mintlify.site/provision/cloud-accounts"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productCopy": "Evaluating BYOC for a security review? Bring one AWS role or Google Cloud service account and a representative app to an Inframan walkthrough. We’ll map the access used to provision, deploy and monitor it, then show what your team can verify in its own account.",
+  "productLabel": "Review BYOC access with Inframan",
+  "related": [
+    "how-inframan-works",
+    "byoc-cloud-credits-data-ownership"
+  ],
+  "seriesDate": "2026-12-08"
+}

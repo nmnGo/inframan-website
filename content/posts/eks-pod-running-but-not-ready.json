@@ -1,0 +1,53 @@
+{
+  "slug": "eks-pod-running-but-not-ready",
+  "category": "Kubernetes",
+  "title": "The pod is running. Why is checkout still down?",
+  "seoTitle": "EKS Pod Running but Not Ready? Trace the Request | Inframan",
+  "description": "Diagnose an EKS service that returns errors even though pods are Running. Check readiness, Service endpoints, routing and the customer request.",
+  "dek": "In Kubernetes, Running describes a pod's lifecycle. It does not tell you whether a particular request can reach the app or whether the app can finish it. Start with the failing request and follow its route.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/eks-readiness.webp",
+  "socialImage": "/assets/blog/eks-readiness.jpg",
+  "socialAlt": "A running server shows a green light beside an unplugged network cable.",
+  "sections": [
+    {
+      "id": "readiness",
+      "title": "Can the new pod receive traffic?",
+      "html": "<p>Imagine that checkout starts returning 503s just after a release. First check the deployment's ready replicas and the readiness condition of the new pods. A container can be running while its app is still starting or failing its readiness check.</p><p>Inspect the Service selector and its EndpointSlices. Are the expected pods present and marked ready? Compare the application port with the Service target port. A typo can leave an apparently healthy deployment with no usable destination for a request.</p>"
+    },
+    {
+      "id": "path",
+      "title": "Where does the request stop?",
+      "html": "<p>Follow one failed request through the load balancer, ingress and application logs. No application entry at the matching timestamp points you toward the routing path. An application entry followed by a database timeout gives you a very different lead.</p><p>Compare the same route on the previous revision if it is still available. Look at the failing pods by node and availability zone. A rollout failure across all new pods suggests a different cause from errors confined to one zone.</p>"
+    },
+    {
+      "id": "monitor",
+      "title": "What should count as a healthy release?",
+      "html": "<p>Choose a small customer action you can test safely, such as adding an item to a test cart. Watch its success rate and latency alongside ready replicas. If a release passes readiness but breaks that action, you have a concrete reason to pause the rollout.</p><p>Keep the readiness check cheap. Pointing every probe at a slow shared dependency can withdraw otherwise usable capacity during a brief dependency problem. Decide which failures should genuinely take an instance out of traffic.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Kubernetes pod phases and readiness",
+      "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
+    ],
+    [
+      "Kubernetes Service debugging",
+      "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/"
+    ],
+    [
+      "Amazon EKS reliability guidance",
+      "https://docs.aws.amazon.com/eks/latest/best-practices/reliability.html"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Trace a release that never got ready",
+  "related": [
+    "ecs-vs-eks-operating-cost",
+    "does-a-small-team-need-kubernetes"
+  ],
+  "seriesDate": "2026-11-20",
+  "productCopy": "If EKS reports a running pod while customers still see errors, bring one request and the release timestamp. We’ll show how Inframan puts readiness, startup logs and revision history together so you can see where the release stalled."
+}

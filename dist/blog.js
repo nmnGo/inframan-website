@@ -1,0 +1,44 @@
+(() => {
+  const tools = document.getElementById('journal-tools');
+  const search = document.getElementById('blog-search');
+  const topic = document.getElementById('blog-topic');
+  if (!tools || !search || !topic) return;
+  const cards = Array.from(document.querySelectorAll('[data-article]'));
+  const status = document.getElementById('blog-result-count');
+  const empty = document.getElementById('blog-empty');
+  const params = new URLSearchParams(location.search);
+  const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  const searchable = cards.map(card => normalize(card.textContent + ' ' + card.dataset.search));
+  const queryTopic = params.get('topic');
+  if (Array.from(topic.options).some(option => option.value === queryTopic)) topic.value = queryTopic;
+  search.value = params.get('q') || '';
+  function update() {
+    const words = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+    let count = 0;
+    cards.forEach((card, index) => {
+      const match = (topic.value === 'All' || card.dataset.category === topic.value)
+        && words.every(word => searchable[index].includes(word));
+      card.hidden = !match;
+      if (match) count++;
+    });
+    const filtering = Boolean(words.length || topic.value !== 'All');
+    status.textContent = filtering ? count + (count === 1 ? ' article' : ' articles') : '';
+    empty.hidden = count !== 0;
+    const url = new URL(location.href);
+    if (search.value.trim()) url.searchParams.set('q', search.value.trim());
+    else url.searchParams.delete('q');
+    if (topic.value !== 'All') url.searchParams.set('topic', topic.value);
+    else url.searchParams.delete('topic');
+    if (url.href !== location.href) history.replaceState(null, '', url.href);
+  }
+  tools.hidden = false;
+  search.addEventListener('input', update);
+  topic.addEventListener('change', update);
+  document.getElementById('blog-reset').addEventListener('click', () => {
+    search.value = '';
+    topic.value = 'All';
+    update();
+    search.focus();
+  });
+  update();
+})();

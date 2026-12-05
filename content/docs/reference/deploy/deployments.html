@@ -1,0 +1,111 @@
+<p>A <strong>deployment</strong> is something you run on an infrastructure. There are four kinds, and each one opens onto what it is: a chart deployment onto its chart, an agent deployment onto its agent.</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Kind</th><th>What it holds</th><th>Described by</th><th>A change is</th></tr></thead><tbody><tr><td><strong>Repository</strong></td><td>Services built from your code, agents, published images, and the PostgreSQL and Redis it declares</td><td><code>inframan.yaml</code> in a GitHub repository</td><td>A push, or a pull request Inframan opens for you</td></tr><tr><td><strong>Images</strong></td><td>One or more published images working together, agents, and the PostgreSQL and Redis it declares</td><td>A manifest Inframan keeps, as numbered versions</td><td>A new version of the manifest, released when it's saved</td></tr><tr><td><strong>Helm chart</strong></td><td>One chart from a public chart repository, at an exact version, with its values</td><td>A manifest with a <code>chart:</code> section</td><td>A new version of the manifest, installed as an upgrade</td></tr><tr><td><strong>Agent</strong></td><td>One agent, and nothing else</td><td>A manifest that holds the agent</td><td>A new version of the manifest, released when it's saved</td></tr></tbody></table></div>
+<p>PostgreSQL and Redis aren't a kind of their own. Install one from the infrastructure's app store, and any deployment on the infrastructure can connect to it. Or declare one in a deployment's <code>appstore:</code> section, and it belongs to that deployment. See <a href="/docs/deploy/app-store-items/">App store items in inframan.yaml</a>.</p>
+<aside class="manual-callout"><strong>Note</strong><p>The console says deployment. <code>inframan.yaml</code> and the API say <strong>application</strong>: <code>application:</code> names it, every tool takes an <code>application_id</code>, and each read says its <code>kind</code>. A release builds and deploys each of its services in a <strong>run</strong>, which the console lists as <strong>Runs</strong> and the API calls a deployment.</p></aside>
+<h2 id="which-kind">Which kind</h2>
+<ul>
+<li><strong>Your own code, in GitHub:</strong> a repository deployment. A push that one of its pipelines matches is a release. See <a href="/docs/deploy/create-application/">Deploy a repository</a>.</li>
+<li><strong>Software someone publishes as an image</strong>, such as Metabase or Kafka: an images deployment, with no repository and no build. To run one beside your own code, add it to your repository's <code>inframan.yaml</code> as a service with an <code>image:</code> instead.</li>
+<li><strong>Server software published as a Helm chart</strong>, such as NATS, Qdrant or an operator: a chart deployment.</li>
+<li><strong>An agent that needs no repository</strong>, such as an assistant that answers from what you give it or a report on a schedule: an agent deployment. An agent that reads or changes your code is a service of your repository's file instead. See <a href="/docs/agents/overview/">Agents</a>.</li>
+</ul>
+<h2 id="deploy-one">Deploy one</h2>
+<div class="manual-component"><div class="manual-component"><strong>Choose the kind</strong><p>Go to <strong>Deployments</strong> and click <strong>Deploy</strong>. The <strong>New deployment</strong> page asks what you're deploying: <strong>Repository</strong>, <strong>Images</strong>, <strong>Helm chart</strong> or <strong>Agent</strong>. The kind you chose is in the page's address as <code>?kind=</code>, so a link can open one form directly.</p></div><div class="manual-component"><strong>Fill in its form</strong><ul>
+<li><strong>Repository:</strong> the GitHub account, repository and branch, a name, and the pipelines that release it. Inframan opens a pull request that adds <code>inframan.yaml</code> to the repository, and merging it is the first release. See <a href="/docs/deploy/create-application/">Deploy a repository</a>.</li>
+<li><strong>Images:</strong> its <strong>Name</strong>, <strong>Namespace</strong> and <strong>Infrastructure</strong>, then under <strong>Services</strong> each service's name, type, image, tag and port, or under <strong>Manifest</strong> the whole manifest. It needs no pipeline: one can be linked later from its <strong>Settings</strong>. <strong>Create and release</strong> keeps the manifest's first version and releases it.</li>
+<li><strong>Helm chart:</strong> a name, the infrastructure, the chart's repository, name and exact version, its values, what it offers other services, and the secrets it reads. <strong>Check</strong> renders it against the cluster and lists what it would make, and what Inframan refuses, before you create it.</li>
+<li><strong>Agent:</strong> its <strong>Name</strong>, <strong>Namespace</strong> and <strong>Infrastructure</strong>; <strong>Start from</strong>, a <strong>Blank agent</strong> or a template; its <strong>Instructions</strong> and <strong>Model</strong>; <strong>How it runs</strong>, <strong>Always on</strong> or <strong>On demand</strong>; for an always-on agent, <strong>A public address</strong>, on unless you turn it off; and its budget, <strong>Per conversation</strong> or <strong>Per run</strong>, <strong>Per day</strong> and <strong>Per month</strong>. <strong>Create and release</strong> creates it, releases the agent and opens its page. It's held, saying why, until the form is complete, and on an infrastructure that can't run agents yet, with <strong>Open the Agents app</strong>.</li>
+</ul></div></div>
+<p>GitHub needs to be connected for a repository deployment only: without it, <strong>Repository</strong> says <strong>Connect GitHub first</strong>, with <strong>Open GitHub settings</strong>. Images, charts and agents deploy without it.</p>
+<h2 id="what-each-one-opens-onto">What each one opens onto</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Kind</th><th>Its page</th></tr></thead><tbody><tr><td>Repository, Images</td><td><strong>Overview</strong>, with its last release, its services and the PostgreSQL and Redis it declares, then <strong>Releases</strong>, <strong>Logs</strong>, <strong>Metrics</strong>, <strong>Variables</strong>, <strong>Activity</strong> and <strong>Settings</strong>. An images deployment's <strong>Settings</strong> has its <strong>Manifest</strong>.</td></tr><tr><td>Helm chart</td><td><strong>Overview</strong>, with what the chart runs now, then <strong>Settings</strong>, where its manifest is checked and saved, <strong>Versions</strong>, <strong>Logs</strong> and <strong>Activity</strong>.</td></tr><tr><td>Agent</td><td>The agent's own page: <strong>Overview</strong>, <strong>Conversations</strong> or <strong>Runs</strong>, <strong>Releases</strong>, <strong>Logs</strong>, and <strong>Settings</strong>, where its manifest is edited and its <strong>Deactivate</strong> and <strong>Delete forever</strong> are. Until its first release has made the agent, it says the agent is being released.</td></tr></tbody></table></div>
+<p>In the header, an agent deployment is one level, the deployment itself, rather than a deployment with an agent under it.</p>
+<h2 id="the-list">The list</h2>
+<p><strong>Deployments</strong> lists every deployment of the instance, every kind side by side, each with its kind. A file released to several infrastructures is one card that names each of them. Each card says what matters for its kind:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Kind</th><th>Its card shows</th></tr></thead><tbody><tr><td>Repository</td><td>Its repository and branch, and its last run</td></tr><tr><td>Images</td><td>How many images it runs and which, and its agents</td></tr><tr><td>Helm chart</td><td>Its chart and version, and how its install stands</td></tr><tr><td>Agent</td><td>Whether it's always on or on demand, its model, its status and what it spent this month</td></tr></tbody></table></div>
+<p>Filter the list by kind: <strong>All</strong>, <strong>Repository</strong>, <strong>Images</strong>, <strong>Helm chart</strong> or <strong>Agent</strong>, each with how many there are. The filter is kept in the address as <code>?kind=</code>, so a filtered list can be shared, and <strong>Deploy</strong> opens the form of the kind it keeps. Search by name, repository, branch, chart or image.</p>
+<p>The list is at <code>/deployments</code>, a deployment at <code>/deployments/&lt;id&gt;</code>, one of its services at <code>/deployments/&lt;id&gt;/services/&lt;id&gt;</code>, and the form at <code>/deployments/new?kind=</code>. An agent deployment opens on its agent's page, at <code>/agents/&lt;id&gt;</code>. An address under <code>/applications</code>, from before, opens the same page under <code>/deployments</code>.</p>
+<h2 id="images-deployments">Images deployments</h2>
+<p>An images deployment runs published container images as they are: nothing is cloned and nothing is built. Its manifest is written in <code>inframan.yaml</code>'s schema, every service with an <code>image:</code>, and everything else works as it does in a repository's file: scaling, domains, connections, variables, secrets, alerts and the <code>appstore:</code> section.</p>
+<pre><code class="language-yaml"><span>version:</span> <span>v1</span>
+<span>application:</span> <span>orders</span>
+<span>services:</span>
+  <span>api:</span>
+    <span>type:</span> <span>web</span>
+    <span>port:</span> <span>8080</span>
+    <span>image:</span>
+      <span>repository:</span> <span>ghcr.io/acme/orders-api</span>
+      <span>tag:</span> <span>"1.4.2"</span>
+    <span>auto_domain:</span> <span>true</span>
+    <span>connections:</span>
+      <span>DATABASE_URL:</span> <span>postgres/orders</span>
+  <span>worker:</span>
+    <span>type:</span> <span>worker</span>
+    <span>image:</span>
+      <span>repository:</span> <span>ghcr.io/acme/orders-worker</span>
+      <span>tag:</span> <span>"1.4.2"</span>
+    <span>connections:</span>
+      <span>DATABASE_URL:</span> <span>postgres/orders</span>
+</code></pre>
+<ul>
+<li>Images are pulled from public registries, and each tag is resolved to its digest when it's released, so a tag pushed again changes nothing until the manifest does.</li>
+<li>Every change keeps the manifest's next version and releases it: a new tag (<strong>Run another version</strong> on the service's page), a service added, a change staged on a service's page, or an edit of the manifest under <strong>Settings</strong> → <strong>Manifest</strong>. A revision says which version it ran.</li>
+<li>A version that no longer declares a service, an agent or an app store item the deployment runs is refused when it's saved. Delete it with <strong>Delete…</strong> instead, which keeps the next version and releases it. See <a href="/docs/deploy/deleting-resources/">Deleting resources and kept data</a>.</li>
+</ul>
+<h2 id="chart-deployments">Chart deployments</h2>
+<p>A chart deployment installs one Helm chart from a public repository, at an exact version, with its values. It has no services, revisions or traffic: the chart is what it runs.</p>
+<pre><code class="language-yaml"><span>version:</span> <span>v1</span>
+<span>application:</span> <span>nats</span>
+<span>chart:</span>
+  <span>repository:</span> <span>https://nats-io.github.io/k8s/helm/charts</span>
+  <span>name:</span> <span>nats</span>
+  <span>version:</span> <span>1.3</span><span>.7</span>
+  <span>values:</span>
+    <span>config:</span>
+      <span>jetstream:</span>
+        <span>enabled:</span> <span>true</span>
+  <span>exposes:</span>
+    <span>NATS_URL:</span>
+      <span>service:</span> <span>nats</span>
+      <span>port:</span> <span>4222</span>
+      <span>url:</span> <span>"nats://{host}:{port}"</span>
+</code></pre>
+<ul>
+<li><strong>Check</strong> renders a version against the cluster before you save it, and lists what it would make and what's refused: anything that reaches past the deployment's namespace or onto a node. A chart that asks for powers across the cluster, such as an operator, waits for an Admin to approve them.</li>
+<li>Each saved version is installed as an upgrade, and rolled back to the last good version when it fails.</li>
+<li>What the chart offers, under <code>exposes</code>, any service of the infrastructure connects to in one line: <code>NATS_URL: chart/nats/NATS_URL</code>.</li>
+<li>A deployment runs one chart. Charts that work together are deployments of their own, connected through what each one offers. A <code>chart:</code> section in a repository's <code>inframan.yaml</code> is refused.</li>
+</ul>
+<h2 id="agent-deployments">Agent deployments</h2>
+<p>An agent deployment holds one agent, named after the deployment, and nothing else. Inframan keeps its manifest as numbered versions, as it keeps an images deployment's, so it has no repository: its instructions are written in it as <code>prompt:</code>, and its knowledge as files given inline.</p>
+<pre><code class="language-yaml"><span>version:</span> <span>v1</span>
+<span>application:</span> <span>support</span>
+<span>services:</span>
+  <span>support:</span>
+    <span>type:</span> <span>agent</span>
+    <span>agent:</span>
+      <span>run:</span> <span>always</span>
+      <span>prompt:</span> <span>|
+        You answer developers' questions about Acme's API.
+        Answer only from your knowledge, and link the page you used.
+</span>      <span>knowledge:</span>
+        <span>-</span> <span>path:</span> <span>api/authentication.md</span>
+          <span>url:</span> <span>https://docs.acme.example/api/authentication</span>
+          <span>content:</span> <span>|
+            Every request carries an API key in the Authorization header.
+</span>      <span>budget:</span> {<span>conversation:</span> <span>"$0.40"</span>, <span>day:</span> <span>"$10"</span>, <span>month:</span> <span>"$150"</span>}
+    <span>auto_domain:</span> <span>true</span>
+</code></pre>
+<ul>
+<li><strong>Deploy</strong> → <strong>Agent</strong> writes it from a blank agent or a template. Of the templates, <strong>Docs Q&amp;A</strong> is offered there, with the text it answers from given in the form. The <strong>Incident analyser</strong> and <strong>Issue to pull request</strong> work in a repository, so they're services of a repository's file instead.</li>
+<li>An always-on agent with <strong>A public address</strong> on is served at its automatic address, under the infrastructure's domain. With it off, it's reached inside the cluster alone.</li>
+<li>Its page is the agent's. <strong>Settings</strong> edits its manifest, and each version you save is released.</li>
+<li>With no repository, its file can't have a <code>push</code> or <code>pull_request_merged</code> trigger, <code>repository: true</code>, or <code>open_pull_request</code> under <code>approve</code>: each is refused when the manifest is saved. An on-demand agent's runs start with an empty workspace.</li>
+<li><strong>Deactivate</strong> stops it and keeps its record and history, so reactivating it releases it again. <strong>Delete forever</strong> removes it for good.</li>
+</ul>
+<h2 id="with-an-ai-assistant">With an AI assistant</h2>
+<p>Every read says a deployment's <code>kind</code>, <code>repository</code>, <code>images</code>, <code>chart</code> or <code>agent</code>, and <code>list_applications</code> takes <code>kind</code> to list one kind or several. An agent deployment's read also names its agent, <code>agent_service_id</code>, and an images deployment's says its <code>image_count</code>. An assistant creates each kind with its own tool:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Kind</th><th>Tool</th></tr></thead><tbody><tr><td>Repository</td><td><code>create_application</code>, from the repository's <code>inframan.yaml</code></td></tr><tr><td>Images</td><td><code>create_image_application</code>, given the infrastructure and the manifest</td></tr><tr><td>Helm chart</td><td><code>create_chart_application</code>, after <code>preview_chart_application</code> has checked the manifest</td></tr><tr><td>Agent</td><td><code>create_agent_deployment</code>, given an <code>agent:</code> block or a template, and for an always-on agent <code>auto_domain</code></td></tr></tbody></table></div>
+<h2 id="read-next">Read next</h2>
+<div class="manual-component"><div class="manual-card"><strong><a href="/docs/deploy/app-store-items/">App store items in inframan.yaml</a></strong><p>Declare the PostgreSQL and Redis a deployment runs with, and its release installs them.</p></div><div class="manual-card"><strong><a href="/docs/deploy/deleting-resources/">Deleting resources and kept data</a></strong><p>A file adds, never removes. Delete in the console, and keep the data you choose.</p></div><div class="manual-card"><strong><a href="/docs/deploy/branches/">Branches</a></strong><p>The branch a release builds, and the branch a pull request offers first.</p></div><div class="manual-card"><strong><a href="/docs/deploy/inframan-yaml/">inframan.yaml reference</a></strong><p>Every field of the file, with its default and how it's validated.</p></div></div>
+

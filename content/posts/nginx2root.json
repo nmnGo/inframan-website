@@ -1,0 +1,96 @@
+{
+  "slug": "nginx2root-patch-restart-verify",
+  "category": "Security & operations",
+  "number": "07",
+  "published": "2026-11-19",
+  "modified": "2026-11-30",
+  "title": "NGINX2Root: patch, restart, and verify the running service",
+  "seoTitle": "NGINX2Root: Patching & Runtime Verification | Inframan",
+  "description": "A practical NGINX2Root response guide: identify exposure, apply fixed NGINX builds, replace old processes, verify container rollouts, and investigate warning signs.",
+  "dek": "A package update can leave the old NGINX process serving traffic. Here’s how to check that the fixed build is the one running.",
+  "variant": "incident-guide",
+  "socialImage": "/assets/blog/nginx2root-social.png",
+  "socialAlt": "NGINX2Root: patch, restart, verify. An Inframan operations guide.",
+  "featuredHeadline": "NGINX2Root.<br><em>Finish the patch.</em>",
+  "featuredLabel": "Read the response guide",
+  "sections": [
+    {
+      "id": "start-here",
+      "title": "What to do first",
+      "html": "<div class=\"incident-summary\"><p><strong>Update the software. Replace the running processes. Check the service that receives traffic.</strong></p><ul><li>NGINX lists <strong>1.30.7</strong> (stable) and <strong>1.31.9</strong> (mainline) as the first releases that fix these five findings. Check the vendor’s latest advisories before choosing a build.</li><li>A configuration reload does not, by itself, load a newly installed executable.</li><li>Disabling HTTP/2 covers two of these findings. Other configurations need their own response.</li></ul></div><p>The question to answer after patching is simple. Which build is handling requests right now? Work through the running service, its rollout, and what your team still needs to investigate.</p>"
+    },
+    {
+      "id": "exposure-paths",
+      "title": "Check which advisory applies to your build",
+      "html": "<p>The November 18 disclosure covered five NGINX vulnerabilities and a separate Linux kernel finding. Track NGINX and the host kernel as separate patch items.</p><p>Use the <a href=\"https://nginx.org/en/security_advisories.html\">NGINX advisory list</a> to match findings to your version and enabled modules.</p><dl class=\"incident-exposure\"><div><dt>CVE-2026-123007</dt><dd>Memory corruption in HTTP/2 flow control.</dd></div><div><dt>CVE-2026-123633</dt><dd>A separate HTTP/2 use-after-free issue.</dd></div><div><dt>CVE-2026-121810</dt><dd>A use-after-free issue in HTTP/3.</dd></div><div><dt>CVE-2026-123634</dt><dd>A resolver response-processing use-after-free issue.</dd></div><div><dt>CVE-2026-113425</dt><dd>A use-after-free issue in the mail proxy module.</dd></div></dl><p>If you use NGINX Plus, a distribution package, or an ingress controller, check that vendor’s fixed build. A version string alone can miss a backported patch.</p>"
+    },
+    {
+      "id": "find-the-runtime",
+      "title": "Find the process that handles the request",
+      "html": "<p>Follow a request from the public edge to the application. A browser can negotiate HTTP/2 with a CDN even if the origin uses a different protocol. Check which listener receives traffic and where it runs.</p><div class=\"incident-route\" role=\"img\" aria-label=\"Trace each hop: client, edge or load balancer, NGINX listener, application. Verify the protocol on each connection.\"><span>Client</span><span>Edge / load balancer</span><span>NGINX listener</span><span>Application</span></div><p>Look at hosts, containers, and gateways. A container image can include NGINX under a different product name. Record the running executable, its build, and its enabled configuration. An <a href=\"https://trivy.dev/docs/latest/coverage/os/\">OS package scan</a> helps with inventory. You still need to know which process serves requests.</p>"
+    },
+    {
+      "id": "reload-vs-restart",
+      "title": "A config reload can leave the old executable running",
+      "html": "<p><code>nginx -v</code> prints the version of the executable your shell finds. The master process that’s already running may still be using the old one. A configuration reload asks that process to read its settings again.</p><p>Use a service restart or the <a href=\"https://nginx.org/en/docs/control.html\">vendor’s live executable upgrade procedure</a> after installing the fix. For a systemd service named <code>nginx</code>, these are the basic checks once traffic is drained.</p><pre class=\"incident-code\" tabindex=\"0\" aria-label=\"Systemd host: validate, restart, then inspect status\"><code>sudo nginx -t\nsudo systemctl restart nginx\nsudo systemctl --no-pager --full status nginx</code></pre><p>Use your own unit name and maintenance procedure. Confirm that the new process started, old workers exited, and a normal request still works.</p>"
+    },
+    {
+      "id": "containers-and-kubernetes",
+      "title": "Check each replica after a container rollout",
+      "html": "<p>Publishing a fixed image leaves running replicas alone until the workload rolls over. Use the <a href=\"https://docs.docker.com/reference/cli/docker/image/pull/#pull-an-image-by-digest-immutable-identifier\">image digest</a> to identify the fixed artifact. On Kubernetes, check <a href=\"https://kubernetes.io/docs/concepts/workloads/controllers/deployment/\">rollout status and readiness</a>, confirm each intended replica uses that digest, then send a request along the normal traffic path.</p><p>Check what an automatic rollback would run. Swap out the vulnerable image in that recovery path before calling the rollout complete.</p>"
+    },
+    {
+      "id": "temporary-containment",
+      "title": "Match temporary measures to the advisory",
+      "html": "<p>Disabling HTTP/2 addresses the two HTTP/2 findings in this disclosure. Review the applicable advisory for HTTP/3, DNS resolver, and mail proxy configurations. Test clients that depend on the protocol, including gRPC, before changing it.</p><p>Give each temporary measure an owner and a deadline for the permanent fix. If NGINX comes bundled in a controller or appliance, follow that product’s update guidance.</p>"
+    },
+    {
+      "id": "investigate-warning-signs",
+      "title": "Preserve evidence if something looks wrong",
+      "html": "<p>Unexpected child processes, worker crashes, and unexplained outbound activity deserve a closer look. Bring in the incident response team, preserve evidence before replacing the workload, and review any credentials it could access. Include the host in the assessment and follow its vendor’s guidance for the kernel finding.</p><p>Record which build is running now and what evidence you have about earlier activity. The patch may be in place while the investigation is still open.</p>"
+    },
+    {
+      "id": "closeout-checklist",
+      "title": "What to record before closing the ticket",
+      "html": "<ul class=\"incident-checklist\"><li><strong>Scope:</strong> every known deployment has an owner and a documented request path.</li><li><strong>Build:</strong> the chosen package or image has a vendor-supported basis for being fixed.</li><li><strong>Runtime:</strong> the intended replacement is active and stale processes or replicas have been resolved.</li><li><strong>Service:</strong> health and representative application requests passed after the change.</li><li><strong>Exceptions:</strong> unresolved exposure, temporary mitigations, and investigation work have named owners.</li></ul><p>Keep the build or image digest, rollout result, and a passing request with the incident record. Give any remaining exceptions to a named owner.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Xint — original NGINX2Root research and exposure analysis",
+      "https://xint.io/blog/nginx2root-remote-code-execution"
+    ],
+    [
+      "Legit Security / Legit Labs — response playbook, pinned commit 1ca3c1c",
+      "https://github.com/Legit-Labs/supply-chain-playbooks/blob/1ca3c1c9d8e5a020fc153f91695e1667e5f5af54/nginx2root/playbook.md"
+    ],
+    [
+      "NGINX — vendor security advisories and fixed versions",
+      "https://nginx.org/en/security_advisories.html"
+    ],
+    [
+      "NGINX — process control, reloads, and executable upgrades",
+      "https://nginx.org/en/docs/control.html"
+    ],
+    [
+      "Docker — pulling an image by immutable digest",
+      "https://docs.docker.com/reference/cli/docker/image/pull/#pull-an-image-by-digest-immutable-identifier"
+    ],
+    [
+      "Kubernetes — Deployment rollout behavior",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+    ],
+    [
+      "Trivy — OS-package scanner coverage",
+      "https://trivy.dev/docs/latest/coverage/os/"
+    ]
+  ],
+  "related": [
+    "cloud-automation-checklist",
+    "kubernetes-without-a-platform-team"
+  ],
+  "product": "/application-deployment/",
+  "productLabel": "Review the image rollout and readiness workflow",
+  "seriesDate": "2026-10-21",
+  "productCopy": "If you manage NGINX in several Kubernetes workloads, bring one image-based deployment. Inframan’s release workflow gives you the image tied to the revision, its rollout status and readiness evidence for your patch checklist."
+}

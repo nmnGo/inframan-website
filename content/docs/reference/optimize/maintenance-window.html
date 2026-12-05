@@ -1,0 +1,27 @@
+<p>Some savings cost a restart. Packing an infrastructure onto fewer nodes moves its workloads, and moving one of the platform's stores, such as Prometheus or Loki, restarts it. A <strong>maintenance window</strong> is when such moves may happen: a few hours on the days you choose, when a restart disturbs nobody.</p>
+<p>An infrastructure has no maintenance window until you set one.</p>
+<h2 id="what-waits-for-the-window">What waits for the window</h2>
+<p>The window governs the moves Inframan makes on a non-production Google Cloud infrastructure, where it <a href="/docs/provision/node-pools/#node-classes-on-non-production-google-cloud">places the platform and your services</a> on the machines that cost least.</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th></th><th>Without a window</th><th>With a window, outside it</th><th>In the window</th></tr></thead><tbody><tr><td>Moves made only to save money: packing onto fewer nodes, emptying a node pool, moving to a cheaper machine</td><td>Made as Inframan finds them</td><td>Wait for the window</td><td>Made</td></tr><tr><td>Moving Prometheus, AlertManager, Loki or Tempo to save money</td><td>Never made by Inframan alone</td><td>Wait for the window</td><td>Made</td></tr><tr><td>Repairs: a node pool that's full, a Spot node about to be reclaimed, workloads that must run on on-demand nodes</td><td>Made at once</td><td>Made at once</td><td>Made at once</td></tr></tbody></table></div>
+<p>A move that waits is listed on the infrastructure's <strong>Incidents &amp; actions</strong> tab as held until the maintenance window, with when it next opens. <strong>Apply</strong> makes it now.</p>
+<p>On a production infrastructure, and on AWS, nothing waits for the window yet. You can still set one, for the maintenance that will.</p>
+<h2 id="set-it-up">Set it up</h2>
+<ol>
+<li>Open the infrastructure's <strong>Settings</strong>. <strong>Maintenance window</strong> is under <strong>General</strong>, below <strong>Business hours</strong>. With no window, the card says so: optimizations that restart platform components wait for one, and repairs never wait.</li>
+<li>Select <strong>Add maintenance window</strong>.</li>
+<li>Choose the days it opens, when it opens, how long it stays open (1 to 12 hours) and the timezone. It starts in the business hours' timezone. A window may run past midnight.</li>
+<li>Select <strong>Save window</strong>.</li>
+</ol>
+<p>The card then shows the window, when it next opens, and what it does on this infrastructure. <strong>Edit</strong> changes it, and <strong>Remove</strong> takes it away.</p>
+<h3 id="a-window-while-the-infrastructure-serves-traffic">A window while the infrastructure serves traffic</h3>
+<p>Inframan asks once more before it saves a window that falls inside the infrastructure's <a href="/docs/optimize/business-hours/">business hours</a>, the hours it serves traffic. In such a window platform components may restart while people use the infrastructure:</p>
+<ul>
+<li>on non-production, a store that runs a single replica, Loki or Tempo, is down while it moves to another node; Prometheus and AlertManager keep a replica serving;</li>
+<li>on production, the platform runs its components as replicas, and the others keep serving while one moves.</li>
+</ul>
+<p>Select <strong>Continue</strong> to save it anyway. An infrastructure that runs around the clock serves traffic at every hour, so every window asks.</p>
+<h3 id="a-window-while-the-infrastructure-sleeps">A window while the infrastructure sleeps</h3>
+<p>A window that falls while business hours have the infrastructure asleep wakes it for the window's length, so the moves can happen, and puts it back to sleep after. The card says so. <strong>Sleep now</strong> still puts the infrastructure to sleep straight away, window or not.</p>
+<h2 id="with-an-ai-assistant">With an AI assistant</h2>
+<p>A connected assistant can read an infrastructure's maintenance window, with <code>get_maintenance_window</code>, but can't set it: the window is a promise that restarts are fine then, which only someone who knows the infrastructure's traffic can make.</p>
+

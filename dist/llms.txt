@@ -1,0 +1,315 @@
+# Inframan
+
+> Inframan is a bring-your-own-cloud (BYOC) DevOps platform for AWS and Google Cloud. It provisions Kubernetes and operates the gateway, CI/CD, and monitoring inside the customer’s cloud account.
+
+## Product and resources
+
+- [Overview](https://getinframan.online/): Product overview and an interactive Git-to-production deployment pipeline.
+- [Platform](https://getinframan.online/platform/)
+- [Google Cloud](https://getinframan.online/google-cloud/)
+- [Application deployment](https://getinframan.online/application-deployment/)
+- [Kubernetes management](https://getinframan.online/kubernetes-management/)
+- [Observability](https://getinframan.online/observability/)
+- [Cloud cost optimization](https://getinframan.online/cloud-cost-optimization/)
+- [Security & access](https://getinframan.online/security/): Cloud permissions, secret handling, and responsibilities.
+- [About Inframan](https://getinframan.online/about/)
+- [AWS](https://getinframan.online/aws/)
+- [AI assistant workflows](https://getinframan.online/ai-devops/)
+- [Pricing](https://getinframan.online/pricing/): Metered vCPU and RAM rates, monthly fee calculator, and separate AWS or Google Cloud charges.
+- [Frequently asked questions](https://getinframan.online/faq/): Six answers covering setup, deployments, pricing, technical requirements, and code and data ownership.
+- [Features](https://getinframan.online/features/): Capabilities by pillar, cloud provider, and release status.
+- [Architecture](https://getinframan.online/architecture/): Control plane, cloud boundary, deployment flow, and in-cluster observability diagrams.
+- [Roadmap](https://getinframan.online/roadmap/): Product work in development and planned next.
+- [Managed cloud](https://getinframan.online/managed-cloud/)
+- [Cloud automation](https://getinframan.online/cloud-automation/)
+- [For engineering leaders](https://getinframan.online/for-engineering-leaders/)
+- [Deployment quickstart](https://getinframan.online/how-to-connect/)
+- [Engineering blog](https://getinframan.online/blog/)
+- [Book a demo](https://getinframan.online/book-a-demo/)
+- [Documentation](https://getinframan.online/docs/): Complete visual product manual for provisioning, deployment, monitoring, security, optimization, and agents.
+- [Plaintext briefing](https://getinframan.online/no-marketing/)
+- [Compare your options](https://getinframan.online/compare/): Compare DIY Kubernetes, Inframan BYOC, and hosted PaaS operating models.
+- [Could you recover if you lost access to your AWS account?](https://getinframan.online/blog/aws-disaster-recovery-account-access/)
+- [AWS or Google Cloud credits? Price the workload before you move](https://getinframan.online/blog/aws-gcp-startup-credits/)
+- [Buying BYOC? Follow the data and the invoice.](https://getinframan.online/blog/byoc-cloud-credits-data-ownership/)
+- [Looking for a Heroku alternative? Try one deploy in your own cloud](https://getinframan.online/blog/byoc-paas-heroku-alternative/)
+- [Before you buy BYOC, rehearse turning off vendor access](https://getinframan.online/blog/byoc-vendor-access-test/)
+- [A green canary means little if it barely saw traffic](https://getinframan.online/blog/canary-deployment-low-traffic/)
+- [What will your cloud bill look like after startup credits?](https://getinframan.online/blog/cloud-cost-after-startup-credits/)
+- [Who owns the cloud bill for traffic that crosses the network?](https://getinframan.online/blog/cloud-cost-shared-networking/)
+- [Can you roll back a database migration after the first write?](https://getinframan.online/blog/database-migration-rollback-after-cutover/)
+- [How to deploy your first AI API to production](https://getinframan.online/blog/deploy-ai-api-to-production/)
+- [The code is ready. Why is production still waiting?](https://getinframan.online/blog/devops-automation-after-the-merge/)
+- [DIY Kubernetes vs Inframan: Who owns the work after deploy?](https://getinframan.online/blog/diy-kubernetes-vs-inframan/)
+- [Does a small team really need Kubernetes yet?](https://getinframan.online/blog/does-a-small-team-need-kubernetes/)
+- [ECS or EKS? Price the work after launch.](https://getinframan.online/blog/ecs-vs-eks-operating-cost/)
+- [The pod is running. Why is checkout still down?](https://getinframan.online/blog/eks-pod-running-but-not-ready/)
+- [Before your first DevOps hire, track one week of cloud work](https://getinframan.online/blog/first-devops-hire-or-automation/)
+- [How does Inframan work?](https://getinframan.online/blog/how-inframan-works/)
+- [Why do developers go back to deploy.sh?](https://getinframan.online/blog/internal-developer-platform-adoption/)
+- [Why Kafka delivers duplicate messages](https://getinframan.online/blog/kafka-duplicate-messages/)
+- [Why Kubernetes scales after you change a CPU request](https://getinframan.online/blog/kubernetes-cpu-requests-autoscaling/)
+- [How many PostgreSQL connections can your Kubernetes rollout afford?](https://getinframan.online/blog/kubernetes-postgres-connection-budget/)
+- [That cheap Spot job ran three times.](https://getinframan.online/blog/kubernetes-spot-jobs-retries-checkpoints/)
+- [Why LinkedIn changed how it deploys to Kubernetes](https://getinframan.online/blog/linkedin-argo-cd-gitops/)
+- [Measure LLM inference cost per answer that arrives on time](https://getinframan.online/blog/llm-inference-goodput/)
+- [Moving off Vercel? Move the database last.](https://getinframan.online/blog/migrate-vercel-railway-supabase-to-aws/)
+- [NGINX2Root: patch, restart, and verify the running service](https://getinframan.online/blog/nginx2root-patch-restart-verify/)
+- [Preview environments break when they share the wrong things](https://getinframan.online/blog/preview-environments-shared-dependencies/)
+- [The Docker image you tested should be the image you ship](https://getinframan.online/blog/promote-docker-image-digest/)
+- [Moving to your own cloud? Make one service earn the move.](https://getinframan.online/blog/prove-a-byoc-cloud-migration/)
+- [How to scale SQS workers before jobs miss their deadline](https://getinframan.online/blog/sqs-autoscaling-queue-age/)
+- [Is a $100 hosting bill worth migrating for?](https://getinframan.online/blog/when-to-leave-vercel-hosting-costs/)
+- [When does your app outgrow a single VPS?](https://getinframan.online/blog/when-to-outgrow-single-vps-paas/)
+- [Why did our Vercel bill go up?](https://getinframan.online/blog/why-vercel-bill-went-up/)
+- [What is Bring Your Own Cloud (BYOC)?](https://getinframan.online/blog/bring-your-own-cloud-explained/)
+- [Managed cloud platform or managed service: which operating model fits?](https://getinframan.online/blog/managed-cloud-vs-managed-services/)
+- [A cloud automation checklist for growing engineering teams](https://getinframan.online/blog/cloud-automation-checklist/)
+- [A GCP deployment checklist: from cloud project to healthy service](https://getinframan.online/blog/gcp-deployment-checklist/)
+- [Running Kubernetes without a platform team](https://getinframan.online/blog/kubernetes-without-a-platform-team/)
+- [How to lower Kubernetes costs without slowing down your apps](https://getinframan.online/blog/kubernetes-cost-optimization/)
+- [Always-on agents](https://getinframan.online/docs/agents/always-on/)
+- [Connect a model](https://getinframan.online/docs/agents/connect-a-model/)
+- [Agent examples](https://getinframan.online/docs/agents/examples/)
+- [Agents in inframan.yaml](https://getinframan.online/docs/agents/inframan-yaml/)
+- [Agents](https://getinframan.online/docs/agents/overview/)
+- [Runs and triggers](https://getinframan.online/docs/agents/runs-and-triggers/)
+- [Security and budgets](https://getinframan.online/docs/agents/security-and-budgets/)
+- [Tools and approvals](https://getinframan.online/docs/agents/tools-and-approvals/)
+- [App store items in inframan.yaml](https://getinframan.online/docs/deploy/app-store-items/)
+- [Branches](https://getinframan.online/docs/deploy/branches/)
+- [Builds](https://getinframan.online/docs/deploy/builds/)
+- [Connect GitHub](https://getinframan.online/docs/deploy/connect-github/)
+- [Connections](https://getinframan.online/docs/deploy/connections/)
+- [Deploy a repository](https://getinframan.online/docs/deploy/create-application/)
+- [Deleting resources and kept data](https://getinframan.online/docs/deploy/deleting-resources/)
+- [Deployments](https://getinframan.online/docs/deploy/deployments/)
+- [Custom domains](https://getinframan.online/docs/deploy/domains/)
+- [Environment variables and secrets](https://getinframan.online/docs/deploy/environment-variables/)
+- [inframan.yaml reference](https://getinframan.online/docs/deploy/inframan-yaml/)
+- [Load balancers: L4 and L7](https://getinframan.online/docs/deploy/load-balancers/)
+- [Manage deployments](https://getinframan.online/docs/deploy/manage-applications/)
+- [Deploy](https://getinframan.online/docs/deploy/overview/)
+- [Pipelines](https://getinframan.online/docs/deploy/pipelines/)
+- [Revisions and traffic](https://getinframan.online/docs/deploy/revisions/)
+- [Services and runtimes](https://getinframan.online/docs/deploy/services/)
+- [Connect an AI assistant](https://getinframan.online/docs/get-started/ai-assistants/)
+- [Billing](https://getinframan.online/docs/get-started/billing/)
+- [The Inframan CLI](https://getinframan.online/docs/get-started/cli/)
+- [Core concepts](https://getinframan.online/docs/get-started/concepts/)
+- [How Inframan works](https://getinframan.online/docs/get-started/how-it-works/)
+- [The Go SDK](https://getinframan.online/docs/get-started/sdk/)
+- [Introduction](https://getinframan.online/docs/index/)
+- [Alerts](https://getinframan.online/docs/monitor/alerts/)
+- [Custom alerts](https://getinframan.online/docs/monitor/custom-alerts/)
+- [Investigations](https://getinframan.online/docs/monitor/investigations/)
+- [Logs](https://getinframan.online/docs/monitor/logs/)
+- [Metrics](https://getinframan.online/docs/monitor/metrics/)
+- [The monitoring stack](https://getinframan.online/docs/monitor/monitoring-stack/)
+- [Notifications](https://getinframan.online/docs/monitor/notifications/)
+- [Monitor](https://getinframan.online/docs/monitor/overview/)
+- [Releases and activity](https://getinframan.online/docs/monitor/releases-and-activity/)
+- [Request logs](https://getinframan.online/docs/monitor/request-logs/)
+- [Self-healing](https://getinframan.online/docs/monitor/self-healing/)
+- [Traces](https://getinframan.online/docs/monitor/traces/)
+- [Autoscaling](https://getinframan.online/docs/optimize/autoscaling/)
+- [Faster, cheaper builds](https://getinframan.online/docs/optimize/builds/)
+- [Business hours](https://getinframan.online/docs/optimize/business-hours/)
+- [A lean infrastructure](https://getinframan.online/docs/optimize/lean-infrastructure/)
+- [Maintenance window](https://getinframan.online/docs/optimize/maintenance-window/)
+- [Optimize](https://getinframan.online/docs/optimize/overview/)
+- [Right-sizing](https://getinframan.online/docs/optimize/right-sizing/)
+- [Scale to zero](https://getinframan.online/docs/optimize/scale-to-zero/)
+- [Spot nodes](https://getinframan.online/docs/optimize/spot/)
+- [Knative (serverless)](https://getinframan.online/docs/provision/add-ons/knative/)
+- [Add-ons](https://getinframan.online/docs/provision/add-ons/overview/)
+- [PostgreSQL](https://getinframan.online/docs/provision/add-ons/postgresql/)
+- [Redis](https://getinframan.online/docs/provision/add-ons/redis/)
+- [Storage](https://getinframan.online/docs/provision/add-ons/storage/)
+- [Connect a cloud account](https://getinframan.online/docs/provision/cloud-accounts/)
+- [Access the cluster with kubectl](https://getinframan.online/docs/provision/cluster-access/)
+- [Create an infrastructure](https://getinframan.online/docs/provision/create-infrastructure/)
+- [Destroy an infrastructure](https://getinframan.online/docs/provision/destroy-infrastructure/)
+- [What every infrastructure includes](https://getinframan.online/docs/provision/landing-zone/)
+- [Node pools](https://getinframan.online/docs/provision/node-pools/)
+- [Provision](https://getinframan.online/docs/provision/overview/)
+- [Permissions reference](https://getinframan.online/docs/provision/permissions/)
+- [Quotas](https://getinframan.online/docs/provision/quotas/)
+- [Quickstart](https://getinframan.online/docs/quickstart/)
+- [AI assistant access](https://getinframan.online/docs/secure/ai-assistants/)
+- [Data and audit](https://getinframan.online/docs/secure/data-and-audit/)
+- [Identity-Aware Proxy](https://getinframan.online/docs/secure/identity-aware-proxy/)
+- [Licensing](https://getinframan.online/docs/secure/licensing/)
+- [Network security](https://getinframan.online/docs/secure/network/)
+- [Secure](https://getinframan.online/docs/secure/overview/)
+- [Secrets](https://getinframan.online/docs/secure/secrets/)
+- [Service accounts](https://getinframan.online/docs/secure/service-accounts/)
+- [Sign-in and roles](https://getinframan.online/docs/secure/sign-in-and-roles/)
+- [Vulnerability scanning](https://getinframan.online/docs/secure/vulnerabilities/)
+- [Workload identity](https://getinframan.online/docs/secure/workload-identity/)
+
+## Documentation chapters
+
+- [Always-on agents](https://getinframan.online/docs/agents/always-on/): An agent kept running at an address: its instructions and knowledge, the conversation API a client calls, visitor limits, budgets, and what's kept of each conversation.
+- [Connect a model](https://getinframan.online/docs/agents/connect-a-model/): Install the Agents app and connect an infrastructure to a model provider: Anthropic, OpenAI, Azure OpenAI, Google's Gemini API, Vertex AI and Amazon Bedrock in your own cloud account, or any endpoint that speaks OpenAI's API, a model server in your cluster among them. Keep several connections, choose one per agent, and price the models Inframan has no price for.
+- [Agent examples](https://getinframan.online/docs/agents/examples/): Five agents to copy: a docs assistant, an incident analyser that posts a root cause and opens a fix, an agent that turns an issue into a pull request, a docs keeper a merged pull request asks for, and a support agent that calls your CRM's MCP server.
+- [Agents in inframan.yaml](https://getinframan.online/docs/agents/inframan-yaml/): Every field of an agent's block in inframan.yaml: instructions, model, tools, knowledge, triggers, approvals, outputs, budgets and limits, with defaults and what's refused.
+- [Agents](https://getinframan.online/docs/agents/overview/): Run AI agents in your own cluster, as a deployment of their own or beside your services. An agent's instructions, knowledge, tools and budgets are a few lines of inframan.yaml.
+- [Runs and triggers](https://getinframan.online/docs/agents/runs-and-triggers/): On-demand agents: what a run is, the schedules, webhooks and events that start one, the repository in its workspace, where its messages go, and how it ends.
+- [Security and budgets](https://getinframan.online/docs/agents/security-and-budgets/): Where an agent's credentials live, what a prompt injection can and can't do, how agents are isolated, what's stored and for how long, and how spend is capped.
+- [Tools and approvals](https://getinframan.online/docs/agents/tools-and-approvals/): What an agent may use: its built-in tools, Inframan's tools, your services' MCP servers, pull requests, messages, the tool calls that wait for a person, and the hosts it may reach.
+- [App store items in inframan.yaml](https://getinframan.online/docs/deploy/app-store-items/): Declare the PostgreSQL and Redis a deployment runs with in its inframan.yaml. Its release installs them and waits for them, and they belong to the deployment.
+- [Branches](https://getinframan.online/docs/deploy/branches/): Which branch a release builds, which branch a pull request targets, and the deployment's default branch. The branch of the last release is always offered first.
+- [Builds](https://getinframan.online/docs/deploy/builds/): How Inframan builds your images from a Dockerfile or with buildpacks, where builds run, and how unchanged services skip the build entirely.
+- [Connect GitHub](https://getinframan.online/docs/deploy/connect-github/): Create Inframan's GitHub App in your own GitHub account or organization so pushes can deploy.
+- [Connections](https://getinframan.online/docs/deploy/connections/): Connect a service to another service, a database, a cache or a bucket. Inframan fills in the address and keeps it pinned to the right version.
+- [Deploy a repository](https://getinframan.online/docs/deploy/create-application/): Deploy a GitHub repository. Inframan detects its services and opens a pull request with its inframan.yaml, and merging it is the first release.
+- [Deleting resources and kept data](https://getinframan.online/docs/deploy/deleting-resources/): A file adds and never removes. Delete a deployment's services, agents, PostgreSQL and Redis in the console, choose the data to keep, and find what was kept.
+- [Deployments](https://getinframan.online/docs/deploy/deployments/): What you run on an infrastructure: a repository, published images, a Helm chart or one agent. Each kind is a deployment of its own, and opens onto what it is.
+- [Custom domains](https://getinframan.online/docs/deploy/domains/): Give a web service a public hostname with a free Let's Encrypt certificate that renews itself, or an automatic HTTPS address with nothing to set up.
+- [Environment variables and secrets](https://getinframan.online/docs/deploy/environment-variables/): Set plain variables, shared env groups and secrets for your services, and see which value wins when they overlap.
+- [inframan.yaml reference](https://getinframan.online/docs/deploy/inframan-yaml/): Every field of inframan.yaml: services, builds, routing, scaling, resources, health checks, environment, connections, app store items and per-environment overrides.
+- [Load balancers: L4 and L7](https://getinframan.online/docs/deploy/load-balancers/): Serve a domain through the network load balancer every infrastructure has, or through an application load balancer that can put it behind Google sign-in.
+- [Manage deployments](https://getinframan.online/docs/deploy/manage-applications/): Restart, deactivate, reactivate and delete deployments, delete some of their resources, change their default branch, and work with configuration pull requests.
+- [Deploy](https://getinframan.online/docs/deploy/overview/): Push to GitHub and Inframan builds, releases and routes your application on your own infrastructure, as one versioned revision.
+- [Pipelines](https://getinframan.online/docs/deploy/pipelines/): Decide which pushes and pull requests release an application, and run tests, migrations and checks around each release.
+- [Revisions and traffic](https://getinframan.online/docs/deploy/revisions/): Every release is an immutable revision of your whole application. Route traffic to the latest, pin an older one, or split it, and roll back in one change.
+- [Services and runtimes](https://getinframan.online/docs/deploy/services/): Web services, workers, jobs and agents, and how Inframan decides whether a web service runs on Knative or as a Kubernetes Deployment.
+- [Connect an AI assistant](https://getinframan.online/docs/get-started/ai-assistants/): Connect Claude Code, Claude or Cursor to Inframan's MCP server, and let an assistant provision, deploy and debug with your permissions.
+- [Billing](https://getinframan.online/docs/get-started/billing/): What Inframan charges for, how a bill is worked out, and where your organization's owners and admins see it.
+- [The Inframan CLI](https://getinframan.online/docs/get-started/cli/): Install the inframan CLI, sign in, and use it for kubectl access and quick checks from your terminal.
+- [Core concepts](https://getinframan.online/docs/get-started/concepts/): The words used throughout Inframan and these docs, and how they relate.
+- [How Inframan works](https://getinframan.online/docs/get-started/how-it-works/): The control plane, your cloud account, and how Inframan acts in it without holding a key.
+- [The Go SDK](https://getinframan.online/docs/get-started/sdk/): Call Inframan's API from Go with inframan-go: sign in as a person or a service account, and call any operation by name or through typed methods.
+- [Alerts](https://getinframan.online/docs/monitor/alerts/): Your services' own alerts, the release failures that need a person, where to see each, and how to investigate one.
+- [Custom alerts](https://getinframan.online/docs/monitor/custom-alerts/): Alert on a service's own numbers and its own logs: its error rate, its latency, its memory, a query over the metrics it exposes, or a count of the lines it writes. Written in inframan.yaml, applied with each release, and sent to the alert group it names.
+- [Investigations](https://getinframan.online/docs/monitor/investigations/): Start the platform's investigator on a failed release, a firing alert, a failure on an application's activity or any log line: it reads the logs, metrics, releases and code around the issue, and reports the root cause, its evidence and what to change. It changes nothing.
+- [Logs](https://getinframan.online/docs/monitor/logs/): Every container's output, collected automatically and searchable by application, service and version.
+- [Metrics](https://getinframan.online/docs/monitor/metrics/): Service, application, cluster and add-on metrics in the console, and the metric names an AI assistant can ask for.
+- [The monitoring stack](https://getinframan.online/docs/monitor/monitoring-stack/): What runs in each infrastructure's monitoring stack, where it runs, how long it keeps data, and how to change retention.
+- [Notifications](https://getinframan.online/docs/monitor/notifications/): Have your instance tell you when one of your services' alerts fires or resolves, or a pipeline reaches a notify step, such as a release that fails, by email, Slack, Google Chat, Microsoft Teams or a signed webhook. Channels are where messages go; alert groups, named in inframan.yaml and in pipelines, are who hears what.
+- [Monitor](https://getinframan.online/docs/monitor/overview/): Metrics, logs, traces and alerts for every application, collected and stored inside your own cluster, with nothing to set up.
+- [Releases and activity](https://getinframan.online/docs/monitor/releases-and-activity/): Follow every release step by step, and see who changed what in a deployment.
+- [Request logs](https://getinframan.online/docs/monitor/request-logs/): Every request the application load balancer answers: its host, path, status, latency, client, and whether Identity-Aware Proxy answered it.
+- [Self-healing](https://getinframan.online/docs/monitor/self-healing/): How Inframan keeps the platform it runs for you healthy: a watcher sees a failure as it happens, Inframan finds the root cause, sizes the fix from what the container used, applies it in place where it can, and escalates what it can't settle.
+- [Traces](https://getinframan.online/docs/monitor/traces/): Send OpenTelemetry traces to your infrastructure's built-in trace store and follow a request across services.
+- [Autoscaling](https://getinframan.online/docs/optimize/autoscaling/): How services add and remove replicas, and how node pools grow and shrink underneath them.
+- [Faster, cheaper builds](https://getinframan.online/docs/optimize/builds/): Skip builds that wouldn't change anything, and size the build machines to your team.
+- [Business hours](https://getinframan.online/docs/optimize/business-hours/): Put an infrastructure to sleep outside the days and hours you set, and wake it on demand.
+- [A lean infrastructure](https://getinframan.online/docs/optimize/lean-infrastructure/): What a new infrastructure runs before you deploy anything, and why it's kept that small.
+- [Maintenance window](https://getinframan.online/docs/optimize/maintenance-window/): Choose when Inframan may restart its own components to save money, and keep those restarts out of the hours your infrastructure serves traffic.
+- [Optimize](https://getinframan.online/docs/optimize/overview/): Pay for what your applications use: lean infrastructures, Spot nodes, autoscaling down to zero, sleep schedules and builds that skip themselves.
+- [Right-sizing](https://getinframan.online/docs/optimize/right-sizing/): Match what your services reserve to what they use, so you don't pay for nodes that sit idle.
+- [Scale to zero](https://getinframan.online/docs/optimize/scale-to-zero/): Let a web service stop entirely when nobody is using it, and start again on the next request.
+- [Spot nodes](https://getinframan.online/docs/optimize/spot/): Where Inframan uses Spot capacity, how to choose it for your own pools, and what happens when a node is reclaimed.
+- [Knative (serverless)](https://getinframan.online/docs/provision/add-ons/knative/): Add Knative to an infrastructure for request-based autoscaling and scale to zero.
+- [Add-ons](https://getinframan.online/docs/provision/add-ons/overview/): Install PostgreSQL, Redis, object storage, serverless and event-driven scaling, Grafana, LikeC4, a database client and the agent gateway into an infrastructure, and connect your services to them.
+- [PostgreSQL](https://getinframan.online/docs/provision/add-ons/postgresql/): Run PostgreSQL in your infrastructure with continuous backups and point-in-time restore, and connect services to it.
+- [Redis](https://getinframan.online/docs/provision/add-ons/redis/): Run Redis in your infrastructure and connect services to it.
+- [Storage](https://getinframan.online/docs/provision/add-ons/storage/): Create a Cloud Storage or S3 bucket in your account, and give individual services access to it without keys.
+- [Connect a cloud account](https://getinframan.online/docs/provision/cloud-accounts/): Give Inframan scoped, keyless access to a Google Cloud project or an AWS account by running one script.
+- [Access the cluster with kubectl](https://getinframan.online/docs/provision/cluster-access/): Open a tunnel to an infrastructure's Kubernetes API with the Inframan CLI, then use kubectl, Helm, k9s or Lens as usual.
+- [Create an infrastructure](https://getinframan.online/docs/provision/create-infrastructure/): Every field on the create form, its default on each cloud, and what happens between clicking provision and deploying your first app.
+- [Destroy an infrastructure](https://getinframan.online/docs/provision/destroy-infrastructure/): Remove an infrastructure and everything Inframan created for it, and clean up the identities it hands back.
+- [What every infrastructure includes](https://getinframan.online/docs/provision/landing-zone/): The cluster, network, node pools and platform apps Inframan installs on every infrastructure, on Google Cloud and AWS.
+- [Node pools](https://getinframan.online/docs/provision/node-pools/): The node pools an infrastructure has on each cloud, production and non-production, how a service chooses one, and how to change pools after an infrastructure is created.
+- [Provision](https://getinframan.online/docs/provision/overview/): Turn a Google Cloud project or AWS account into a ready-to-deploy Kubernetes platform: cluster, network, ingress, builds and monitoring in one step.
+- [Permissions reference](https://getinframan.online/docs/provision/permissions/): Every identity, role and API that Inframan's setup scripts create in your Google Cloud project or AWS account, and how to revoke them.
+- [Quotas](https://getinframan.online/docs/provision/quotas/): See what your cloud project's quotas hold back on an infrastructure, what runs meanwhile, and how to ask Google for more.
+- [Quickstart](https://getinframan.online/docs/quickstart/): Go from a cloud account to a running application on its own domain, with builds, TLS and monitoring.
+- [AI assistant access](https://getinframan.online/docs/secure/ai-assistants/): How an AI assistant signs in to Inframan, what it's allowed to do, and the actions that always stay with a person.
+- [Data and audit](https://getinframan.online/docs/secure/data-and-audit/): What lives in your cloud account, what Inframan keeps, and how to see who did what.
+- [Identity-Aware Proxy](https://getinframan.online/docs/secure/identity-aware-proxy/): Put a service, a domain or a whole infrastructure behind Google sign-in, so only the people and groups you name can reach it.
+- [Licensing](https://getinframan.online/docs/secure/licensing/): Inframan's own code runs on your instance under a license. This is what a license is, how it renews, and what happens to a managed instance without one.
+- [Network security](https://getinframan.online/docs/secure/network/): Private nodes, a locked-down Kubernetes API, zero-trust networking, encryption in transit, and how Inframan reaches your cluster.
+- [Secure](https://getinframan.online/docs/secure/overview/): How Inframan keeps your cloud, your workloads and your data safe: no stored keys, private clusters, secrets in your own secret manager, and one permission model for people and AI agents.
+- [Secrets](https://getinframan.online/docs/secure/secrets/): Where secret values are stored, how they reach your services and builds, and who can see them.
+- [Service accounts](https://getinframan.online/docs/secure/service-accounts/): Let a program sign in to Inframan as itself: a member with a Google service account and a role, and no key stored anywhere.
+- [Sign-in and roles](https://getinframan.online/docs/secure/sign-in-and-roles/): How people sign in, what each role can do, and how to invite, change and remove members.
+- [Vulnerability scanning](https://getinframan.online/docs/secure/vulnerabilities/): Every release's image and repository scanned in your own cluster, release policies that refuse what you won't ship, fix pull requests, daily rescans of what runs, and signed images.
+- [Workload identity](https://getinframan.online/docs/secure/workload-identity/): Give a service its own Google Cloud or AWS identity, so it can use cloud APIs without a key file.
+- [Deployment walkthrough](https://getinframan.online/docs/deployment-walkthrough/): Interactive release health and traffic examples.
+
+## AI assistant entry
+- Setup and boundaries: https://getinframan.online/agents.md
+- Read the instance-specific MCP resource inframan://instructions before acting.
+
+## Metered pricing (USD)
+- Compute: $52 per vCPU per month, prorated at $0.001187 per minute.
+- Memory: $24 per GB RAM per month, prorated at $0.000548 per minute.
+
+## Frequently asked questions
+
+### How does Inframan work?
+
+Inframan sets up Kubernetes in your AWS or Google Cloud account, builds changes from GitHub and routes traffic to healthy releases.
+
+### What can I deploy with Inframan?
+
+You can deploy containerized web apps, APIs, background workers, and supported AI workloads. Deploy from a Git repository, use a published container image, or install an application from a Helm chart. Inframan also supports PostgreSQL for eligible non-production clusters.
+
+### How does Inframan pricing work?
+
+Inframan charges $0.001187 per vCPU-minute and $0.000548 per GB-minute of RAM requested by your apps, add-ons, and Inframan-managed services. AWS or Google Cloud bills you separately for infrastructure.
+
+### Do I need coding experience to use Inframan?
+
+An engineering team usually connects the cloud account and configures the first service. After setup, developers can use the console for routine deployments, rollbacks, and monitoring. Teams still own the application code and should understand its dependencies and production requirements.
+
+### How is Inframan different from other deployment platforms?
+
+With Inframan, workloads run in your AWS account or Google Cloud project. Inframan runs the Kubernetes platform services in that account, including CI/CD, the gateway, and monitoring. Your team keeps control of cloud permissions, application releases, and traffic routing.
+
+### What happens to my code and data when I deploy with Inframan?
+
+You retain ownership of your source code and keep it in your Git repository. Inframan uses the access you grant to build and deploy your applications. Your workloads, container registry, secrets, and monitoring stores run in your AWS or Google Cloud account, where you control access.
+
+
+## Engineering guides
+- [Why Kafka delivers duplicate messages](https://getinframan.online/blog/kafka-duplicate-messages/)
+- [Measure LLM inference cost per answer that arrives on time](https://getinframan.online/blog/llm-inference-goodput/)
+- [The Docker image you tested should be the image you ship](https://getinframan.online/blog/promote-docker-image-digest/)
+- [How to scale SQS workers before jobs miss their deadline](https://getinframan.online/blog/sqs-autoscaling-queue-age/)
+- [How many PostgreSQL connections can your Kubernetes rollout afford?](https://getinframan.online/blog/kubernetes-postgres-connection-budget/)
+- [Preview environments break when they share the wrong things](https://getinframan.online/blog/preview-environments-shared-dependencies/)
+- [Buying BYOC? Follow the data and the invoice.](https://getinframan.online/blog/byoc-cloud-credits-data-ownership/)
+- [Before you buy BYOC, rehearse turning off vendor access](https://getinframan.online/blog/byoc-vendor-access-test/)
+- [A green canary means little if it barely saw traffic](https://getinframan.online/blog/canary-deployment-low-traffic/)
+- [DIY Kubernetes vs Inframan: Who owns the work after deploy?](https://getinframan.online/blog/diy-kubernetes-vs-inframan/)
+- [Who owns the cloud bill for traffic that crosses the network?](https://getinframan.online/blog/cloud-cost-shared-networking/)
+- [Can you roll back a database migration after the first write?](https://getinframan.online/blog/database-migration-rollback-after-cutover/)
+- [Does a small team really need Kubernetes yet?](https://getinframan.online/blog/does-a-small-team-need-kubernetes/)
+- [ECS or EKS? Price the work after launch.](https://getinframan.online/blog/ecs-vs-eks-operating-cost/)
+- [The pod is running. Why is checkout still down?](https://getinframan.online/blog/eks-pod-running-but-not-ready/)
+- [How does Inframan work?](https://getinframan.online/blog/how-inframan-works/)
+- [Why do developers go back to deploy.sh?](https://getinframan.online/blog/internal-developer-platform-adoption/)
+- [Why Kubernetes scales after you change a CPU request](https://getinframan.online/blog/kubernetes-cpu-requests-autoscaling/)
+- [That cheap Spot job ran three times.](https://getinframan.online/blog/kubernetes-spot-jobs-retries-checkpoints/)
+- [Moving off Vercel? Move the database last.](https://getinframan.online/blog/migrate-vercel-railway-supabase-to-aws/)
+- [Moving to your own cloud? Make one service earn the move.](https://getinframan.online/blog/prove-a-byoc-cloud-migration/)
+- [Is a $100 hosting bill worth migrating for?](https://getinframan.online/blog/when-to-leave-vercel-hosting-costs/)
+- [When does your app outgrow a single VPS?](https://getinframan.online/blog/when-to-outgrow-single-vps-paas/)
+- [Why did our Vercel bill go up?](https://getinframan.online/blog/why-vercel-bill-went-up/)
+- [NGINX2Root: patch, restart, and verify the running service](https://getinframan.online/blog/nginx2root-patch-restart-verify/)
+- [Could you recover if you lost access to your AWS account?](https://getinframan.online/blog/aws-disaster-recovery-account-access/)
+- [Why LinkedIn changed how it deploys to Kubernetes](https://getinframan.online/blog/linkedin-argo-cd-gitops/)
+- [What will your cloud bill look like after startup credits?](https://getinframan.online/blog/cloud-cost-after-startup-credits/)
+- [How to deploy your first AI API to production](https://getinframan.online/blog/deploy-ai-api-to-production/)
+- [Before your first DevOps hire, track one week of cloud work](https://getinframan.online/blog/first-devops-hire-or-automation/)
+- [The code is ready. Why is production still waiting?](https://getinframan.online/blog/devops-automation-after-the-merge/)
+- [AWS or Google Cloud credits? Price the workload before you move](https://getinframan.online/blog/aws-gcp-startup-credits/)
+- [Looking for a Heroku alternative? Try one deploy in your own cloud](https://getinframan.online/blog/byoc-paas-heroku-alternative/)
+- [How to lower Kubernetes costs without slowing down your apps](https://getinframan.online/blog/kubernetes-cost-optimization/)
+- [Running Kubernetes without a platform team](https://getinframan.online/blog/kubernetes-without-a-platform-team/)
+- [A GCP deployment checklist: from cloud project to healthy service](https://getinframan.online/blog/gcp-deployment-checklist/)
+- [A cloud automation checklist for growing engineering teams](https://getinframan.online/blog/cloud-automation-checklist/)
+- [Managed cloud platform or managed service: which operating model fits?](https://getinframan.online/blog/managed-cloud-vs-managed-services/)
+- [What is Bring Your Own Cloud (BYOC)?](https://getinframan.online/blog/bring-your-own-cloud-explained/)
+
+## Boundaries
+- Workloads and the observability stack run in the customer cloud account.
+- The cloud provider bills underlying resources; the platform fee is separate.
+- Confirm provider, region, workload compatibility, permissions, and support scope before rollout.
+- Unfamiliar incidents and architecture decisions require engineering judgment.
+- Documentation: https://getinframan.online/docs/
+- Contact: naman@inframan.cloud

@@ -1,0 +1,45 @@
+<p>The Redis add-on runs a Redis instance inside your infrastructure, for caching, queues and session storage.</p>
+<h2 id="install">Install</h2>
+<p>On the infrastructure's <strong>Apps</strong> tab, select <strong>Add app</strong>, choose <strong>Redis</strong> and fill in the <strong>Infrastructure</strong>, an <strong>Instance name</strong> such as <code>cache</code> (it can't be changed later), and its <strong>Memory</strong>. Choose whether to turn on <strong>persistence</strong>, which keeps the data on a volume across restarts.</p>
+<p>On Google Cloud, the first install asks you to run a short script that creates Redis's identity. Until you run it and click <strong>Verify</strong>, nothing is created.</p>
+<h2 id="declare-it-in-inframanyaml">Declare it in inframan.yaml</h2>
+<p>A deployment can declare a Redis of its own in its <code>appstore:</code> section instead. Its release installs it, waits until it's ready, then deploys the services that connect to it:</p>
+<pre><code class="language-yaml"><span>appstore:</span>
+  <span>cache:</span>
+    <span>app:</span> <span>redis</span>
+    <span>memory:</span> <span>512mb</span>
+    <span>persistence:</span> <span>false</span>
+<span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>connections:</span>
+      <span>REDIS_URL:</span> <span>redis/cache</span>
+</code></pre>
+<p>It belongs to that deployment, and is deleted from it with <strong>Delete…</strong>. A Redis keeps nothing when it's deleted: it's a cache. See <a href="/docs/deploy/app-store-items/">App store items in inframan.yaml</a>.</p>
+<h2 id="connect-a-service">Connect a service</h2>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>connections:</span>
+      <span>REDIS_URL:</span> <span>redis/cache</span>
+</code></pre>
+<p><code>REDIS_URL</code> receives a URL of the form:</p>
+<pre><code class="language-text">redis://:&lt;password&gt;@&lt;host&gt;.svc.cluster.local:&lt;port&gt;
+</code></pre>
+<p>Redis requires its password, and is reachable only from inside the cluster unless you open its <strong>External access</strong> on the instance's <strong>Overview</strong> tab.</p>
+<h2 id="monitoring">Monitoring</h2>
+<p>The instance's <strong>Monitoring</strong> tab charts memory, throughput, connections and persistence. The <strong>Overview</strong> tab runs health checks for:</p>
+<ul>
+<li>The instance being down.</li>
+<li>Memory use above 80%.</li>
+<li>A replication link that's down.</li>
+<li>Clients above 90% of the limit.</li>
+</ul>
+<p>A connected AI assistant can read 22 Redis metrics by name, including <code>ops_per_second</code>, <code>cache_hit_rate</code>, <code>memory_used_percent</code>, <code>evicted_keys</code> and <code>connected_clients</code>.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Redis is for non-production infrastructures.</li>
+<li>One tier, <strong>Basic</strong>: a single Redis instance.</li>
+<li>Redis has no backups. Use persistence for data that should survive a restart, and keep anything you can't lose in <a href="/docs/provision/add-ons/postgresql/">PostgreSQL</a>.</li>
+</ul>
+

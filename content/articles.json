@@ -1,0 +1,317 @@
+[
+  {
+    "slug": "bring-your-own-cloud-explained",
+    "category": "Cloud strategy",
+    "number": "01",
+    "title": "What is Bring Your Own Cloud (BYOC)?",
+    "seoTitle": "What Is Bring Your Own Cloud (BYOC)? | Inframan",
+    "description": "Understand the BYOC model: cloud ownership, control-plane access, operating responsibilities, costs, and the questions to ask before choosing a platform.",
+    "dek": "If a platform runs apps in your cloud account, who can change them, who gets paged, and what happens when you leave?",
+    "sections": [
+      {
+        "id": "the-model",
+        "title": "What runs in your account?",
+        "html": "<p>Bring Your Own Cloud (BYOC) means the platform uses infrastructure in your cloud account. Your team can use the platform to deploy an app while AWS or Google Cloud bills your organization for the resources that run it.</p><p>Ask the vendor to draw the setup. Put your workloads, the control plane, logs, and build artifacts on the diagram. Two BYOC platforms can put those pieces in different places, and that matters when you review access or plan a move.</p>"
+      },
+      {
+        "id": "ownership",
+        "title": "Who can change what?",
+        "html": "<p>Ask who can deploy a new revision at 2 a.m. The answer tells you more about the operating model than the name on the cloud account.</p><div class=\"table-scroll\" role=\"region\" aria-label=\"BYOC evaluation questions\" tabindex=\"0\"><table class=\"scope-table\"><thead><tr><th>Area</th><th>Question to ask</th></tr></thead><tbody><tr><th scope=\"row\">Compute and data</th><td>Which workloads, storage systems, and operational signals stay in our account?</td></tr><tr><th scope=\"row\">Access</th><td>Which identities can act on resources, and how do we revoke them?</td></tr><tr><th scope=\"row\">Operations</th><td>Who changes the platform, responds to an incident, and approves a migration?</td></tr><tr><th scope=\"row\">Exit</th><td>What remains running, and what must we replace if we leave?</td></tr></tbody></table></div><p>Ask for the identity that performs each action and the person who can revoke it.</p>"
+      },
+      {
+        "id": "cost",
+        "title": "Compare the bills for the same service",
+        "html": "<p>Put the cloud bill, platform fee, and engineering time on separate lines. Estimate what one service uses, including storage, networking, logs, and capacity that stays on overnight. For scale-to-zero proposals, ask exactly which resources stop billing.</p><p>Use the same latency, backup, recovery, and support requirements for each option. A cheaper setup can cost you time every week if your team has to own more of it.</p>"
+      },
+      {
+        "id": "evaluation",
+        "title": "Try one service and rehearse leaving",
+        "html": "<p>Use a service with a domain, secrets, and a real dependency. Let the engineer who will run it follow the setup, deploy a change, and find the logs. In staging, introduce a safe failure and ask them to roll back. Check what happens if the new release also changed the database schema.</p><p>Before the pilot ends, revoke the platform’s access in the test account. Write down what still runs and what your team would have to take over.</p>"
+      },
+      {
+        "id": "inframan",
+        "title": "How Inframan fits",
+        "html": "<p>Inframan deploys and runs platform services in your AWS or Google Cloud account. Your cloud provider bills you for the underlying infrastructure. The <a href=\"/architecture/\">architecture diagram</a> shows where the control plane, workloads, and monitoring sit. The <a href=\"/security/\">cloud access guide</a> explains the permissions to review before connecting an account.</p>"
+      }
+    ],
+    "sources": [
+      [
+        "Inframan: cloud-account connection and access",
+        "https://inframan.mintlify.app/provision/cloud-accounts"
+      ]
+    ],
+    "related": [
+      "managed-cloud-vs-managed-services",
+      "cloud-automation-checklist"
+    ],
+    "product": "/book-a-demo/",
+    "productLabel": "Review cloud ownership with Inframan",
+    "published": "2026-11-01",
+    "modified": "2026-11-30",
+    "seriesDate": "2026-09-09",
+    "productCopy": "If you want to keep the registry, workloads and monitoring in your own AWS or Google Cloud account, bring a diagram of one app. We’ll show where Inframan’s control plane sits, which identities it uses, and what your team can inspect or revoke."
+  },
+  {
+    "slug": "managed-cloud-vs-managed-services",
+    "category": "Cloud strategy",
+    "number": "02",
+    "title": "Managed cloud platform or managed service: which operating model fits?",
+    "seoTitle": "Managed Cloud vs Managed Services: A Team Guide | Inframan",
+    "description": "Compare a managed cloud platform, an MSP, and an in-house team by responsibilities, repeatability, support scope, and the work your engineers still own.",
+    "dek": "When production goes down after a release, who opens the logs, who can roll back, and who tells customers? Use those answers to compare cloud operating models.",
+    "sections": [
+      {
+        "id": "define-managed",
+        "title": "Start with the work that keeps coming back",
+        "html": "<p>Pull up last week’s Slack threads. Was someone asked to launch the same staging setup for the third time? Did an engineer spend a morning figuring out why a service went down? Those are different jobs. A platform can give developers a repeatable setup, while incident investigation may need a person who knows the application.</p>"
+      },
+      {
+        "id": "compare-models",
+        "title": "Compare what each option covers",
+        "html": "<div class=\"table-scroll\" role=\"region\" aria-label=\"Cloud operating model comparison\" tabindex=\"0\"><table class=\"scope-table\"><thead><tr><th>Model</th><th>Useful focus</th><th>What to confirm</th></tr></thead><tbody><tr><th scope=\"row\">Managed cloud platform</th><td>Standardized provisioning, releases, scaling, and operational workflows</td><td>Supported configurations, automation limits, and support scope</td></tr><tr><th scope=\"row\">Managed service provider</th><td>People delivering the services named in a contract</td><td>Coverage hours, response commitments, exclusions, and change process</td></tr><tr><th scope=\"row\">In-house platform team</th><td>A platform tailored to the organization’s requirements</td><td>Capacity for maintenance, incident coverage, and ongoing development</td></tr></tbody></table></div><p>You can use more than one option. A small team might let a platform handle releases and bring in a specialist for a network redesign. Write down who owns the handoff between them.</p>"
+      },
+      {
+        "id": "questions",
+        "title": "Ask who gets the first page",
+        "html": "<p>Walk through a release that starts returning errors. Who gets the alert? Can they see the last deployment and the application logs? Who can approve the rollback? For a support contract, ask whether this incident is covered at that hour and what the response commitment is.</p>"
+      },
+      {
+        "id": "evaluation",
+        "title": "Try a release and a recovery on one service",
+        "html": "<p>Use an app with a domain and a dependency your team cares about. Time a routine deploy and count the handoffs. Then simulate a failure in staging and let someone who missed the demo find it. Ask who would maintain that setup six months from now.</p>"
+      },
+      {
+        "id": "inframan",
+        "title": "What Inframan handles",
+        "html": "<p>Inframan automates provisioning, Git-based deployments, scaling, and observability in your cloud account. It can recover supported platform components. Your engineers still own application behavior and architecture decisions. See the <a href=\"/managed-cloud/\">managed cloud scope</a> before comparing a proposal with a service contract.</p>"
+      }
+    ],
+    "sources": [],
+    "related": [
+      "bring-your-own-cloud-explained",
+      "kubernetes-without-a-platform-team"
+    ],
+    "product": "/book-a-demo/",
+    "productLabel": "Walk through a release and a recovery",
+    "published": "2026-11-02",
+    "modified": "2026-11-30",
+    "seriesDate": "2026-09-12",
+    "productCopy": "If you’re choosing between a platform and a managed service, bring one failed release and the list of people it paged. We’ll map which deployment and recovery steps Inframan can handle and which decisions stay with your team."
+  },
+  {
+    "slug": "cloud-automation-checklist",
+    "category": "Automation",
+    "number": "03",
+    "title": "A cloud automation checklist for growing engineering teams",
+    "seoTitle": "Cloud Automation Checklist for Engineering Teams | Inframan",
+    "description": "Use this practical cloud automation checklist to evaluate provisioning, deployment, scaling, observability, access, and recovery before expanding a rollout.",
+    "dek": "Pick one release people keep doing by hand. Walk it from cloud access to rollback before you try to automate more.",
+    "sections": [
+      {
+        "id": "start-with-work",
+        "title": "Start with one release",
+        "html": "<p>Think of the last time a developer posted “can someone deploy this?” in Slack. Write down what had to happen after that message. Start with the trigger, the repository and environment, who can approve it, and how the developer knows the release worked.</p><p>If someone always has to edit a setting or run a local script, get that step on paper before you automate the rest.</p>"
+      },
+      {
+        "id": "checklist",
+        "title": "Walk the whole path",
+        "html": "<ol class=\"article-checklist\"><li><strong>Provisioning</strong><br>Can we find the resources created in our cloud account?</li><li><strong>Access</strong><br>Who can run the workflow or revoke its permissions?</li><li><strong>Release</strong><br>Can we see which commit, image, and environment the run used?</li><li><strong>Configuration</strong><br>Are secrets supplied at runtime and kept out of Git and logs?</li><li><strong>Traffic</strong><br>Does the real domain work over HTTPS, and does it wait for readiness?</li><li><strong>Scaling</strong><br>What happens when demand goes up, and how far can the service shrink?</li><li><strong>Observability</strong><br>Can an engineer go from an alert to the relevant logs and release?</li><li><strong>Recovery</strong><br>Who can stop a run, roll back, or escalate?</li></ol>"
+      },
+      {
+        "id": "boundaries",
+        "title": "Decide what automation can touch",
+        "html": "<p>Give each action a target and a stopping condition. Retrying a stateless rollout and retrying a database migration have different consequences. If a rule keeps taking the same action while the service stays unhealthy, someone needs to see the pattern and take over.</p>"
+      },
+      {
+        "id": "measure",
+        "title": "Time a real release and a broken one",
+        "html": "<p>Record the manual steps and waiting time for a normal deploy. Then break one thing in staging, such as a missing setting, and see if someone can spot the failed stage without asking the author of the workflow. Logs give them the error, metrics show when it started, and traces can point to the dependency involved.</p>"
+      },
+      {
+        "id": "inframan",
+        "title": "Use the checklist in your first rollout",
+        "html": "<p>Follow the <a href=\"/how-to-connect/\">deployment quickstart</a> with one service. Keep the answers in its runbook and give the engineer on call a chance to try the workflow before onboarding more apps.</p>"
+      }
+    ],
+    "sources": [
+      [
+        "OpenTelemetry: signals",
+        "https://opentelemetry.io/docs/concepts/signals/"
+      ]
+    ],
+    "related": [
+      "gcp-deployment-checklist",
+      "kubernetes-cost-optimization"
+    ],
+    "product": "/book-a-demo/",
+    "productLabel": "Test your release checklist with Inframan",
+    "published": "2026-11-03",
+    "modified": "2026-11-30",
+    "seriesDate": "2026-09-15",
+    "productCopy": "Choose a release that still needs a manual handoff. Inframan can take it from Git build to health checks in your own cloud. Bring the current runbook and we’ll identify which steps could become self-service first."
+  },
+  {
+    "slug": "gcp-deployment-checklist",
+    "category": "Deployment",
+    "number": "04",
+    "title": "A GCP deployment checklist: from cloud project to healthy service",
+    "seoTitle": "GCP Deployment Checklist: Project to Production | Inframan",
+    "description": "Prepare a Google Cloud application deployment with a checklist for project access, build inputs, dependencies, domain, health checks, observability, and recovery.",
+    "dek": "A green build can still leave you with an app that can’t reach its database. Here’s what to check before a service takes real traffic on Google Cloud.",
+    "sections": [
+      {
+        "id": "project",
+        "title": "Check the project before you connect it",
+        "html": "<p>Write down the Google Cloud project ID, region, billing account, and any quota the service depends on. Confirm who can grant access and which identity the platform will use. With Inframan, an administrator reviews and runs a project-specific setup script before the account is verified.</p>"
+      },
+      {
+        "id": "application",
+        "title": "Gather what the app needs to start",
+        "html": "<p>Collect the repository, branch, Dockerfile, start command, port, and runtime settings. Try a build without anything from your laptop. Then list the database, queues, storage, and third-party APIs the service needs at startup and while serving traffic.</p><p>Decide where secrets will come from and who will run schema migrations. A container can build successfully without connecting to any of those dependencies.</p>"
+      },
+      {
+        "id": "health",
+        "title": "Test the URL a customer will use",
+        "html": "<p>Try a real request over HTTPS through the configured domain. On Kubernetes, a startup probe gives slow containers time to initialize. Readiness controls when they receive traffic, and liveness can trigger a restart. Check what your probes do when the database is temporarily unavailable.</p>"
+      },
+      {
+        "id": "operate",
+        "title": "Rehearse the fix before you need it",
+        "html": "<p>Find the app logs and the source revision for a running release. In staging, roll back after a bad deploy. If the new release changed the database schema, prove that the previous app version can still read it or write down the recovery steps.</p><p>Finally, test with realistic traffic so the team has a basis for minimum capacity, scaling limits, and cost estimates.</p>"
+      },
+      {
+        "id": "inframan",
+        "title": "Follow the setup in order",
+        "html": "<p>The <a href=\"/how-to-connect/\">deployment quickstart</a> covers cloud access, infrastructure, GitHub, domains, and the first release. Use it with the requirements of your actual service, especially startup time, dependencies, and the region where data should live.</p>"
+      }
+    ],
+    "sources": [
+      [
+        "Inframan: connect a cloud account",
+        "https://inframan.mintlify.app/provision/cloud-accounts"
+      ],
+      [
+        "Kubernetes: liveness, readiness, and startup probes",
+        "https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+      ]
+    ],
+    "related": [
+      "cloud-automation-checklist",
+      "kubernetes-without-a-platform-team"
+    ],
+    "product": "/book-a-demo/",
+    "productLabel": "Plan your first Google Cloud deployment",
+    "published": "2026-11-04",
+    "modified": "2026-11-30",
+    "seriesDate": "2026-09-18",
+    "productCopy": "Have a Google Cloud project and a container ready? Inframan can show you how to connect the project, create the environment and bring up the app behind its real domain. Bring the startup probe and any dependency the service needs before it accepts traffic."
+  },
+  {
+    "slug": "kubernetes-without-a-platform-team",
+    "category": "Platform engineering",
+    "number": "05",
+    "title": "Running Kubernetes without a platform team",
+    "seoTitle": "Kubernetes Without a Platform Team: What to Standardize | Inframan",
+    "description": "Decide whether Kubernetes fits your team, then standardize application inputs, delivery, observability, ownership, and recovery before expanding the platform.",
+    "dek": "If your team runs Kubernetes between product tickets, start with a single deployment path an engineer can use without calling the person who set it up.",
+    "sections": [
+      {
+        "id": "fit",
+        "title": "Be clear about why you need the cluster",
+        "html": "<p>List what your app needs from its runtime. A simple web service might work on a simpler managed option. Kubernetes makes more sense if you need its networking, scheduling, or portability. If you decide to use it, pick the types of services your team can afford to support.</p>"
+      },
+      {
+        "id": "contract",
+        "title": "Write down what every service must provide",
+        "html": "<p>Write down how developers build the image, which port it listens on, how it gets configuration, when it’s ready, and which resources and dependencies it needs. Explain how to ask for exceptions, like persistent storage or private networking.</p><p>Test the checklist with a new engineer. If they can find a bad build, failed startup, and missing dependency without guessing, it’s doing its job.</p>"
+      },
+      {
+        "id": "priorities",
+        "title": "Standardize four jobs",
+        "html": "<ol><li>Use a consistent <strong>deployment path</strong> from reviewed commit to running revision.</li><li>Document the <strong>settings and secrets</strong> for each environment.</li><li>Make <strong>logs, metrics, and the last deploy</strong> easy to find.</li><li>Give the on-call engineer a <strong>tested rollback</strong> and someone to escalate to.</li></ol>"
+      },
+      {
+        "id": "capacity",
+        "title": "Check the app and the cluster together",
+        "html": "<p>Kubernetes uses requests to schedule workloads and limits to constrain usage. Watch what each app does at startup and during busy periods before copying resource settings from another service. More replicas won’t help if the cluster has nowhere to run them or the database is already at capacity.</p>"
+      },
+      {
+        "id": "build-buy",
+        "title": "Decide who will maintain the platform",
+        "html": "<p>Include upgrades, support, and late-night failures when you compare building a platform with using one. Inframan handles provisioning, delivery, scaling, and observability in your account. If you’re evaluating it, use the <a href=\"/kubernetes-management/\">Kubernetes scope</a> to decide what your team would still need to own.</p>"
+      }
+    ],
+    "sources": [
+      [
+        "Kubernetes: resource management for pods and containers",
+        "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+      ]
+    ],
+    "related": [
+      "gcp-deployment-checklist",
+      "kubernetes-cost-optimization"
+    ],
+    "product": "/book-a-demo/",
+    "productLabel": "Review what your team would need to operate",
+    "published": "2026-11-05",
+    "modified": "2026-11-30",
+    "seriesDate": "2026-09-21",
+    "productCopy": "Bring the service your team gets paged for most. An Inframan walkthrough can show how provisioning, releases and monitoring would work in your account, and give you a clear list of the platform responsibilities you’d hand over."
+  },
+  {
+    "slug": "kubernetes-cost-optimization",
+    "category": "Cloud costs",
+    "number": "06",
+    "title": "How to lower Kubernetes costs without slowing down your apps",
+    "seoTitle": "Kubernetes Cost Optimization: A Practical Guide | Inframan",
+    "description": "Review Kubernetes costs through requests, limits, replica counts, node capacity, scale-to-zero boundaries, and a measurement plan that preserves reliability.",
+    "dek": "Before you change a replica count, find out what the service costs today and how much headroom it needs at the busiest time of day.",
+    "sections": [
+      {
+        "id": "baseline",
+        "title": "Start with one service’s actual bill",
+        "html": "<p>Take a service you can measure and look beyond its pods. Count compute, disks, load balancers, network traffic, and logs. Include the shared cluster costs and any platform fee. Compare periods with similar demand, and agree on the latency and error rates you need to preserve.</p>"
+      },
+      {
+        "id": "requests-limits",
+        "title": "Read the peaks before changing requests",
+        "html": "<p>Requests affect where Kubernetes can place pods. A CPU limit can throttle an app, and exceeding a memory limit can terminate it. Check cold starts, batch jobs, and busy hours before reducing requests or limits. Test one change and watch latency, errors, throttling, and restarts together.</p>"
+      },
+      {
+        "id": "scaling-layers",
+        "title": "See whether nodes can actually shrink",
+        "html": "<p>Reducing replicas frees space on a node. To lower the compute bill, the freed space often needs to let the cluster remove a node. GKE’s cluster autoscaler takes pod requests and scheduling constraints into account, so a node can look quiet and still be needed. Check minimum node counts and what can safely move.</p>"
+      },
+      {
+        "id": "scale-zero",
+        "title": "See what you still pay for at zero pods",
+        "html": "<p>Try an idle preview app or request-driven service with scale-to-zero. Time the first request after it wakes. Then check the remaining charges for storage, load balancing, and any nodes you keep running. A lightweight web app and a service that loads a large model can have very different startup costs.</p>"
+      },
+      {
+        "id": "measure",
+        "title": "Write down what changed",
+        "html": "<p>Record the service, the one setting you changed, and the change in spend at comparable traffic. Keep the test result and a way to reverse the setting if latency or errors rise later. Use your actual account when you compare <a href=\"/cloud-cost-optimization/\">optimization options</a> and <a href=\"/pricing/\">platform pricing</a>.</p>"
+      }
+    ],
+    "sources": [
+      [
+        "Kubernetes: resource management for pods and containers",
+        "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+      ],
+      [
+        "Google Cloud: GKE cluster autoscaling",
+        "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler"
+      ]
+    ],
+    "related": [
+      "cloud-automation-checklist",
+      "kubernetes-without-a-platform-team"
+    ],
+    "product": "/book-a-demo/",
+    "productLabel": "Check the cost of one Kubernetes workload",
+    "published": "2026-11-06",
+    "modified": "2026-11-30",
+    "seriesDate": "2026-09-24",
+    "productCopy": "Bring one EKS or GKE workload with a recurring peak, its resource requests and a slice of the bill. We’ll use Inframan to walk through how you could measure idle capacity and judge a scaling change without losing sight of latency."
+  }
+]

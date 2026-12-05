@@ -1,0 +1,1345 @@
+{
+  "index": {
+    "intro": "A deployment involves two kinds of traffic. Follow the instruction from GitHub, then follow a customer request.",
+    "views": [
+      {
+        "label": "Ship a revision",
+        "caption": "GitHub signals a change. The control plane coordinates the release, while the build and the workloads run in your infrastructure.",
+        "nodes": [
+          [
+            "repo",
+            "GitHub"
+          ],
+          [
+            "worker",
+            "Inframan workers"
+          ],
+          [
+            "cluster",
+            "Your EKS or GKE"
+          ]
+        ],
+        "edges": [
+          "push webhook",
+          "scoped change"
+        ],
+        "active": 2
+      },
+      {
+        "label": "Serve a request",
+        "caption": "The gateway in your infrastructure sends customer requests to the revision selected by your traffic policy.",
+        "nodes": [
+          [
+            "request",
+            "Customer"
+          ],
+          [
+            "gateway",
+            "Your gateway"
+          ],
+          [
+            "cluster",
+            "Serving revision"
+          ]
+        ],
+        "edges": [
+          "HTTPS",
+          "selected route"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "quickstart": {
+    "intro": "The setup has three separate checkpoints: cloud access, a ready infrastructure and a working HTTPS route.",
+    "views": [
+      {
+        "label": "Provision",
+        "caption": "A verified cloud identity lets provisioning begin. Wait for the infrastructure to become ready before deploying.",
+        "nodes": [
+          [
+            "id",
+            "Cloud identity"
+          ],
+          [
+            "worker",
+            "Provisioning"
+          ],
+          [
+            "cluster",
+            "Ready infrastructure"
+          ]
+        ],
+        "edges": [
+          "verify",
+          "create"
+        ],
+        "active": 2
+      },
+      {
+        "label": "Verify HTTPS",
+        "caption": "After the first release is healthy, test the hostname you pointed at the infrastructure.",
+        "nodes": [
+          [
+            "repo",
+            "GitHub push"
+          ],
+          [
+            "cluster",
+            "Healthy revision"
+          ],
+          [
+            "request",
+            "Public hostname"
+          ]
+        ],
+        "edges": [
+          "build and release",
+          "HTTPS route"
+        ],
+        "active": 2
+      }
+    ]
+  },
+  "get-started/concepts": {
+    "intro": "An infrastructure is where an application runs. A revision is what the whole application ran at a specific release.",
+    "views": [
+      {
+        "label": "Place an app",
+        "caption": "An AWS account or Google Cloud project contains an infrastructure. Applications target that infrastructure.",
+        "nodes": [
+          [
+            "cloud",
+            "Cloud account"
+          ],
+          [
+            "cluster",
+            "Infrastructure"
+          ],
+          [
+            "box",
+            "Application"
+          ]
+        ],
+        "edges": [
+          "owns",
+          "runs"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Version an app",
+        "caption": "An application can contain several services. A revision records the versions of every service together.",
+        "nodes": [
+          [
+            "box",
+            "Application"
+          ],
+          [
+            "repo",
+            "Service versions"
+          ],
+          [
+            "layer",
+            "Revision"
+          ]
+        ],
+        "edges": [
+          "defines",
+          "pins together"
+        ],
+        "active": 2
+      }
+    ]
+  },
+  "get-started/how-it-works": {
+    "intro": "The cloud boundary changes which system acts, and which system holds the evidence.",
+    "views": [
+      {
+        "label": "Change the cluster",
+        "caption": "Inframan checks access and coordinates the operation. A worker acts in the customer account through an identity the customer created.",
+        "nodes": [
+          [
+            "worker",
+            "Cloud worker"
+          ],
+          [
+            "id",
+            "Scoped identity"
+          ],
+          [
+            "cluster",
+            "Kubernetes"
+          ]
+        ],
+        "edges": [
+          "acts as",
+          "cluster API"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Read evidence",
+        "caption": "The monitoring stack stores telemetry in your infrastructure. The control plane reads it when you open a chart and receives alerts from the cluster.",
+        "nodes": [
+          [
+            "cluster",
+            "Your service"
+          ],
+          [
+            "trace",
+            "In-cluster monitoring"
+          ],
+          [
+            "gateway",
+            "Console"
+          ]
+        ],
+        "edges": [
+          "exports",
+          "alert or read"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "provision/overview": {
+    "intro": "Cloud-account verification and cluster readiness are different checks. An identity can be valid while provisioning is still in progress.",
+    "views": [
+      {
+        "label": "Verify access",
+        "caption": "Verify that Inframan can use the identity in the account you selected.",
+        "nodes": [
+          [
+            "id",
+            "Cloud identity"
+          ],
+          [
+            "worker",
+            "Verify access"
+          ]
+        ],
+        "edges": [
+          "assume identity"
+        ],
+        "active": 0
+      },
+      {
+        "label": "Finish provisioning",
+        "caption": "Wait for the network, cluster and platform services to be ready. Then choose the infrastructure as a deployment target.",
+        "nodes": [
+          [
+            "worker",
+            "Provisioning"
+          ],
+          [
+            "cloud",
+            "Network and cluster"
+          ],
+          [
+            "cluster",
+            "Platform ready"
+          ]
+        ],
+        "edges": [
+          "create",
+          "install services"
+        ],
+        "active": 2
+      }
+    ]
+  },
+  "provision/cloud-accounts": {
+    "intro": "The console keeps the account registration. The cloud provider controls the trust relationship that makes it useful.",
+    "views": [
+      {
+        "label": "Connected",
+        "caption": "The setup script creates a role or service account in your cloud. Cloud workers act through that identity.",
+        "nodes": [
+          [
+            "worker",
+            "Inframan worker"
+          ],
+          [
+            "id",
+            "Scoped identity"
+          ],
+          [
+            "cloud",
+            "Your cloud"
+          ]
+        ],
+        "edges": [
+          "assume or impersonate",
+          "permitted actions"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Revoked",
+        "caption": "Removing the provider-side trust ends access through that identity. Use the permissions reference for the exact cleanup in your cloud.",
+        "nodes": [
+          [
+            "worker",
+            "Inframan worker"
+          ],
+          [
+            "stop",
+            "Trust revoked"
+          ],
+          [
+            "cloud",
+            "Your cloud"
+          ]
+        ],
+        "edges": [
+          "attempt",
+          "access stops"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "provision/landing-zone": {
+    "intro": "System workloads and product workloads share a cluster boundary. Their pools serve different purposes.",
+    "views": [
+      {
+        "label": "Platform services",
+        "caption": "The gateway, builds and monitoring are part of the infrastructure Inframan provisions.",
+        "nodes": [
+          [
+            "cloud",
+            "Your account"
+          ],
+          [
+            "cluster",
+            "Platform services"
+          ],
+          [
+            "trace",
+            "Gateway and telemetry"
+          ]
+        ],
+        "edges": [
+          "provision",
+          "operate"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Your workloads",
+        "caption": "An application service runs on an application pool. It uses the cluster’s platform services for release and operation.",
+        "nodes": [
+          [
+            "repo",
+            "Application spec"
+          ],
+          [
+            "box",
+            "Application pool"
+          ],
+          [
+            "cluster",
+            "Service pods"
+          ]
+        ],
+        "edges": [
+          "choose pool",
+          "schedule"
+        ],
+        "active": 2
+      }
+    ]
+  },
+  "provision/add-ons/storage": {
+    "intro": "Creating a bucket and giving a service access are separate operations. Verification is the step that connects them.",
+    "views": [
+      {
+        "label": "Create the bucket",
+        "caption": "The add-on creates a bucket in the infrastructure’s cloud account. A service still needs its own bucket grant.",
+        "nodes": [
+          [
+            "cloud",
+            "Cloud account"
+          ],
+          [
+            "database",
+            "Bucket"
+          ],
+          [
+            "id",
+            "Service identity"
+          ]
+        ],
+        "edges": [
+          "create",
+          "grant needed"
+        ],
+        "active": 2
+      },
+      {
+        "label": "Verify the grant",
+        "caption": "Apply the grant using your own credentials and verify it. Releases using that service-to-bucket connection are refused until verification.",
+        "nodes": [
+          [
+            "id",
+            "Service identity"
+          ],
+          [
+            "shield",
+            "Verified grant"
+          ],
+          [
+            "database",
+            "Bucket"
+          ]
+        ],
+        "edges": [
+          "per service",
+          "permits access"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "deploy/overview": {
+    "intro": "The image describes what to run. Readiness tells the gateway when it can send traffic.",
+    "views": [
+      {
+        "label": "Build",
+        "caption": "The pipeline matches the Git event, builds the changed service and stores the image in your registry.",
+        "nodes": [
+          [
+            "repo",
+            "Git commit"
+          ],
+          [
+            "worker",
+            "Build"
+          ],
+          [
+            "box",
+            "Registry image"
+          ]
+        ],
+        "edges": [
+          "match pipeline",
+          "push image"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Release",
+        "caption": "Services ship together as a revision. In Latest mode, the gateway waits for the health gate before sending traffic to it.",
+        "nodes": [
+          [
+            "layer",
+            "New revision"
+          ],
+          [
+            "shield",
+            "Health gate"
+          ],
+          [
+            "gateway",
+            "Gateway"
+          ]
+        ],
+        "edges": [
+          "check services",
+          "route when healthy"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "deploy/deployments": {
+    "intro": "Pick the kind by the artifact you want to run. The choice changes which work Inframan performs.",
+    "views": [
+      {
+        "label": "Repository",
+        "caption": "A matching Git push can build and release the services in the repository.",
+        "nodes": [
+          [
+            "repo",
+            "Repository"
+          ],
+          [
+            "worker",
+            "Build and scan"
+          ],
+          [
+            "layer",
+            "Revision"
+          ]
+        ],
+        "edges": [
+          "matching push",
+          "release"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Published images",
+        "caption": "An images deployment pulls a published image and resolves the tag to a digest at release. No repository build runs.",
+        "nodes": [
+          [
+            "box",
+            "Public image tag"
+          ],
+          [
+            "shield",
+            "Resolve digest"
+          ],
+          [
+            "layer",
+            "Revision"
+          ]
+        ],
+        "edges": [
+          "pull",
+          "release"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Helm chart",
+        "caption": "A chart deployment installs an exact chart version with values. Its lifecycle is a chart install rather than a traffic revision.",
+        "nodes": [
+          [
+            "repo",
+            "Chart and values"
+          ],
+          [
+            "worker",
+            "Render and check"
+          ],
+          [
+            "cluster",
+            "Install chart"
+          ]
+        ],
+        "edges": [
+          "check",
+          "install"
+        ],
+        "active": 2
+      }
+    ]
+  },
+  "deploy/builds": {
+    "intro": "A push can produce a release while reusing an earlier image for an unchanged service.",
+    "views": [
+      {
+        "label": "Inputs changed",
+        "caption": "A changed build context or matched watch path can trigger a new build. The image and repository are checked in the release flow.",
+        "nodes": [
+          [
+            "repo",
+            "Changed inputs"
+          ],
+          [
+            "worker",
+            "Build and scan"
+          ],
+          [
+            "box",
+            "New image"
+          ]
+        ],
+        "edges": [
+          "build",
+          "publish"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Inputs unchanged",
+        "caption": "An unchanged service can reuse its prior image. Its version is still recorded in the release alongside the changed services.",
+        "nodes": [
+          [
+            "repo",
+            "Same inputs"
+          ],
+          [
+            "box",
+            "Existing image"
+          ],
+          [
+            "layer",
+            "New revision"
+          ]
+        ],
+        "edges": [
+          "reuse",
+          "include"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "deploy/revisions": {
+    "intro": "A revision can exist before it receives its first request. Read the routing policy alongside release health.",
+    "views": [
+      {
+        "label": "Waiting for health",
+        "caption": "In Latest mode, revision 41 continues to receive traffic while the new revision waits for every service to be healthy.",
+        "nodes": [
+          [
+            "gateway",
+            "Incoming traffic"
+          ],
+          [
+            "layer",
+            "Revision 41 · 100%"
+          ],
+          [
+            "stop",
+            "Revision 42 · waiting"
+          ]
+        ],
+        "edges": [
+          "100% to 41",
+          "waiting for health"
+        ],
+        "active": 1,
+        "layout": "fork"
+      },
+      {
+        "label": "Canary at 10%",
+        "caption": "Pin the old revision before shipping. With the new one ready, set a split. Inframan keeps the percentages you chose until you change them.",
+        "nodes": [
+          [
+            "gateway",
+            "Incoming traffic"
+          ],
+          [
+            "layer",
+            "Revision 41 · 90%"
+          ],
+          [
+            "layer",
+            "Revision 42 · 10%"
+          ]
+        ],
+        "edges": [
+          "90% of requests",
+          "10% of requests"
+        ],
+        "active": 2,
+        "layout": "fork"
+      },
+      {
+        "label": "Roll back to 41",
+        "caption": "Pin traffic to the last good revision. If its workloads were removed, Inframan redeploys them from the stored revision.",
+        "nodes": [
+          [
+            "gateway",
+            "Traffic policy"
+          ],
+          [
+            "layer",
+            "Stored revision 41"
+          ],
+          [
+            "cluster",
+            "Revision 41 serves"
+          ]
+        ],
+        "edges": [
+          "pin 41",
+          "restore if needed"
+        ],
+        "active": 2
+      }
+    ]
+  },
+  "deploy/connections": {
+    "intro": "A traffic split happens at the gateway. Calls between services in the same app keep the matching version together.",
+    "views": [
+      {
+        "label": "Route to revision 41",
+        "caption": "A request that reaches API 41 uses the sibling service from the same revision.",
+        "nodes": [
+          [
+            "gateway",
+            "Gateway"
+          ],
+          [
+            "box",
+            "API 41"
+          ],
+          [
+            "box",
+            "Checkout 41"
+          ]
+        ],
+        "edges": [
+          "route to 41",
+          "internal call"
+        ],
+        "active": 2
+      },
+      {
+        "label": "Route to revision 42",
+        "caption": "API 42 calls Checkout 42, even while revision 41 handles other requests.",
+        "nodes": [
+          [
+            "gateway",
+            "Gateway"
+          ],
+          [
+            "box",
+            "API 42"
+          ],
+          [
+            "box",
+            "Checkout 42"
+          ]
+        ],
+        "edges": [
+          "route to 42",
+          "internal call"
+        ],
+        "active": 2
+      }
+    ]
+  },
+  "deploy/environment-variables": {
+    "intro": "Two sources may define the same name. Use the precedence rules to predict which value will reach the service before changing it.",
+    "views": [
+      {
+        "label": "Connection and env",
+        "caption": "A connection wins over a plain variable with the same name.",
+        "nodes": [
+          [
+            "flow",
+            "DB_URL connection"
+          ],
+          [
+            "repo",
+            "DB_URL under env"
+          ],
+          [
+            "box",
+            "Service gets connection"
+          ]
+        ],
+        "edges": [
+          "wins",
+          "overridden"
+        ],
+        "active": 0,
+        "layout": "merge"
+      },
+      {
+        "label": "Env and secret",
+        "caption": "A plain variable in env wins over a name in secrets. Leave the name out of env when the service should read it from your secret manager.",
+        "nodes": [
+          [
+            "repo",
+            "KEY under env"
+          ],
+          [
+            "shield",
+            "KEY under secrets"
+          ],
+          [
+            "box",
+            "Service gets env value"
+          ]
+        ],
+        "edges": [
+          "wins",
+          "overridden"
+        ],
+        "active": 0,
+        "layout": "merge"
+      }
+    ]
+  },
+  "monitor/overview": {
+    "intro": "Choose the first piece of evidence by the question you need to answer.",
+    "views": [
+      {
+        "label": "How big is it?",
+        "caption": "Use metrics for the scope and timing of the problem: error rate, latency, traffic or resource use.",
+        "nodes": [
+          [
+            "request",
+            "Symptom"
+          ],
+          [
+            "meter",
+            "Metrics"
+          ],
+          [
+            "clock",
+            "Rate over time"
+          ]
+        ],
+        "edges": [
+          "measure",
+          "compare"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Where did it wait?",
+        "caption": "If your service emits spans, use the trace to find the service or operation that consumed the time.",
+        "nodes": [
+          [
+            "request",
+            "Slow request"
+          ],
+          [
+            "trace",
+            "Trace spans"
+          ],
+          [
+            "box",
+            "Slow operation"
+          ]
+        ],
+        "edges": [
+          "follow request",
+          "isolate"
+        ],
+        "active": 1
+      },
+      {
+        "label": "What failed?",
+        "caption": "Use logs for the error context from the affected service and revision. Follow the trace ID when one is present.",
+        "nodes": [
+          [
+            "request",
+            "Failed request"
+          ],
+          [
+            "logs",
+            "Service logs"
+          ],
+          [
+            "trace",
+            "Trace ID"
+          ]
+        ],
+        "edges": [
+          "find error",
+          "correlate"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "monitor/investigations": {
+    "intro": "An alert records a symptom. A person decides when the investigator should follow the evidence.",
+    "views": [
+      {
+        "label": "Alert arrives",
+        "caption": "A notification links to the issue in the console. The investigation waits for someone to start it there.",
+        "nodes": [
+          [
+            "meter",
+            "Alert"
+          ],
+          [
+            "logs",
+            "Issue in console"
+          ],
+          [
+            "stop",
+            "Awaiting a person"
+          ]
+        ],
+        "edges": [
+          "notify",
+          "ready to start"
+        ],
+        "active": 2
+      },
+      {
+        "label": "Investigation starts",
+        "caption": "A person starts the investigation. The investigator running on the affected infrastructure reads the relevant evidence and reports its findings.",
+        "nodes": [
+          [
+            "id",
+            "Start investigation"
+          ],
+          [
+            "worker",
+            "Investigator"
+          ],
+          [
+            "logs",
+            "Evidence and findings"
+          ]
+        ],
+        "edges": [
+          "start explicitly",
+          "report"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "monitor/self-healing": {
+    "intro": "A platform failure and a service failure use different paths. Identify what owns the workload before looking for an automatic fix.",
+    "views": [
+      {
+        "label": "Platform component",
+        "caption": "Inframan’s watcher observes component failures. A supported failure can lead to reconciliation or a measured resource adjustment.",
+        "nodes": [
+          [
+            "cluster",
+            "Platform workload"
+          ],
+          [
+            "meter",
+            "Failure evidence"
+          ],
+          [
+            "worker",
+            "Reconcile or adjust"
+          ]
+        ],
+        "edges": [
+          "observe",
+          "apply supported fix"
+        ],
+        "active": 2
+      },
+      {
+        "label": "Your application",
+        "caption": "Application alerts and logs are evidence for your team. Release and Kubernetes recovery behaviors still apply.",
+        "nodes": [
+          [
+            "box",
+            "App workload"
+          ],
+          [
+            "logs",
+            "Application alert"
+          ],
+          [
+            "id",
+            "Service owner"
+          ]
+        ],
+        "edges": [
+          "notify",
+          "investigate"
+        ],
+        "active": 2
+      }
+    ]
+  },
+  "secure/workload-identity": {
+    "intro": "The identity used to provision the cluster and the identity used by an application serve different purposes.",
+    "views": [
+      {
+        "label": "Cloud worker",
+        "caption": "A cloud worker uses its scoped connection identity to provision or change the infrastructure.",
+        "nodes": [
+          [
+            "worker",
+            "Inframan worker"
+          ],
+          [
+            "id",
+            "Provisioning identity"
+          ],
+          [
+            "cloud",
+            "Cloud resources"
+          ]
+        ],
+        "edges": [
+          "assume",
+          "apply"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Running service",
+        "caption": "A service uses its own cloud identity and receives the permissions you grant to it.",
+        "nodes": [
+          [
+            "box",
+            "Running service"
+          ],
+          [
+            "id",
+            "Workload identity"
+          ],
+          [
+            "database",
+            "Cloud resource"
+          ]
+        ],
+        "edges": [
+          "authenticates",
+          "allowed operation"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "secure/vulnerabilities": {
+    "intro": "Release scanning and daily rescans answer different questions. A release policy is what turns a finding into a blocked deploy.",
+    "views": [
+      {
+        "label": "At release",
+        "caption": "Image and available source findings are reported in the release. Your policy determines what prevents shipping.",
+        "nodes": [
+          [
+            "box",
+            "Release image"
+          ],
+          [
+            "shield",
+            "Scan findings"
+          ],
+          [
+            "layer",
+            "Release policy"
+          ]
+        ],
+        "edges": [
+          "scan in cluster",
+          "evaluate"
+        ],
+        "active": 2
+      },
+      {
+        "label": "After release",
+        "caption": "A daily rescan compares running images with current advisories. It can surface a new finding without a new deploy.",
+        "nodes": [
+          [
+            "cluster",
+            "Running image"
+          ],
+          [
+            "clock",
+            "Daily scan"
+          ],
+          [
+            "logs",
+            "New finding"
+          ]
+        ],
+        "edges": [
+          "rescan",
+          "report"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "secure/ai-assistants": {
+    "intro": "Connecting an assistant grants instance-scoped access tied to the signed-in role. Some operations remain with a person.",
+    "views": [
+      {
+        "label": "Read release logs",
+        "caption": "An assistant’s call is checked against the role you granted when connecting it. A permitted read returns the release evidence.",
+        "nodes": [
+          [
+            "worker",
+            "Assistant"
+          ],
+          [
+            "shield",
+            "Instance role check"
+          ],
+          [
+            "logs",
+            "Release logs"
+          ]
+        ],
+        "edges": [
+          "MCP call",
+          "allowed read"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Destroy infrastructure",
+        "caption": "Destroying infrastructure stays with a person. The connected assistant has no tool for the action.",
+        "nodes": [
+          [
+            "worker",
+            "Assistant"
+          ],
+          [
+            "stop",
+            "Human-only action"
+          ],
+          [
+            "cloud",
+            "Infrastructure"
+          ]
+        ],
+        "edges": [
+          "request",
+          "stops here"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "agents/tools-and-approvals": {
+    "intro": "Tool availability and permission to perform a call are separate. Check both before handing a workflow to an agent.",
+    "views": [
+      {
+        "label": "Allowed by policy",
+        "caption": "The gateway checks the tool and its target against the agent’s configuration before making the call.",
+        "nodes": [
+          [
+            "worker",
+            "Agent"
+          ],
+          [
+            "shield",
+            "Gateway check"
+          ],
+          [
+            "box",
+            "Allowed tool"
+          ]
+        ],
+        "edges": [
+          "requests",
+          "checks scope"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Approval needed",
+        "caption": "A call configured to require approval waits for a person. The run records what is waiting.",
+        "nodes": [
+          [
+            "worker",
+            "Agent"
+          ],
+          [
+            "stop",
+            "Pending call"
+          ],
+          [
+            "id",
+            "Approver"
+          ]
+        ],
+        "edges": [
+          "requests",
+          "review"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "optimize/autoscaling": {
+    "intro": "Replica scaling handles demand. Node scaling supplies room for the replicas. Watch both when a pending pod won’t start.",
+    "views": [
+      {
+        "label": "More load",
+        "caption": "The service’s scaling policy adds replicas when its configured signal warrants it.",
+        "nodes": [
+          [
+            "meter",
+            "Demand signal"
+          ],
+          [
+            "worker",
+            "Service autoscaler"
+          ],
+          [
+            "box",
+            "More replicas"
+          ]
+        ],
+        "edges": [
+          "observe",
+          "scale pods"
+        ],
+        "active": 2
+      },
+      {
+        "label": "No room to schedule",
+        "caption": "If the replicas do not fit, node scaling can add capacity in an eligible node pool.",
+        "nodes": [
+          [
+            "box",
+            "Pending replicas"
+          ],
+          [
+            "cluster",
+            "Eligible pool"
+          ],
+          [
+            "cloud",
+            "Node capacity"
+          ]
+        ],
+        "edges": [
+          "needs room",
+          "add nodes"
+        ],
+        "active": 1
+      }
+    ]
+  },
+  "optimize/scale-to-zero": {
+    "intro": "See where the first request spends time when there is no warm replica.",
+    "views": [
+      {
+        "label": "Cold request",
+        "caption": "Knative’s activator holds the request while a replica starts. The application sees the request once the replica is ready.",
+        "nodes": [
+          [
+            "request",
+            "First request"
+          ],
+          [
+            "gateway",
+            "Activator holds it"
+          ],
+          [
+            "box",
+            "Replica starts"
+          ]
+        ],
+        "edges": [
+          "arrives",
+          "wait for readiness"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Warm request",
+        "caption": "A ready replica can receive the request without waiting for a fresh container to start.",
+        "nodes": [
+          [
+            "request",
+            "Next request"
+          ],
+          [
+            "gateway",
+            "Request route"
+          ],
+          [
+            "box",
+            "Ready replica"
+          ]
+        ],
+        "edges": [
+          "arrives",
+          "serve"
+        ],
+        "active": 2
+      }
+    ]
+  },
+  "optimize/business-hours": {
+    "intro": "Sleeping an infrastructure saves node capacity. Some cloud resources and persistent data still have costs.",
+    "views": [
+      {
+        "label": "Awake",
+        "caption": "The infrastructure runs workloads and platform services on active nodes.",
+        "nodes": [
+          [
+            "clock",
+            "Scheduled hours"
+          ],
+          [
+            "cluster",
+            "Active nodes"
+          ],
+          [
+            "box",
+            "Services and add-ons"
+          ]
+        ],
+        "edges": [
+          "awake",
+          "serving"
+        ],
+        "active": 1
+      },
+      {
+        "label": "Asleep",
+        "caption": "Inframan releases the nodes. The cloud control plane, disks and other documented resources remain.",
+        "nodes": [
+          [
+            "clock",
+            "Outside schedule"
+          ],
+          [
+            "stop",
+            "Nodes released"
+          ],
+          [
+            "database",
+            "Persistent resources"
+          ]
+        ],
+        "edges": [
+          "sleep",
+          "retain"
+        ],
+        "active": 2
+      }
+    ]
+  },
+  "optimize/right-sizing": {
+    "intro": "Kubernetes schedules using requests. Metric usage tells you how much of that reservation the service actually uses.",
+    "views": [
+      {
+        "label": "Large reservation",
+        "caption": "A pod requesting 1 CPU can reserve it even while it uses about 100 millicores. Enough of those reservations can require an extra node.",
+        "nodes": [
+          [
+            "box",
+            "1 CPU requested"
+          ],
+          [
+            "meter",
+            "100m used"
+          ],
+          [
+            "cluster",
+            "Node placement"
+          ]
+        ],
+        "edges": [
+          "compare",
+          "scheduler uses requests"
+        ],
+        "active": 0
+      },
+      {
+        "label": "Review a smaller request",
+        "caption": "Review the service’s usage and the scaling target together. With percentage-based CPU scaling, changing the request can change when new replicas are added.",
+        "nodes": [
+          [
+            "meter",
+            "Measured load"
+          ],
+          [
+            "repo",
+            "New request"
+          ],
+          [
+            "worker",
+            "CPU-based scaling"
+          ]
+        ],
+        "edges": [
+          "choose request",
+          "recheck target"
+        ],
+        "active": 2
+      }
+    ]
+  }
+}

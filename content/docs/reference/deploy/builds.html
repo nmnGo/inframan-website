@@ -1,0 +1,50 @@
+<p>Inframan builds a container image for each service, from its <code>Dockerfile</code> or with buildpacks, and pushes it to your infrastructure's registry: Artifact Registry on Google Cloud or Amazon ECR on AWS. Each image is then scanned for vulnerabilities. See <a href="/docs/secure/vulnerabilities/">Vulnerability scanning</a>.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A <code>Dockerfile</code> for each service, or <a href="#without-a-dockerfile">buildpacks</a> on builder machines.</li>
+<li><code>path</code> and <code>build.dockerfile</code> in <a href="/docs/deploy/inframan-yaml/#build"><code>inframan.yaml</code></a>, if the defaults don't fit. <code>path</code> is the build context, and <code>dockerfile</code> is relative to it.</li>
+</ul>
+<p>Images are built for <code>linux/amd64</code>.</p>
+<h2 id="where-builds-run">Where builds run</h2>
+<p>You choose when you <a href="/docs/provision/create-infrastructure/">create the infrastructure</a>:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Option</th><th>How it works</th><th>Clouds</th></tr></thead><tbody><tr><td><strong>In this infrastructure</strong> (default)</td><td>Each build is a Kubernetes Job on the infrastructure's own build node pool, apart from the pools that serve traffic. The pool keeps one warm node by default, so builds start without waiting for a node.</td><td>Google Cloud, AWS</td></tr><tr><td><strong>Builder machines</strong></td><td>Each build runs on a short-lived build machine in your project, created for the build and removed after it. One machine is kept warm by default.</td><td>Google Cloud, with the control plane in your own project</td></tr></tbody></table></div>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/builds-cicd.webp"><img src="https://www.inframan.cloud/shots/docs/builds-cicd.webp" alt="The CI/CD app: where builds run (builder machines or in this infrastructure) and the registry, build server, server count and timeout" loading="lazy" decoding="async"></a><figcaption>The CI/CD app: where builds run (builder machines or in this infrastructure) and the registry, build server, server count and timeout</figcaption></figure>
+<p>On Inframan's hosting, every infrastructure builds in its own cluster: builder machines run beside a control plane in your own Google Cloud project.</p>
+<p>A build is stopped if it runs for longer than 30 minutes, or the <strong>Build timeout</strong> you set. See <a href="/docs/optimize/builds/#build-machines">Build machines</a>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/builds-settings.webp"><img src="https://www.inframan.cloud/shots/docs/builds-settings.webp" alt="Settings → Builds: the build servers' machine type, size, disk, how many and how many kept warm, Spot or on-demand" loading="lazy" decoding="async"></a><figcaption>Settings → Builds: the build servers' machine type, size, disk, how many and how many kept warm, Spot or on-demand</figcaption></figure>
+<h2 id="without-a-dockerfile">Without a Dockerfile</h2>
+<p>A service with no <code>Dockerfile</code> can be built with Cloud Native Buildpacks, which detect the language from files such as <code>package.json</code>, <code>requirements.txt</code> or <code>go.mod</code>:</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>build:</span>
+      <span>method:</span> <span>buildpack</span>
+      <span>buildpack:</span> <span>google</span>
+</code></pre>
+<p>The build runs Google's buildpacks builder. Buildpacks need <strong>builder machines</strong>: an infrastructure that builds in its cluster refuses the release and says why.</p>
+<h2 id="builds-that-dont-need-to-happen">Builds that don't need to happen</h2>
+<p>Inframan skips work that wouldn't change anything:</p>
+<ul>
+<li><strong>Already built:</strong> if this commit was already built for the service, its image is reused.</li>
+<li><strong>Nothing changed:</strong> if none of the service's <code>watch_paths</code>, or nothing in its build context, changed since its last image, the image is reused. In a monorepo this means a push that touches one service rebuilds only that service.</li>
+<li><strong>Shared builds:</strong> services with an identical build, the same context, Dockerfile and build arguments, are built once and share the image.</li>
+</ul>
+<p>When a build does run, Docker's layer cache is kept in your registry, so unchanged layers aren't rebuilt.</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>build:</span>
+      <span>dockerfile:</span> <span>services/api/Dockerfile</span>
+      <span>watch_paths:</span> [<span>services/api</span>, <span>packages/shared</span>]
+</code></pre>
+<h2 id="build-arguments-and-secrets">Build arguments and secrets</h2>
+<ul>
+<li>Every plain variable from the service's <code>env</code> and its env groups is passed to the build as a <code>--build-arg</code>. Declare it with <code>ARG</code> in your <code>Dockerfile</code> to use it.</li>
+<li>Secrets marked for builds are mounted with BuildKit's secret mount, so they never end up in an image layer. See <a href="/docs/deploy/environment-variables/#secrets-at-build-time">Secrets at build time</a>.</li>
+</ul>
+<aside class="manual-callout"><strong>Warning</strong><p>Because plain variables become build arguments, don't put anything sensitive in <code>env</code>. Build arguments can be read from an image's history. Use <a href="/docs/deploy/environment-variables/#secrets">secrets</a>.</p></aside>
+<h2 id="how-your-code-is-fetched">How your code is fetched</h2>
+<p>Inframan fetches the release's own commit, and nothing else of the repository's history, so a push that lands during a build never changes what it builds. Git submodules and Git LFS files aren't fetched, so vendor what the build needs or fetch it in your <code>Dockerfile</code>.</p>
+<h2 id="before-the-build">Before the build</h2>
+<p>To run tests or linters before an image is built, add <code>pre_build</code> steps to a <a href="/docs/deploy/pipelines/">pipeline</a>. A failed step stops the release: its service isn't built, and nothing of the release is deployed.</p>
+

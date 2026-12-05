@@ -1,0 +1,44 @@
+{
+  "slug": "devops-automation-after-the-merge",
+  "category": "Cloud automation",
+  "title": "The code is ready. Why is production still waiting?",
+  "seoTitle": "DevOps Automation: What Slows Down Production Releases?",
+  "description": "Find the handoffs that slow down production releases. A practical DevOps automation exercise for startups using AI coding tools.",
+  "dek": "A pull request can be ready by lunch and reach users the next day. Look at the gap between those two events.",
+  "published": "2026-11-09",
+  "modified": "2026-11-30",
+  "cover": "/assets/blog/devops-automation-after-the-merge.webp",
+  "socialImage": "/assets/blog/devops-automation-after-the-merge.jpg",
+  "socialAlt": "A row of deployment tiles waiting beside a turnstile and a green status light.",
+  "sections": [
+    {
+      "id": "the-wait",
+      "title": "Follow a small change from merge to production",
+      "html": "<p>Imagine an API fix that passes CI before lunch. It still needs a staging environment and someone with production access. Later, another engineer confirms the rollout. By the time customers see the fix, a day has passed.</p><p>DORA’s 2025 research describes AI as an amplifier of how teams already work. Faster coding can make the queue after the merge easier to see.</p>"
+    },
+    {
+      "id": "measure-the-handoffs",
+      "title": "Measure where the change sat",
+      "html": "<p>Take five releases for the same service. Record when the change was ready, when deployment started, and when it was healthy. Ask what it waited for. Four minutes in the pipeline can be hidden inside four hours of handoffs.</p><p>Fix the slowest step that keeps happening. Give developers a self-service deploy if they always wait for a person to click a button. Keep the necessary approvals. If staging is the bottleneck, try an environment template first.</p>"
+    },
+    {
+      "id": "test-one-service",
+      "title": "See if the next release gets there sooner",
+      "html": "<p>Compare time from ready to healthy in production before and after the change. Check failed releases and rollbacks, too. You want to know whether customers got the same kind of change sooner and whether the team could still tell what happened.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "DORA: State of AI-assisted Software Development",
+      "https://dora.dev/research/2025/dora-report/"
+    ]
+  ],
+  "related": [
+    "linkedin-argo-cd-gitops",
+    "cloud-automation-checklist"
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Walk through what happens after merge",
+  "seriesDate": "2026-10-03",
+  "productCopy": "Bring a recent pull request that spent longer waiting than building. Inframan can show your team one path from Git to a healthy revision, with build, rollout and readiness visible so you can see where the wait goes."
+}

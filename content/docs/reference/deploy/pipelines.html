@@ -1,0 +1,112 @@
+<p>A <strong>pipeline</strong> decides when an application releases and what runs around the release. It has a trigger, a Git event and a branch pattern, up to three lists of steps: before the build, before the deploy and after the deploy, and release stages that run once the release is live.</p>
+<p>Pipelines run on Inframan, on your infrastructure. There's no CI file to keep in your repository and no CI service to connect.</p>
+<h2 id="default-pipelines">Default pipelines</h2>
+<p>Each infrastructure gets a pipeline as soon as its CI/CD is ready:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Infrastructure tag</th><th>Pipeline</th><th>Trigger</th></tr></thead><tbody><tr><td>Non-production</td><td><strong>Development Deploy</strong></td><td>A push to any branch</td></tr><tr><td>Production</td><td><strong>Production Deploy</strong></td><td>A push to <code>main</code></td></tr></tbody></table></div>
+<p>When you <a href="/docs/deploy/create-application/">deploy a repository</a>, you choose which pipelines it uses. A pipeline does nothing for a deployment until it's linked to it. An images, chart or agent deployment needs none: each version of its manifest that's saved is released.</p>
+<h2 id="triggers">Triggers</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Event</th><th>Releases when</th><th>The branch pattern matches</th></tr></thead><tbody><tr><td><code>push</code></td><td>Commits are pushed</td><td>The pushed branch</td></tr><tr><td><code>pull_request</code></td><td>A pull request is opened or updated</td><td>The pull request's head branch</td></tr><tr><td><code>pull_request_merged</code></td><td>A pull request is merged</td><td>The base branch it merged into</td></tr></tbody></table></div>
+<p>Branch patterns are globs: <code>main</code>, <code>release/*</code>, <code>feature-*</code>. A <code>*</code> doesn't match across a <code>/</code>, except that a pattern of just <code>*</code> matches every branch.</p>
+<aside class="manual-callout"><strong>Warning</strong><p>A <code>pull_request</code> pipeline releases the pull request's branch into the application itself. It doesn't create a separate preview environment. With the default traffic mode, that release takes all of the application's traffic.</p></aside>
+<h2 id="steps">Steps</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Stage</th><th>Where it runs</th><th>If it fails</th></tr></thead><tbody><tr><td><code>pre_build</code></td><td>Before the image is built, in a container with your repository checked out as its working directory. Good for tests and linting.</td><td>The release stops</td></tr><tr><td><code>pre_deploy</code></td><td>As a Kubernetes Job in the application's namespace, with the service's environment, secrets and connections. Good for database migrations.</td><td>The release stops</td></tr><tr><td><code>post_deploy</code></td><td>As a Kubernetes Job after the service is deployed. Good for smoke tests.</td><td>The release continues</td></tr></tbody></table></div>
+<p>Each step has:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td>Shown on the release's page</td></tr><tr><td><code>image</code></td><td>The container image to run. Required for <code>pre_build</code>. For <code>pre_deploy</code> and <code>post_deploy</code> it defaults to the service's freshly built image.</td></tr><tr><td><code>commands</code></td><td>Shell commands, run in order with <code>sh -c</code> and joined with <code>&amp;&amp;</code>, so the first failure stops the step</td></tr><tr><td><code>timeout</code></td><td>Seconds before the step is stopped. Defaults to 600.</td></tr></tbody></table></div>
+<p>A step can instead tell people something: a <a href="#notify-people">notify step</a> runs no container and sends a message through the instance's notifications.</p>
+<h2 id="write-a-pipeline-in-yaml">Write a pipeline in YAML</h2>
+<p>The pipeline editor has a YAML view, and you can export any pipeline as YAML:</p>
+<pre><code class="language-yaml"><span>name:</span> <span>Development</span> <span>Deploy</span>
+<span>description:</span> <span>Test,</span> <span>migrate</span> <span>and</span> <span>release</span> <span>every</span> <span>push</span>
+<span>trigger:</span>
+  <span>event:</span> <span>push</span>
+  <span>branch:</span> <span>"*"</span>
+<span>pre_build:</span>
+  <span>-</span> <span>name:</span> <span>test</span>
+    <span>image:</span> <span>node:22</span>
+    <span>commands:</span>
+      <span>-</span> <span>npm</span> <span>ci</span>
+      <span>-</span> <span>npm</span> <span>test</span>
+<span>pre_deploy:</span>
+  <span>-</span> <span>name:</span> <span>migrate</span>
+    <span>commands:</span>
+      <span>-</span> <span>"<span>{{MIGRATE_CMD}}</span>"</span>
+<span>post_deploy:</span>
+  <span>-</span> <span>name:</span> <span>smoke</span> <span>test</span>
+    <span>image:</span> <span>curlimages/curl:8.10.1</span>
+    <span>commands:</span>
+      <span>-</span> <span>curl</span> <span>-fsS</span> <span>"$SMOKE_TEST_URL"</span>
+</code></pre>
+<p>Here <code>SMOKE_TEST_URL</code> is one of the service's own secrets, which every <code>pre_deploy</code> and <code>post_deploy</code> step can read.</p>
+<p>Unknown keys are rejected, so a typo is caught when you save.</p>
+<h3 id="pipeline-variables">Pipeline variables</h3>
+<p><code>{{MIGRATE_CMD}}</code> above comes from <code>pipeline_variables</code> in the application's <a href="/docs/deploy/inframan-yaml/"><code>inframan.yaml</code></a>:</p>
+<pre><code class="language-yaml"><span>pipeline_variables:</span>
+  <span>MIGRATE_CMD:</span> <span>"npm run migrate"</span>
+</code></pre>
+<p>This lets one pipeline serve applications that migrate differently. Variables are substituted in the steps of every phase, <code>pre_build</code> included. A <code>{{NAME}}</code> with no matching variable is left as it is.</p>
+<h2 id="notify-people">Notify people</h2>
+<p>A <strong>notify step</strong> sends a message through the instance's <a href="/docs/monitor/notifications/">notifications</a>, to one of its alert groups or to channels by name, when its run reaches it. It runs no container, so it takes no image or commands. It can stand among any phase's steps, as <code>notify:</code>, or as a release stage of <code>type: notify</code>.</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td><code>group</code></td><td>An alert group of the instance, by name. Its channels that are on get the message.</td></tr><tr><td><code>channels</code></td><td>Up to 10 of the instance's channels, by name, in place of a group</td></tr><tr><td><code>when</code></td><td><code>success</code>, the default: the run got this far with nothing failed. <code>failure</code>: something before it in the run failed, or, as a release stage, the release did. <code>always</code>: whatever happened.</td></tr><tr><td><code>message</code></td><td>Optional. A Go template of at most 2000 characters. Empty sends what happened, with a link to the run.</td></tr></tbody></table></div>
+<p>Name exactly one of <code>group</code> and <code>channels</code>. A save refuses a group or a channel the instance doesn't have.</p>
+<p>A notify step never fails a release. If it can't send, the run goes on and the step says why. A run that fails still sends its later <code>failure</code> and <code>always</code> notify steps, and a release that fails sends its <code>failure</code> and <code>always</code> notify stages. A release you stop sends nothing.</p>
+<p>While a notify step names an alert group or a channel, that group or channel can't be deleted. <strong>Settings</strong>, <strong>Notifications</strong> says which pipelines name each.</p>
+<h3 id="the-message">The message</h3>
+<p>A message reads these variables, each a plain string: <code>{{ .application }}</code>, <code>{{ .infrastructure }}</code>, <code>{{ .revision }}</code>, <code>{{ .commit }}</code>, <code>{{ .commit_message }}</code>, <code>{{ .branch }}</code>, <code>{{ .started_by }}</code>, <code>{{ .service }}</code>, <code>{{ .build }}</code>, <code>{{ .phase }}</code>, <code>{{ .step }}</code>, <code>{{ .status }}</code> (<code>success</code> or <code>failed</code>), <code>{{ .reason }}</code> (why the run failed) and <code>{{ .link }}</code>. A release stage also reads the stages before it, as <code>{{ .stages.&lt;id&gt;.status }}</code> and <code>{{ .stages.&lt;id&gt;.outputs }}</code>. Only Go's built-in template functions are available. A message that can't be rendered is sent as the default, with a note saying why.</p>
+<h3 id="announce-a-release">Announce a release</h3>
+<p>A release stage runs once the release is live:</p>
+<pre><code class="language-yaml"><span>name:</span> <span>Production</span> <span>Deploy</span>
+<span>trigger:</span>
+  <span>event:</span> <span>push</span>
+  <span>branch:</span> <span>main</span>
+<span>release_stages:</span>
+  <span>-</span> <span>id:</span> <span>announce</span>
+    <span>name:</span> <span>Announce</span>
+    <span>type:</span> <span>notify</span>
+    <span>group:</span> <span>shop-oncall</span>
+    <span>message:</span> <span>"<span>{{ .application }}</span> revision <span>{{ .revision }}</span> is live on <span>{{ .infrastructure }}</span>: <span>{{ .commit_message }}</span>"</span>
+</code></pre>
+<h3 id="before-migrations">Before migrations</h3>
+<p>A notify step before a migration tells people a migration is about to run, whatever happens after it:</p>
+<pre><code class="language-yaml"><span>name:</span> <span>Production</span> <span>Deploy</span>
+<span>trigger:</span>
+  <span>event:</span> <span>push</span>
+  <span>branch:</span> <span>main</span>
+<span>pre_deploy:</span>
+  <span>-</span> <span>name:</span> <span>Before</span> <span>migrations</span>
+    <span>notify:</span>
+      <span>channels:</span> [<span>"#db-changes"</span>]
+      <span>when:</span> <span>always</span>
+      <span>message:</span> <span>"<span>{{ .service }}</span> is about to run its migrations on <span>{{ .infrastructure }}</span> (<span>{{ .commit }}</span>)"</span>
+  <span>-</span> <span>name:</span> <span>migrate</span>
+    <span>commands:</span>
+      <span>-</span> <span>npm</span> <span>run</span> <span>migrate</span>
+</code></pre>
+<h3 id="when-a-release-fails">When a release fails</h3>
+<p>A failed release is shown in the console, in the notification bell and on the deployment's <strong>Activity</strong> tab, but it's sent to no one by itself: a notify release stage with <code>when: failure</code> is how people hear of it, or <code>when: always</code> for every outcome.</p>
+<pre><code class="language-yaml"><span>name:</span> <span>Production</span> <span>Deploy</span>
+<span>trigger:</span>
+  <span>event:</span> <span>push</span>
+  <span>branch:</span> <span>main</span>
+<span>release_stages:</span>
+  <span>-</span> <span>id:</span> <span>release_failed</span>
+    <span>name:</span> <span>Tell</span> <span>the</span> <span>release</span> <span>managers</span>
+    <span>type:</span> <span>notify</span>
+    <span>group:</span> <span>release-managers</span>
+    <span>when:</span> <span>failure</span>
+    <span>message:</span> <span>"<span>{{ .application }}</span> revision <span>{{ .revision }}</span> failed on <span>{{ .infrastructure }}</span>: <span>{{ .reason }}</span>"</span>
+</code></pre>
+<aside class="manual-callout"><strong>Note</strong><p>Failed releases reach people only through notify steps and stages. The alert group an application's <code>inframan.yaml</code> names with <code>notify:</code> is sent its services' alerts and nothing else, so name it here too if its people should hear of the release.</p></aside>
+<p>In GitHub Actions syntax a notify step is a job of one <code>uses: inframan/notify@v1</code> step, with its settings under <code>with:</code>. A notify release stage is the same, its job marked <code>inframan: {stage: true}</code>.</p>
+<h2 id="manage-pipelines">Manage pipelines</h2>
+<ul>
+<li><strong>Create and edit:</strong> open the infrastructure's <strong>Pipelines</strong> tab. Set the <strong>Pipeline name</strong>, the <strong>Event</strong> (<strong>Push</strong>, <strong>Pull Request</strong> or <strong>PR Merged</strong>) and the <strong>Branch pattern</strong>, then add steps around the fixed <strong>Clone Repository</strong>, <strong>Build &amp; Push Image</strong> and <strong>Deploy to Cluster</strong> stages. Each phase's <strong>Step</strong> adds a container step and its <strong>Notify</strong> a notify step. Under <strong>Release stages</strong>, choose <strong>Notify</strong> to add a notify stage.</li>
+<li><strong>See a deployment's pipelines:</strong> open the deployment's <strong>Settings</strong> and select <strong>Pipelines</strong>. Click <strong>Detach</strong> to stop a pipeline releasing that deployment.</li>
+</ul>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/pipelines.webp"><img src="https://www.inframan.cloud/shots/docs/pipelines.webp" alt="The infrastructure's Pipelines: each pipeline with its trigger and branch" loading="lazy" decoding="async"></a><figcaption>The infrastructure's Pipelines: each pipeline with its trigger and branch</figcaption></figure>
+<p>A connected AI assistant can create, update and link pipelines, and export them as YAML. Deleting a pipeline is only possible in the console.</p>
+<h2 id="skip-a-release">Skip a release</h2>
+<p>Put <code>[skip inframan]</code>, <code>[inframan skip]</code>, <code>[skip ci]</code> or <code>[ci skip]</code> in a commit message, and that push doesn't release.</p>
+<h2 id="watch-a-release">Watch a release</h2>
+<p>Every release has a page with each stage and step, its status, duration and logs. It updates live while the release runs. Open it from the deployment's <strong>Releases</strong> tab, under <strong>Runs</strong>, from the infrastructure's <strong>Pipelines</strong> tab, under <strong>Runs</strong>, or from the <code>inframan/&lt;service&gt;</code> status check on the commit in GitHub.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/release-run.webp"><img src="https://www.inframan.cloud/shots/docs/release-run.webp" alt="A release's run for one service: generate the pipeline, start a build server, clone, build, scan (the image's and the repository's findings), sign, deploy and wait for ready, each with its duration" loading="lazy" decoding="async"></a><figcaption>A release's run for one service: generate the pipeline, start a build server, clone, build, scan (the image's and the repository's findings), sign, deploy and wait for ready, each with its duration</figcaption></figure>
+

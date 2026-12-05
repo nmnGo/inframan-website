@@ -1,0 +1,23 @@
+<h2 id="builds-that-skip-themselves">Builds that skip themselves</h2>
+<p>The cheapest build is the one that doesn't run. Inframan skips a service's build when:</p>
+<ul>
+<li>The commit was already built for that service.</li>
+<li>Nothing the service depends on changed since its last image. Declare what that is with <code>watch_paths</code>, so a monorepo push rebuilds only the services it touched.</li>
+<li>Another service in the same release has an identical build. They share one image.</li>
+</ul>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>build:</span>
+      <span>dockerfile:</span> <span>services/api/Dockerfile</span>
+      <span>watch_paths:</span> [<span>services/api</span>, <span>packages/shared</span>]
+</code></pre>
+<p>When a build does run, Docker's layer cache is kept in your registry, so only the layers after the first change are rebuilt. Order your <code>Dockerfile</code> so that what changes least, such as installing dependencies, comes first.</p>
+<p>To skip a release entirely, put <code>[skip inframan]</code> or <code>[skip ci]</code> in the commit message.</p>
+<h2 id="build-machines">Build machines</h2>
+<p>Open the infrastructure's <strong>Settings</strong> and select <strong>Builds</strong>: the CI/CD app's own configuration, also on the <strong>Apps</strong> tab under <strong>CI/CD</strong>. Under <strong>Build servers</strong>:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Setting</th><th>What it does</th></tr></thead><tbody><tr><td><strong>Machine type</strong>, <strong>Server size</strong></td><td>The machine family and size for builds. Bigger builds faster and costs more per minute. On AWS, <strong>Server size</strong> alone.</td></tr><tr><td><strong>Servers at most</strong></td><td>How many builds can run on separate servers at once</td></tr><tr><td><strong>Servers kept warm</strong></td><td>Machines that wait between builds, so a build starts without waiting for one. A warm machine bills while idle. In the cluster, this is the build pool's minimum size.</td></tr><tr><td><strong>Builds per server</strong></td><td>How many builds share one server</td></tr><tr><td><strong>Build timeout (minutes)</strong></td><td>When a build is stopped, from 5 to 180 minutes. 30 by default.</td></tr><tr><td><strong>Server pricing</strong></td><td>Builder machines only: Spot, the default, or on-demand</td></tr></tbody></table></div>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/builds-settings.webp"><img src="https://www.inframan.cloud/shots/docs/builds-settings.webp" alt="Settings → Builds: the build servers' machine type, size, disk, how many and how many kept warm, Spot or on-demand" loading="lazy" decoding="async"></a><figcaption>Settings → Builds: the build servers' machine type, size, disk, how many and how many kept warm, Spot or on-demand</figcaption></figure>
+<p>By default one server is kept warm. Set <strong>Servers kept warm</strong> to <code>0</code> to scale builds to zero between pushes: you pay nothing while nobody pushes, and each build waits for a machine to start.</p>
+<p>On non-production infrastructures, builds in the cluster run on Spot nodes. Builder machines on Google Cloud are Spot by default, and Inframan makes an on-demand one where a zone has no Spot capacity. A build on a Spot machine that Google takes back starts again on another one, once.</p>
+

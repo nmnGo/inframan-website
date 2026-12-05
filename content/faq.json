@@ -1,0 +1,44 @@
+[
+  {
+    "id": "what-is-inframan",
+    "question": "How does Inframan work?",
+    "answer": "Inframan sets up Kubernetes in your AWS or Google Cloud account, builds changes from GitHub and routes traffic to healthy releases.",
+    "href": "/blog/how-inframan-works/",
+    "questionLink": true
+  },
+  {
+    "id": "what-can-i-deploy",
+    "question": "What can I deploy with Inframan?",
+    "answer": "You can deploy containerized web apps, APIs, background workers, and supported AI workloads. Deploy from a Git repository, use a published container image, or install an application from a Helm chart. Inframan also supports PostgreSQL for eligible non-production clusters.",
+    "href": "/application-deployment/",
+    "label": "Explore application deployment"
+  },
+  {
+    "id": "pricing",
+    "question": "How does Inframan pricing work?",
+    "answer": "Inframan charges ${vcpu_minute} per vCPU-minute and ${ram_minute} per GB-minute of RAM requested by your apps, add-ons, and Inframan-managed services. AWS or Google Cloud bills you separately for infrastructure.",
+    "href": "/pricing/#calculator",
+    "label": "Estimate your monthly platform fee"
+  },
+  {
+    "id": "coding-experience",
+    "question": "Do I need coding experience to use Inframan?",
+    "answer": "An engineering team usually connects the cloud account and configures the first service. After setup, developers can use the console for routine deployments, rollbacks, and monitoring. Teams still own the application code and should understand its dependencies and production requirements.",
+    "href": "/how-to-connect/",
+    "label": "Read the deployment quickstart"
+  },
+  {
+    "id": "how-is-inframan-different",
+    "question": "How is Inframan different from other deployment platforms?",
+    "answer": "With Inframan, workloads run in your AWS account or Google Cloud project. Inframan runs the Kubernetes platform services in that account, including CI/CD, the gateway, and monitoring. Your team keeps control of cloud permissions, application releases, and traffic routing.",
+    "href": "/features/",
+    "label": "Browse platform features"
+  },
+  {
+    "id": "code-and-data-ownership",
+    "question": "What happens to my code and data when I deploy with Inframan?",
+    "answer": "You retain ownership of your source code and keep it in your Git repository. Inframan uses the access you grant to build and deploy your applications. Your workloads, container registry, secrets, and monitoring stores run in your AWS or Google Cloud account, where you control access.",
+    "href": "/security/",
+    "label": "Review security and access"
+  }
+]

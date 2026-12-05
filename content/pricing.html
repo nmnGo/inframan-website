@@ -1,0 +1,55 @@
+  <section class="pricing-intro" aria-labelledby="pricing-title">
+    <h1 id="pricing-title">Pay for <em>what you run.</em></h1>
+    <p>Metered vCPU and RAM pricing for workloads in your AWS or Google Cloud account. Estimate your Inframan fee below.</p>
+  </section>
+  <section class="pricing-plan" aria-labelledby="plan-title">
+    <div class="pricing-rates">
+      <h2 id="plan-title">Standard metered plan</h2>
+      <dl class="pricing-rate-list"><!-- PRICING_RATES --></dl>
+      <p>Usage is prorated to the minute. Your cloud provider bills infrastructure separately.</p>
+      <p class="pricing-cloud-context">Your AWS or Google Cloud account keeps its own rates and eligible credits. There is no separate fee per seat, cluster, or environment.</p>
+    </div>
+    <div class="pricing-included">
+      <h3>Included with Inframan</h3>
+      <ul class="pricing-features" role="list"><!-- PRICING_FEATURES --></ul>
+      <div class="pricing-actions">
+        <a class="btn primary" href="/how-to-connect/#staging">Start with staging</a>
+        <a class="btn" href="#calculator">Use the estimator</a>
+      </div>
+    </div>
+  </section>
+  <section class="pricing-estimator" id="calculator" aria-labelledby="calculator-title">
+    <h2 id="calculator-title">Estimate your monthly cost</h2>
+    <p>Enter the average resources requested by your apps, add-ons, and Inframan-managed services in your clusters.</p>
+    <div class="pricing-calculator">
+      <fieldset class="pricing-fields" id="pricing-inputs" disabled>
+        <legend class="pricing-visually-hidden">Average monthly resource requests</legend>
+        <!-- PRICING_INPUTS -->
+      </fieldset>
+      <div class="pricing-result">
+        <p id="estimate-label">Estimated Inframan fee</p>
+        <div class="pricing-estimate-total">
+          <output id="pricing-total" aria-labelledby="estimate-label"><!-- PRICING_TOTAL --></output>
+          <span>USD / month</span>
+        </div>
+        <p id="pricing-help">AWS or Google Cloud charges are separate.</p>
+      </div>
+    </div>
+    <aside class="pricing-cost-context">
+      <h3>How your total is calculated</h3>
+      <p>Your cloud bill covers machines, storage and networking. The Inframan fee covers requested CPU and RAM for your applications, installed add-ons and managed platform services.</p>
+      <p>When an eligible non-production service scales to zero, that service accrues $0 in Inframan resource fees while it has no pods. Other running workloads and cloud resources continue to be billed.</p>
+    </aside>
+    <noscript><p>The calculator requires JavaScript. Multiply your average vCPU and RAM requests by the monthly rates above to estimate your fee.</p></noscript>
+  </section>
+  <section class="pricing-enterprise" aria-labelledby="enterprise-title">
+    <div>
+      <h2 id="enterprise-title">Custom / Enterprise</h2>
+      <p>Talk through your access, support, and procurement requirements for a rollout across teams or accounts.</p>
+    </div>
+    <a class="btn" href="/book-a-demo/">Discuss enterprise requirements</a>
+  </section>
+  <section class="pricing-faq site-faq-layout" aria-labelledby="pricing-faq-title">
+    <h2 id="pricing-faq-title">Pricing questions</h2>
+    <!-- PRICING_FAQ -->
+  </section>

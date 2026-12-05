@@ -1,0 +1,50 @@
+/* Mobile-first reading treatment for operational guides. */
+.incident-guide .article-header{padding-bottom:2.25rem}
+.incident-guide .article-header .breadcrumb{font-size:.8125rem;flex-wrap:wrap}
+.incident-guide .article-header .kicker{font-size:.875rem;letter-spacing:.06em}
+.incident-guide .article-header h1{max-width:59rem;font-size:clamp(2.1rem,4.5vw,3.75rem);line-height:1.1}
+.incident-guide .article-dek{font-size:1.125rem;max-width:48rem}
+.incident-guide .article-meta{font-size:.8125rem;gap:.75rem;letter-spacing:0}
+.incident-guide .article-layout{padding-top:2.5rem;gap:2.5rem;grid-template-columns:12rem minmax(0,1fr)}
+.incident-guide .article-body{max-width:45rem;min-width:0}
+.incident-guide .article-body p,.incident-guide .article-body ul,.incident-guide .article-body ol{font-size:1.0625rem;line-height:1.85}
+.incident-guide .article-body h2{font-size:1.8rem;line-height:1.2;margin-bottom:1.2rem}
+.incident-guide .article-body>section{scroll-margin-top:6rem;margin-bottom:2.75rem}
+.incident-guide .article-body a{overflow-wrap:anywhere}
+.incident-guide .article-sidebar nav a{font-size:.875rem;line-height:1.6;margin-bottom:1rem}
+.incident-guide .article-sidebar nav>p{font-size:.8125rem;letter-spacing:.04em}
+.incident-guide .article-back{font-size:.875rem;letter-spacing:0}
+.incident-guide .mobile-toc{display:none}
+.incident-summary{border:1px solid var(--strong-line);background:var(--surface);padding:1.5rem;margin-bottom:1.5rem}
+.incident-guide .incident-summary p{font-size:1.125rem;line-height:1.6}
+.incident-guide .incident-summary ul{margin-bottom:0}
+.incident-guide .incident-summary li:last-child{margin-bottom:0}
+.incident-exposure{border-top:1px solid var(--line);margin:1.5rem 0}
+.incident-exposure>div{padding:1rem 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:12rem 1fr;gap:1rem}
+.incident-exposure dt{font:500 .875rem/1.7 var(--mono);color:var(--text)}
+.incident-exposure dd{font-size:1rem;line-height:1.7;color:var(--muted);min-width:0}
+.incident-route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:1.5rem 0}
+.incident-route>span{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);padding:1rem .75rem;font:500 .875rem/1.6 var(--font);text-align:center;min-width:0}
+.incident-code{max-width:100%;padding:1.25rem;background:var(--surface);border:1px solid var(--line);color:var(--body);white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;font:.875rem/1.9 var(--mono);margin:1.5rem 0}
+.incident-guide code{font-family:var(--mono);font-size:.875em;overflow-wrap:anywhere}
+.incident-code code{font-size:1em}
+.incident-checklist li{padding-bottom:.75rem;border-bottom:1px solid var(--line)}
+.incident-guide .article-sources h2{font-size:1.5rem}
+.incident-guide .article-sources ul,.incident-guide .article-sources p{font-size:.875rem;line-height:1.8}
+.incident-guide .article-product>p{font-size:.8125rem;letter-spacing:.04em}
+.incident-guide .article-product>a{font-size:1rem}
+.incident-guide .blog-card-top .mono,.incident-guide .blog-card-bottom .mono{font-size:.8125rem;letter-spacing:0}
+.incident-guide .blog-card p{font-size:1rem}
+.incident-guide .section-intro>.kicker{font-size:.875rem}
+.incident-feature-art{padding:2rem;border-left:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;justify-content:center}
+.incident-feature-art>.mono{font-size:.875rem;letter-spacing:.04em;color:var(--muted);margin-bottom:1.5rem}
+.incident-feature-art>div{font-size:clamp(2.5rem,4vw,3.5rem);line-height:1.15;letter-spacing:-.05em;color:var(--text)}
+.incident-feature-art>div:nth-of-type(3){color:#60d9bd}
+html[data-theme=light] .incident-feature-art>div:nth-of-type(3){color:#116b58}
+.incident-feature-art>p{font-size:1rem;color:var(--muted);line-height:1.7;margin-top:1.5rem}
+.blog-feature-incident .kicker,.blog-feature-incident .feature-meta{font-size:.8125rem;letter-spacing:.04em}
+.blog-feature-incident .blog-feature-copy>p:not(.kicker){font-size:1rem}
+.blog-feature-incident .feature-link{font-size:.875rem}
+@media(max-width:900px){.incident-guide .article-layout{grid-template-columns:1fr;gap:1.5rem}.incident-guide .desktop-toc{display:none}.incident-guide .mobile-toc{display:block;border:1px solid var(--line);background:var(--surface)}.incident-guide .mobile-toc>summary{padding:1rem;cursor:pointer;font-size:1rem;color:var(--text)}.incident-guide .mobile-toc nav{display:block;border:0;padding:.25rem 1rem 1rem}.incident-guide .mobile-toc nav a{font-size:.9375rem;margin-bottom:.8rem}.incident-guide .mobile-toc nav a:last-child{margin-bottom:0}.incident-guide .article-body{max-width:100%}.incident-exposure>div{grid-template-columns:1fr;gap:.35rem}}
+@media(max-width:700px){.incident-guide .article-header{padding:1.5rem 1.25rem 1.75rem}.incident-guide .article-header .breadcrumb{font-size:.8125rem;gap:.6rem;margin-bottom:1.75rem}.incident-guide .article-header h1{font-size:2.15rem;line-height:1.15;letter-spacing:-.04em}.incident-guide .article-dek{font-size:1.0625rem;line-height:1.75;margin-top:1.25rem}.incident-guide .article-meta{font-size:.8125rem;line-height:1.8;gap:.5rem;margin-top:1.25rem}.incident-guide .article-layout{padding:1.5rem 1.25rem 2rem;gap:1.5rem}.incident-guide .article-body h2{font-size:1.65rem;line-height:1.25}.incident-guide .article-body p,.incident-guide .article-body ul,.incident-guide .article-body ol{font-size:1rem;line-height:1.85}.incident-guide .article-body>section{margin-bottom:2.25rem}.incident-summary{padding:1.125rem}.incident-guide .incident-summary p{font-size:1.0625rem}.incident-route{grid-template-columns:1fr 1fr}.incident-route>span{font-size:.875rem;padding:.875rem .625rem}.incident-code{padding:1rem;font-size:.875rem}.incident-guide .article-sources ul,.incident-guide .article-sources p{font-size:.875rem}.incident-feature-art{border-left:0;border-top:1px solid var(--line);padding:1.75rem}.incident-feature-art>div{font-size:2.5rem}.incident-guide .section{padding-inline:1.25rem}}
+@media(prefers-reduced-motion:reduce){.incident-guide{scroll-behavior:auto}}

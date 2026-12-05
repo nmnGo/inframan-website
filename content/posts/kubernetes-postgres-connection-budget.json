@@ -1,0 +1,57 @@
+{
+  "slug": "kubernetes-postgres-connection-budget",
+  "category": "Kubernetes",
+  "title": "How many PostgreSQL connections can your Kubernetes rollout afford?",
+  "seoTitle": "Kubernetes PostgreSQL Connection Budget and Pool Sizing | Inframan",
+  "description": "Calculate a PostgreSQL connection budget that includes Kubernetes autoscaling, rolling deployment overlap, workers and headroom for recovery.",
+  "dek": "Size PostgreSQL connection pools for the most pods that can be alive at once, including rollout overlap and background workers. A healthy database before the rollout can still run out of usable connections during it.",
+  "published": "2026-12-02",
+  "modified": "2026-12-02",
+  "seriesDate": "2026-12-17",
+  "variant": "field-guide",
+  "cover": "/assets/blog/kubernetes-postgres-connection-budget.webp",
+  "socialImage": "/assets/blog/kubernetes-postgres-connection-budget.jpg",
+  "socialAlt": "A purple database cylinder and parallel cables connected to a metal patch panel.",
+  "sections": [
+    {
+      "id": "find-the-budget",
+      "title": "How do you calculate a PostgreSQL connection budget?",
+      "html": "<p>Start with PostgreSQL’s connection limit, subtract administrative and reserved slots, and leave room for migrations, workers and other services. Use the database’s configuration and measured load to set the usable budget. Raising the limit can increase resource use, so treat that as a database change to test. <a href=\"https://www.postgresql.org/docs/current/runtime-config-connection.html\">PostgreSQL documentation on connection limits and reserved slots</a></p><p>Suppose you’ve allocated 160 connections to one API. Its autoscaler allows 12 pods, the rollout can temporarily create 3 more, and each pod runs 2 server processes. With a pool of 8 per process, the upper bound is 15 × 2 × 8 = 240 before overflow connections. A limit of 5 gives an upper bound of 150. Check termination behavior too. Old pods can hold pools while new ones connect, so measure the observed peak during a real rollout.</p>"
+    },
+    {
+      "id": "pooler-tradeoffs",
+      "title": "When does PgBouncer help?",
+      "html": "<p>A transaction pool can let many client connections take turns using fewer PostgreSQL connections. It helps when clients spend a lot of time idle between queries. A transaction that holds a connection for a long time still occupies one for its duration. Use actual pooler limits across users, databases and replicas when you run the calculation again.</p><p>Sultan Mahmud describes running into the limits of application-level pooling. Miro Engineering’s setup puts PgBouncer in front of database replicas as part of a broader architecture. Before adopting transaction pooling, test features that expect session state, such as session-level locks or temporary tables your code expects to survive between transactions. <a href=\"https://medium.com/%40kazisultanmahmud/scaling-database-connections-from-sqlalchemy-pools-to-pgbouncer-in-a-production-url-shortener-03b780a9467a\">Sultan Mahmud on application pools and PgBouncer</a> · <a href=\"https://medium.com/miro-engineering/implementing-fault-tolerance-postgresql-cluster-with-patroni-f008471a99b1\">Miro Engineering on PgBouncer alongside PostgreSQL replicas</a> · <a href=\"https://www.pgbouncer.org/features.html\">PgBouncer documentation on pooling modes</a></p>"
+    },
+    {
+      "id": "test-surge",
+      "title": "What should you measure during the rollout?",
+      "html": "<p>Run a representative load test while old and new pods overlap. Watch database connections, pool wait time, query latency and connection errors separately. If pool wait time rises while query execution time remains flat, check whether requests are waiting for a connection. Raising the pool limit can move the wait into the database itself.</p><p>Give rollout and autoscaling configuration the same review as a database setting. If the team changes process counts, the maximum pod count or rollout surge, update the budget before the new setting goes live.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Sultan Mahmud on application pools and PgBouncer",
+      "https://medium.com/%40kazisultanmahmud/scaling-database-connections-from-sqlalchemy-pools-to-pgbouncer-in-a-production-url-shortener-03b780a9467a"
+    ],
+    [
+      "Miro Engineering on PgBouncer alongside PostgreSQL replicas",
+      "https://medium.com/miro-engineering/implementing-fault-tolerance-postgresql-cluster-with-patroni-f008471a99b1"
+    ],
+    [
+      "PostgreSQL documentation on connection limits and reserved slots",
+      "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    ],
+    [
+      "PgBouncer documentation on pooling modes",
+      "https://www.pgbouncer.org/features.html"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productCopy": "If deployments and traffic spikes both put pressure on the database, bring the API’s replica settings, release strategy and PostgreSQL connection limit. Inframan can show where to inspect rollout health and startup logs in your own cloud while your team checks the pool and database metrics.",
+  "productLabel": "Review one rollout with Inframan",
+  "related": [
+    "kubernetes-cpu-requests-autoscaling",
+    "promote-docker-image-digest"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "slug": "cloud-cost-after-startup-credits",
+  "category": "FinOps",
+  "title": "What will your cloud bill look like after startup credits?",
+  "seoTitle": "Cloud Cost Optimization After AWS or Google Cloud Credits",
+  "description": "Forecast your AWS or Google Cloud bill after startup credits expire, with a worked $1,400-to-$926 example and three checks to run.",
+  "dek": "Open last month’s invoice and find the subtotal before credits. Use that number as the starting point for your budget.",
+  "published": "2026-11-12",
+  "modified": "2026-11-30",
+  "cover": "/assets/blog/cloud-cost-after-startup-credits.webp",
+  "socialImage": "/assets/blog/cloud-cost-after-startup-credits.jpg",
+  "socialAlt": "Two violet server modules beside a few translucent tokens and a taller stack of solid violet tokens.",
+  "sections": [
+    {
+      "id": "unsubsidized-bill",
+      "title": "Read the invoice before the discount",
+      "html": "<p>Split the pre-credit charges into production, preview environments, and background jobs. Include databases, storage, traffic, and support. Put a measure of demand next to each group, such as processed jobs or requests, so you can compare two months with similar usage.</p>"
+    },
+    {
+      "id": "one-bill",
+      "title": "One customer’s cloud bill fell from $1,400 to $926",
+      "html": "<p>In one Inframan customer engagement, monthly cloud charges dropped by $474, about 34%. That was the change on their provider bill. When you compare options for your own team, include the platform fee and the cost of operating the stack.</p>"
+    },
+    {
+      "id": "first-change",
+      "title": "Check what stays on overnight",
+      "html": "<p>Find a preview environment nobody uses after work or a service that waits hours between requests. Test a schedule or scale-to-zero where supported. Measure the first request after it wakes and check the remaining bill for disks and load balancers. Use the result in your forecast.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "AWS Activate Credits",
+      "https://aws.amazon.com/startups/credits/"
+    ],
+    [
+      "Google for Startups Cloud Program",
+      "https://cloud.google.com/startup"
+    ]
+  ],
+  "related": [
+    "kubernetes-cost-optimization",
+    "byoc-paas-heroku-alternative"
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Review what you’ll pay after credits",
+  "seriesDate": "2026-10-12",
+  "productCopy": "If the credits expire soon, bring an undiscounted month and one service that stays on overnight. We’ll look at the AWS or Google Cloud charges that would remain and where Inframan could help you test a lower idle footprint."
+}

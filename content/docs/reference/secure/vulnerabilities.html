@@ -1,0 +1,64 @@
+<p>Every release scans what it deploys. Each service's image is listed package by package and matched against a vulnerability database, and the code it was built from is checked too. It all happens inside your cluster, by a <strong>Trivy</strong> server that the CI/CD platform app runs there, so neither your images nor your code leave your cloud account.</p>
+<p>A scan only reports, unless the service's <a href="#refuse-a-release">policy</a> says what to refuse.</p>
+<h2 id="whats-scanned">What's scanned</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>What</th><th>What Trivy looks for</th></tr></thead><tbody><tr><td>The image</td><td>Vulnerable operating-system packages and language packages, and secrets left in its files</td></tr><tr><td>The repository</td><td>The service's build context at the release's commit: the dependencies its lockfiles pin, secrets committed to Git, and misconfigured Dockerfiles, Kubernetes manifests, Terraform and Helm charts</td></tr></tbody></table></div>
+<p>A secret is reported by its rule, file and line. Its value is never stored or shown.</p>
+<p>Each release shows a <strong>Scan image</strong> step after <strong>Build image</strong>, with its counts and a line for the repository. An image that can't be scanned, such as one built on a builder machine running an older version, says why on the step.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/release-run.webp"><img src="https://www.inframan.cloud/shots/docs/release-run.webp" alt="A release's run for one service: generate the pipeline, start a build server, clone, build, scan (the image's and the repository's findings), sign, deploy and wait for ready, each with its duration" loading="lazy" decoding="async"></a><figcaption>A release's run for one service: generate the pipeline, start a build server, clone, build, scan (the image's and the repository's findings), sign, deploy and wait for ready, each with its duration</figcaption></figure>
+<h2 id="read-the-findings">Read the findings</h2>
+<ul>
+<li><strong>A service's Vulnerabilities tab</strong> lists the findings of the release that serves, or of another release you pick: the image's, then the repository's, with how to fix each kind.</li>
+<li>The infrastructure's <strong>Vulnerabilities</strong> tab shows its counts, then each image running on it, grouped by who updates it:
+<ul>
+<li><strong>Applications:</strong> your services. You fix them in their repositories and release.</li>
+<li><strong>Platform:</strong> Istio, Knative, the monitoring stack and the rest. Inframan updates these with its releases.</li>
+<li><strong>Other workloads:</strong> anything else running on the cluster.</li>
+</ul>
+</li>
+<li>A revision lists each service's counts. See <a href="/docs/deploy/revisions/">Revisions and traffic</a>.</li>
+</ul>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/service-vulnerabilities.webp"><img src="https://www.inframan.cloud/shots/docs/service-vulnerabilities.webp" alt="A service's Vulnerabilities tab: the serving image, when it was scanned, and its findings with fixed versions" loading="lazy" decoding="async"></a><figcaption>A service's Vulnerabilities tab: the serving image, when it was scanned, and its findings with fixed versions</figcaption></figure>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/vulnerabilities.webp"><img src="https://www.inframan.cloud/shots/docs/vulnerabilities.webp" alt="Vulnerabilities for an infrastructure: critical, high and medium counts, and every image in use with its findings" loading="lazy" decoding="async"></a><figcaption>Vulnerabilities for an infrastructure: critical, high and medium counts, and every image in use with its findings</figcaption></figure>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/vulnerability-image.webp"><img src="https://www.inframan.cloud/shots/docs/vulnerability-image.webp" alt="One image's findings: each CVE with its package, the version installed and the version that fixes it" loading="lazy" decoding="async"></a><figcaption>One image's findings: each CVE with its package, the version installed and the version that fixes it</figcaption></figure>
+<p>A release whose scan finds anything critical or high, or a secret, is noted on the application's <strong>Activity</strong> tab.</p>
+<h2 id="daily-rescans">Daily rescans</h2>
+<p>New advisories are published every day, so an image that was clean when it shipped may not stay clean. Once a day, each infrastructure lists every image its pods run, the platform's included, and matches them again against the newest database. An image it has never seen, such as one of another workload, is listed then.</p>
+<p>When a rescan finds new critical or high findings in an image already in use, it's recorded on the application's <strong>Activity</strong> tab, or for a platform image on the instance's <strong>Activity</strong> tab. It isn't sent to a <a href="/docs/monitor/notifications/">notification channel</a>.</p>
+<p>To check now, click <strong>Rescan</strong> on the infrastructure's Vulnerabilities page, an application's header or a service's Vulnerabilities tab. Developers and Admins can.</p>
+<h2 id="refuse-a-release">Refuse a release</h2>
+<p>A service's <code>security:</code> block in <code>inframan.yaml</code> decides what its release refuses:</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>security:</span>
+      <span>fail_on:</span> <span>high</span>          <span># none (the default), critical, high, medium or low</span>
+      <span>only_fixable:</span> <span>true</span>     <span># the default: a finding with no fixed version never refuses</span>
+      <span>secrets:</span> <span>block</span>         <span># report (the default) or block</span>
+      <span>require_scan:</span> <span>false</span>    <span># true: refuse a release whose image couldn't be scanned</span>
+      <span>repository:</span> <span>report</span>     <span># report (the default) or enforce: the same rules over the repository's findings</span>
+      <span>ignore:</span>
+        <span>-</span> <span>id:</span> <span>CVE-2025-1234</span>
+          <span>package:</span> <span>libxml2</span>   <span># optional: only in this package</span>
+          <span>reason:</span> <span>"reached only by the XML importer, which we don't ship"</span>
+          <span>until:</span> <span>2026-12-31</span>  <span># required: the ignore stops applying after this day</span>
+</code></pre>
+<p>A service with a policy that can refuse waits for its scan before it deploys. A refused release fails the <strong>Scan image</strong> step and the release with the findings that refused it, and traffic stays on the revision that serves. The image stays in the registry, so a release that only adds an ignore doesn't rebuild it.</p>
+<ul>
+<li>An ignore needs a reason of at least 10 characters and an end date. It applies through that day, then counts again. A service lists up to 200.</li>
+<li>An environment's <code>security</code> block is laid over the service's field by field. Its <code>ignore</code> list, if it has one, replaces the service's.</li>
+<li><strong>Ignore…</strong> on a finding in the Vulnerabilities tab writes the entry into the service's configuration pull request for you.</li>
+</ul>
+<h2 id="fix-pull-requests">Fix pull requests</h2>
+<p>On a finding with a fixed version, <strong>Open fix PR</strong> opens a pull request on the application's repository that moves the package to that version. <strong>Fix everything fixable in</strong> a manifest moves every fixable package of that file at once.</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Kind</th><th>How it's fixed</th></tr></thead><tbody><tr><td>Go modules</td><td><code>go get</code> of the fixed version, then <code>go mod tidy</code></td></tr><tr><td>npm</td><td><code>package-lock.json</code> updated; a package another one pulls in is pinned through <code>overrides</code></td></tr><tr><td>Poetry</td><td><code>poetry add --lock</code> with the fixed version</td></tr><tr><td>pip requirements files</td><td>The version pinned or its lower bound raised. A file with hashes is refused.</td></tr><tr><td>Operating-system packages</td><td><strong>Move base image</strong>: your Dockerfile's last <code>FROM</code> moved to the newest tag of the same line, for every fixable one at once</td></tr></tbody></table></div>
+<p>A language package is fixed in the manifest the repository's scan found it in. One found only in the image came with the base image, and its fix is refused with why.</p>
+<p>Go, npm and Poetry fixes are worked out by a short-lived Job in your cluster. Where the infrastructure builds in its cluster, a new base image is scanned before it's proposed, and the pull request says what it clears and what it still has; otherwise it's proposed unscanned, and says so. yarn, pnpm and Pipenv aren't covered yet, and neither is a base image from a private registry.</p>
+<p>Nothing is released until you merge.</p>
+<h2 id="signed-images">Signed images</h2>
+<p>After its scan, each image a release built is signed with a key that lives in your cloud account: Cloud KMS on Google Cloud, AWS KMS on AWS. The key is made once per infrastructure and never leaves the KMS. The signature is pushed beside the image in cosign's format, with no transparency log, and with it an attestation of the scan's counts, so <code>cosign verify</code> and <code>cosign verify-attestation</code> read both with the key's public half.</p>
+<p>Signing never fails a release. Where it can't sign, such as a published image, or a cloud account that lacks the signing grants and needs <a href="/docs/provision/cloud-accounts/">reconfiguring</a>, the <strong>Sign image</strong> step says why. The grants are in the <a href="/docs/provision/permissions/">permissions reference</a>.</p>
+<h2 id="with-an-ai-assistant">With an AI assistant</h2>
+<p>A connected assistant can read a service's findings and an infrastructure's images, rescan, and open a fix pull request.</p>
+<h2 id="what-stays-with-you">What stays with you</h2>
+<p>Inframan finds and proposes. You decide what ships: merging a fix, setting a policy, accepting a finding for a while. Images of other workloads on your cluster, and images from private registries, are yours to keep current.</p>
+

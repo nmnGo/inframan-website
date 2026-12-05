@@ -1,0 +1,27 @@
+<figure class="tech-map architecture-map" aria-labelledby="architecture-diagram-caption">
+  <figcaption><h2 id="architecture-diagram-caption">How the control plane and your cloud connect</h2></figcaption>
+  <div class="boundary-map">
+    <div class="map-boundary control-boundary">
+      <h3>Inframan instance</h3>
+      <p>Customer-hosted or Inframan-hosted</p>
+      <ul role="list">
+        <li><strong>Console, API and MCP</strong><span>Entry points for people and tools</span></li>
+        <li><strong>Temporal workflows</strong><span>Coordinate platform changes</span></li>
+        <li><strong>Cloud and Kubernetes workers</strong><span>Use scoped cloud identities</span></li>
+      </ul>
+    </div>
+    <ul class="boundary-links" aria-label="Connections between the control plane and cloud">
+      <li><span aria-hidden="true">→</span> Scoped changes</li>
+      <li><span aria-hidden="true">←</span> Health and telemetry</li>
+    </ul>
+    <div class="map-boundary cloud-boundary">
+      <h3>Your AWS account or Google Cloud project</h3>
+      <p>Cloud resources and workload data</p>
+      <ul role="list">
+        <li><strong>EKS or GKE</strong><span>Applications, gateway, CI/CD and monitoring</span></li>
+        <li><strong>VPC and registry</strong><span>Networking and container images</span></li>
+        <li><strong>Secret manager, KMS and storage</strong><span>Secrets, signing keys and backups</span></li>
+      </ul>
+    </div>
+  </div>
+</figure>

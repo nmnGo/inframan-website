@@ -1,0 +1,152 @@
+<p>An agent can do only what its file gives it. Everything beyond calling its model goes through the infrastructure's agent gateway, which checks each request against the agent's file: which tools it has, which of your services' MCP servers it may call, which tools wait for a person, how far it reaches into Inframan, and which hosts it may connect to.</p>
+<h2 id="built-in-tools">Built-in tools</h2>
+<p><code>agent.tools</code> lists the tools the agent may use, by these names:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Name</th><th>Lets the agent</th><th>On demand, by default</th><th>Always on, by default</th><th>Always on</th></tr></thead><tbody><tr><td><code>read</code></td><td>Read a file</td><td>Yes</td><td>Yes</td><td>Allowed</td></tr><tr><td><code>grep</code></td><td>Search the contents of files</td><td>Yes</td><td>Yes</td><td>Allowed</td></tr><tr><td><code>glob</code></td><td>Find files by name</td><td>Yes</td><td>Yes</td><td>Allowed</td></tr><tr><td><code>edit</code></td><td>Change a file</td><td>Yes</td><td></td><td>Refused</td></tr><tr><td><code>write</code></td><td>Create or overwrite a file</td><td>Yes</td><td></td><td>Refused</td></tr><tr><td><code>bash</code></td><td>Run shell commands</td><td>Yes</td><td></td><td>Refused</td></tr><tr><td><code>web_fetch</code></td><td>Fetch a web page</td><td></td><td></td><td>Allowed</td></tr><tr><td><code>todo</code></td><td>Keep a task list for its own work</td><td>Yes</td><td></td><td>Allowed</td></tr><tr><td><code>subagents</code></td><td>Hand part of its work to a subagent</td><td></td><td></td><td>Allowed</td></tr></tbody></table></div>
+<p>Leave <code>tools</code> out for the mode's defaults, or write <code>tools: []</code> for none. A name outside this table is refused when the file is read.</p>
+<p>What the tools can touch depends on the mode:</p>
+<ul>
+<li><strong>Always on.</strong> The file tools read the agent's <a href="/docs/agents/always-on/#knowledge">knowledge</a> and nothing else in its pod. An always-on agent never has <code>edit</code>, <code>write</code> or <code>bash</code>, because anyone at its address can talk to it.</li>
+<li><strong>On demand.</strong> The file tools read the agent's knowledge, what the run was given and the run's workspace. <code>edit</code> and <code>write</code> change files in the workspace alone. <code>bash</code> runs commands in the run's pod, as an unprivileged user, with the service's own <code>env</code>, <code>secrets</code> and <code>connections</code> in its environment.</li>
+</ul>
+<p>A call outside these bounds isn't made, and the run's transcript says so.</p>
+<p>A symbolic link in the repository that points outside the workspace is taken out of the run's workspace before the agent starts, so the file tools can't follow it, and the transcript names it. The repository isn't changed, and a pull request from the run leaves the link as it is. An agent whose <code>bash</code> runs without <a href="#approvals">approval</a> keeps the repository's links, because its commands can read outside the workspace anyway.</p>
+<p>Inframan's agent runtime carries <code>bash</code>, <code>git</code>, <code>curl</code>, <code>jq</code> and <code>ripgrep</code>, and no language toolchains, and its filesystem is read-only outside the workspace, the agent's home and <code>/tmp</code>. An agent that must build or test your code needs <a href="/docs/agents/inframan-yaml/#an-image-of-your-own">an image of your own</a>.</p>
+<p>There's no web search tool. A file that lists <code>web_search</code> is refused when it's read. An agent that must read the web gets <code>web_fetch</code>, with the hosts it may read listed under <a href="/docs/agents/security-and-budgets/#the-network"><code>egress</code></a>.</p>
+<p><code>edit</code> and <code>write</code> are given together: an agent with either can both change a file and create one. To hold one of them for <a href="#approvals">approval</a>, list it under <code>approve</code>, and only that one waits.</p>
+<p>Tools of the runtime that schedule work for after the run, move the work somewhere else, or message people outside the run are never given to an agent, whatever its file says.</p>
+<h2 id="inframans-tools">Inframan's tools</h2>
+<p><code>agent.inframan</code> gives the agent Inframan's own tools, the ones a connected <a href="/docs/get-started/ai-assistants/">AI assistant</a> uses.</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th><code>inframan</code></th><th>The agent can</th><th>Allowed for</th></tr></thead><tbody><tr><td><code>none</code></td><td>Use none of them. The default for an always-on agent.</td><td>Both modes</td></tr><tr><td><code>read</code></td><td>Read the instance as a Viewer can: applications, releases, logs, metrics, runs and the rest. It changes nothing. The default for an on-demand agent.</td><td>Both modes</td></tr><tr><td><code>write</code></td><td>Also do what a Developer can do through those tools, such as restart an application or replay a release.</td><td>On-demand agents only</td></tr></tbody></table></div>
+<ul>
+<li>An agent never gets a tool that <a href="/docs/secure/ai-assistants/#what-always-stays-with-a-person">always stays with a person</a>, whatever its scope.</li>
+<li>An agent can't start a run of any agent, and can't approve a tool call.</li>
+<li>It acts under an identity of its own, named for the agent, and a deployment's <strong>Activity</strong> tab names it as who acted.</li>
+</ul>
+<p>Give an agent <code>write</code> only when its instructions call for a change, and consider holding its risky tools with <a href="#approvals">approvals</a>.</p>
+<h2 id="your-services-mcp-servers">Your services' MCP servers</h2>
+<p>An agent can call the MCP server of a service of yours: a CRM's tools for a support agent, an internal API's for one that answers your team. <code>agent.mcp</code> names each server and what the agent may do with it. The agent gateway carries every call, so the agent's pod never reaches the service itself through these tools, and never holds its credential.</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>crm-api:</span>
+    <span>type:</span> <span>web</span>
+    <span>port:</span> <span>8080</span>
+  <span>support:</span>
+    <span>type:</span> <span>agent</span>
+    <span>agent:</span>
+      <span>prompt:</span> <span>Answer</span> <span>the</span> <span>customer's</span> <span>question</span> <span>about</span> <span>their</span> <span>order.</span> <span>Refund</span> <span>only</span> <span>what</span> <span>the</span> <span>order</span> <span>shows</span> <span>is</span> <span>owed.</span>
+      <span>run:</span> <span>on_demand</span>
+      <span>repository:</span> <span>false</span>
+      <span>mcp:</span>
+        <span>-</span> <span>name:</span> <span>crm</span>
+          <span>target:</span> <span>service/shop/crm-api</span>
+          <span>tools:</span> [<span>search_customers</span>, <span>get_order</span>, <span>refund_order</span>]
+          <span>approve:</span> [<span>refund_order</span>]
+          <span>secret:</span> <span>CRM_MCP_TOKEN</span>
+</code></pre>
+<p>The agent's tools of a server are named <code>&lt;name&gt;_&lt;tool&gt;</code>: here <code>crm_search_customers</code>, <code>crm_get_order</code> and <code>crm_refund_order</code>. Its instructions are told which they are, and which wait for a person.</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Field</th><th>What it is</th></tr></thead><tbody><tr><td><code>name</code></td><td>The server's name in the agent's tools: 1 to 20 lower-case letters and digits, beginning with a letter. Not <code>inframan</code> or <code>platform</code>, and each name once.</td></tr><tr><td><code>target</code></td><td>The service the server is. <code>service/&lt;application&gt;/&lt;service&gt;</code>: a web service, or a TCP server (a worker that declares a <code>port</code>), of an application in the agent's own namespace, its own application included. <code>chart/&lt;application&gt;/&lt;EXPOSE&gt;</code>: an expose of a <a href="/docs/deploy/deployments/#chart-deployments">chart deployment</a> that speaks plain HTTP.</td></tr><tr><td><code>path</code></td><td>The server's endpoint on the service. <code>/mcp</code> unless said.</td></tr><tr><td><code>tools</code></td><td>The server's tools the agent is given, by their names on the server, at most 100. Leave it out to give every tool the server lists, which only an on-demand agent may: an always-on agent must name them, because anyone it's published to can talk to it.</td></tr><tr><td><code>approve</code></td><td>The tools that wait for a person before each call, among those it's given. An on-demand agent's alone. See <a href="#approvals">Approvals</a>.</td></tr><tr><td><code>secret</code></td><td>The name of an <a href="/docs/deploy/environment-variables/#secrets">infrastructure secret</a> whose value the gateway sends the server with each call, as <code>Authorization: Bearer &lt;value&gt;</code>. Never the value itself.</td></tr><tr><td><code>secret_header</code></td><td>The header the secret goes in instead, as its value alone, such as <code>X-Api-Key</code>.</td></tr><tr><td><code>timeout_seconds</code></td><td>The most one call may take, from 1 to 1800. 300 unless said. A call waiting for a person has its 30 minutes on top.</td></tr></tbody></table></div>
+<p>An agent names up to ten servers. An environment's <code>mcp</code> replaces the service's whole, and <code>mcp: []</code> gives the agent none there.</p>
+<h3 id="what-the-gateway-holds-the-agent-to">What the gateway holds the agent to</h3>
+<ul>
+<li><strong>The tools listed, and no other.</strong> The server's list of tools is cut to those the agent is given, at most 128, and a call of any other is refused without reaching the server.</li>
+<li><strong>Tools, and nothing else of MCP.</strong> The server's resources, prompts, sampling and elicitation aren't passed on. What the server says it can do is cut to its tools, and a request it sends the agent is dropped.</li>
+<li><strong>One request a message.</strong> A batch is refused, a request is 1 MiB at most, and an answer is cut at 16 MiB.</li>
+<li><strong>Calls go at once.</strong> An always-on agent's conversations call a server's tools at the same time. Only identical calls, the same tool with the same arguments, are started one at a time, milliseconds apart, so that each is named for its own conversation.</li>
+<li><strong>The service you named.</strong> The gateway works out where to call it each time it reads its configuration, every 30 seconds: a web service at the version it serves now, a TCP server at its stable address, a chart's expose at its Service. Whatever it's told, the gateway calls only plain HTTP to a Service of the cluster by its name, never one of the platform's namespaces, and for a <code>service/</code> target never outside the agent's own namespace. It follows no redirect and uses no proxy.</li>
+<li><strong>The credential stays with the gateway.</strong> The secret's value is read from your cloud's secret manager when the gateway first calls the server, kept by the gateway for ten minutes, and sent to the server alone: never to the agent's pod, and never in a log. The gateway sends the server no credential of the agent's.</li>
+</ul>
+<p>A server that can't be called now, because its service has no release serving yet, is gone, or its chart application has no install ready, answers the agent with why, and the agent's <strong>Overview</strong> says it under the server.</p>
+<p>The gateway tells the server which agent calls, in <code>X-Inframan-Agent</code> (<code>&lt;application&gt;/&lt;service&gt;</code>), and for a run in <code>X-Inframan-Run</code>. These are for your logs. They aren't a credential: anything in the cluster that reaches your service directly can send them too, so authorize calls with the secret.</p>
+<h3 id="what-a-release-checks">What a release checks</h3>
+<p>A release of the agent is refused if a server's target can't be called: a service the file doesn't declare, one of another kind (a job, a worker with no port, an agent, the agent itself), an application in another namespace, or a chart expose that isn't plain HTTP. That refusal is <code>AGENT_MCP_TARGET</code>. A <code>secret</code> the infrastructure doesn't hold is refused with <code>AGENT_MCP_SECRET</code>. The agent deploys after the services of its own application it names, as a <a href="/docs/deploy/connections/">connection</a>'s target does.</p>
+<p>A service an agent names can't be removed while it does: a release that drops it is refused with <code>SERVICE_STILL_CONNECTED</code>, and the Delete dialog says which agent names it. Release the agent without the server first, or delete them together.</p>
+<h3 id="good-to-know">Good to know</h3>
+<ul>
+<li><strong>The list binds the agent's tools, not its commands.</strong> An agent with <code>bash</code> and a network path to the service can call it directly, without the gateway. On an infrastructure with <a href="/docs/secure/network/#zero-trust-security">zero-trust security</a>, an agent's pods reach only the gateway unless it declares <code>connections</code>.</li>
+<li><strong>On zero trust, the gateway is in the mesh.</strong> Its pods carry a sidecar, and a service admits the gateway by its identity, as it admits the ingress gateway. A namespace's policy admits it from the next release of a web service with a domain there: a server in the agent's own application from the release that adds it to <code>mcp:</code>, one in a namespace whose policy comes from another application's service from that service's next release. Until then the service's sidecar refuses the call, and the agent is told so. A Knative web service and a TCP server whose policy names the cluster's address ranges take its calls already, and a chart's expose, whose namespace has no mesh, always does.</li>
+<li><strong>A chart's own network policies apply.</strong> A chart that refuses traffic from other namespaces refuses the gateway too.</li>
+<li><strong>An image of your own</strong> calls a server at <code>$INFRAMAN_AGENT_GATEWAY/mcp/servers/&lt;name&gt;</code>, with the pod's token as its bearer token, as it calls its model. A call of a tool that waits shows a person its input with nothing masked, and says so: only Inframan's runtime masks the pod's secrets.</li>
+</ul>
+<h2 id="pull-requests">Pull requests</h2>
+<p>A run whose workspace holds the repository (<code>repository: true</code>, the default) can propose what it changed with the <code>open_pull_request</code> tool. It gives a title and a description, and Inframan does the rest:</p>
+<ol>
+<li>It takes every file in the workspace that differs from the commit the run started at: changed, added or deleted, whether or not the agent committed it. Files your <code>.gitignore</code> ignores are left out.</li>
+<li>It commits them to a branch of its own, <code>inframan/agent-&lt;service&gt;-&lt;first 8 characters of the run's ID&gt;</code>, made at the commit the run started at, so the pull request shows the run's change and nothing else.</li>
+<li>It opens a pull request against the branch the run started from, with a footer that names the agent and the run.</li>
+</ol>
+<p>The tool answers with the pull request's number and address.</p>
+<h3 id="publishing-in-steps">Publishing in steps</h3>
+<p>A run can publish its work as it goes: step 1 as soon as it's done, then step 2 while someone reviews and merges step 1. Each later call of <code>open_pull_request</code> does one of these:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>When the run's newest pull request is</th><th>The call</th></tr></thead><tbody><tr><td>Still open</td><td>Adds a commit to it, with what changed since the last call, and gives it the new title and description.</td></tr><tr><td>Merged</td><td>Opens the next pull request, on <code>inframan/agent-&lt;service&gt;-&lt;run&gt;-2</code> (then <code>-3</code>, and so on), made at the base branch as it is now, so it holds what merged.</td></tr><tr><td>Closed without merging</td><td>Opens the next pull request the same way.</td></tr></tbody></table></div>
+<p>The next pull request carries what changed since the last call, and nothing of the earlier steps: a file step 1 added and step 2 deleted is deleted in step 2's pull request. When nothing changed since the last call, the call opens nothing and says so.</p>
+<p>The answer says which happened, for example <code>Pull request #41 was merged, so this opened the next one, #42, with what changed since it: https://github.com/acme/shop/pull/42</code>.</p>
+<aside class="manual-callout"><strong>Note</strong><p>A pull request closed without merging is followed by one that carries only what changed since it: what it held isn't proposed again. And the next pull request writes its files onto the base branch as the run has them, without checking whether someone changed them there in the meantime. That's right for an agent that is the only one writing that code; where people change the same files, merge each pull request before the agent publishes the next, or have it publish once.</p></aside>
+<p>If the agent's file sets <code>open_pull_request</code> under <code>approve:</code>, a person approves each call, whichever of these it does.</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Limit</th><th>Value</th></tr></thead><tbody><tr><td>Files</td><td>Text files, and any other file (an image, a font, an icon) as its bytes. No symbolic links and no submodules.</td></tr><tr><td>Files changed</td><td>200</td></tr><tr><td>Size in all</td><td>2 MiB of text, and 20 MiB of other files</td></tr><tr><td>One file that is not text</td><td>5 MiB</td></tr><tr><td>Title</td><td>200 characters</td></tr><tr><td>Description</td><td>32 KiB</td></tr></tbody></table></div>
+<p>A change past these limits isn't opened, and the agent is told why. A file that is not text needs the Agents app's gateway applied with the release that brought it; until then the agent is told the pull request carries text files alone.</p>
+<h3 id="unfinished-work">Unfinished work</h3>
+<p><code>open_pull_request</code> takes <code>partial: true</code> for work that isn't finished, published so it isn't lost: the pull request is a GitHub draft titled <code>[Unfinished] …</code>, and a later run started with <code>resume_from</code> naming this run finishes it. A later call without <code>partial</code> marks it ready for review. A repository whose plan has no drafts gets a pull request marked by its title alone. A run near a limit is told to publish this way, and one that ends early publishes so by itself: see <a href="/docs/agents/runs-and-triggers/#near-a-limit-the-run-keeps-its-work">Near a limit, the run keeps its work</a>.</p>
+<aside class="manual-callout"><strong>Note</strong><p>An agent never merges. It holds no credential for the repository, so it can't push either: the pull request is opened by Inframan, through your GitHub connection, for a person to review. A push to an agent's branch releases nothing.</p></aside>
+<p>Every pull request of a run shows on the run's page, newest first, each with its state. The agent's runs show the newest in the <strong>Pull request</strong> column, with how many came before it, and each one opened is recorded on the deployment's <strong>Activity</strong> tab. Through the API, <code>get_agent_run</code> and <code>list_agent_runs</code> give a run's newest as <code>pull_request</code> and all of them as <code>pull_requests</code>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/agents-tools-and-approvals-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/agents-tools-and-approvals-1.webp" alt="A run's page with the pull request it opened boxed" loading="lazy" decoding="async"></a><figcaption>A run's page with the pull request it opened boxed</figcaption></figure>
+<h2 id="messages-while-it-runs">Messages while it runs</h2>
+<p>An agent with <code>outputs</code> can send a message before its run ends, with the <code>post_message</code> tool: for what people should know now, such as "the failed release is a missing migration; I'm preparing a fix".</p>
+<ul>
+<li>A message is text of at most 4 KiB.</li>
+<li>A run can send ten.</li>
+<li>It goes to the same <a href="/docs/agents/runs-and-triggers/#outputs">outputs</a> the run's summary goes to, and shows on the run's page.</li>
+</ul>
+<p>The run's summary is sent when it ends either way, so an agent doesn't need to post it.</p>
+<h2 id="approvals">Approvals</h2>
+<p><code>agent.approve</code> names tools that wait for a person. Every call of one stops the run until someone approves or denies it.</p>
+<pre><code class="language-yaml"><span>agent:</span>
+  <span>tools:</span> [<span>read</span>, <span>grep</span>, <span>glob</span>, <span>edit</span>, <span>write</span>, <span>bash</span>]
+  <span>approve:</span> [<span>bash</span>, <span>open_pull_request</span>]
+</code></pre>
+<p><code>approve</code> can name any tool in the agent's <code>tools</code>, and <code>open_pull_request</code> where its runs hold the repository. A tool of one of <a href="#your-services-mcp-servers">your services' MCP servers</a> waits when its server's own <code>approve</code> names it. Only an on-demand agent has either.</p>
+<h3 id="what-you-see">What you see</h3>
+<p>A run with a waiting call reads <strong>Waiting for approval</strong> in the agent's runs and on the Agents page. On the run's page, each waiting call is a banner that says what the agent wants to do, with:</p>
+<ul>
+<li>The tool, and what it was called with: the command for <code>bash</code>, and for any other tool the call's input, such as the file and its new text for <code>edit</code> and <code>write</code>. For a pull request, its title, how many files it changes, and the first twenty paths. A tool of an MCP server is named by the server and its tool, such as <code>crm · refund_order</code>.</li>
+<li>When it was asked, and when it expires.</li>
+<li><strong>Approve</strong> and <strong>Deny</strong>.</li>
+</ul>
+<p>Secrets the run's pod was given are masked in what you're shown, and a long input is cut at 8 KiB. A call to an MCP server whose arguments are cut says so, with their full size, because all of them are sent if you approve: deny a call when what matters may be past the cut.</p>
+<h3 id="approve-or-deny">Approve or deny</h3>
+<ul>
+<li><strong>Approve</strong> lets that one call go ahead.</li>
+<li><strong>Deny</strong> asks for an optional reason of up to 500 characters, which the agent is told. A denial is final for that call: the agent is told not to try the same thing another way, and the run goes on without it.</li>
+<li>A call nobody answers in 30 minutes <strong>expires</strong>, which counts as a denial. So does a call still waiting when its run ends.</li>
+<li>Up to five calls of one run wait at once.</li>
+</ul>
+<p>Developers and Admins can approve and deny. A Viewer sees the waiting call without the buttons. An AI assistant can read a run's waiting calls but can't answer them, and neither can an agent.</p>
+<p>Each request and each answer is recorded on the deployment's <strong>Activity</strong> tab, and the run's transcript says when a wait began and how it ended.</p>
+<h3 id="good-to-know-1">Good to know</h3>
+<ul>
+<li><strong>The run's clock keeps running.</strong> A waiting call doesn't pause <code>timeout_minutes</code>. For an agent that waits on people, raise it, up to 60.</li>
+<li><strong>It shows in the console alone.</strong> No <a href="/docs/monitor/notifications/">notification channel</a> sends a waiting call, and the run's outputs hear of it only if the agent posts a message about it with <code>post_message</code>.</li>
+<li><strong>Each tool is held on its own.</strong> <code>approve: [edit]</code> doesn't hold <code>write</code>, and holding both doesn't hold <code>bash</code>, whose commands can write files too.</li>
+<li><strong>Approval never widens what an agent may touch.</strong> A waiting <code>edit</code> or <code>write</code> that names a file outside the run's workspace is refused without asking anyone.</li>
+<li><strong>An approved command is approved whole,</strong> with whatever it starts.</li>
+<li><strong>An approval is for one call.</strong> A pull request the agent opens again asks again, and so does a call of an MCP server's tool sent again with the same input: its approval is used the moment the call goes on.</li>
+</ul>
+<h2 id="hosts-an-agent-may-reach">Hosts an agent may reach</h2>
+<p>Without <code>egress</code>, an agent reaches its model and Inframan, both through the agent gateway, and nothing else outside its cluster. <code>agent.egress</code> lists the other hosts it may connect to.</p>
+<pre><code class="language-yaml"><span>agent:</span>
+  <span>egress:</span>
+    <span>-</span> <span>api.linear.app</span>
+    <span>-</span> <span>"*.sentry.io"</span>
+    <span>-</span> <span>hooks.example.com:443</span>
+</code></pre>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>An entry</th><th>Allows</th></tr></thead><tbody><tr><td><code>api.example.com</code></td><td>That host, on ports 443 and 80.</td></tr><tr><td><code>*.example.com</code></td><td>Every name under <code>example.com</code>, but not <code>example.com</code> itself.</td></tr><tr><td><code>api.example.com:443</code></td><td>That host on that port alone. Only <code>:443</code> and <code>:80</code> can be written.</td></tr></tbody></table></div>
+<p>Up to 50 entries, in lower case. An IP address, a URL, a cloud's metadata server, and names inside the cluster or the machine, such as <code>*.svc.cluster.local</code> and <code>localhost</code>, are refused when the file is read. To reach another service or a database in the cluster, give the agent a <a href="/docs/deploy/connections/">connection</a> instead.</p>
+<h3 id="how-its-enforced">How it's enforced</h3>
+<p>Connections out of an agent's pod go through a proxy in the agent gateway, which opens a connection only to a host on the agent's list.</p>
+<ul>
+<li>A connection anywhere else is refused with a sentence the tool or the command prints, for example: "example.org is not on this agent's egress list, so the connection was refused."</li>
+<li>A listed name that points at a private address, inside the cluster or your network, is refused too.</li>
+<li>A run's page counts the connections that were refused and names the hosts, up to twenty.</li>
+<li>An agent holds up to 64 connections open at once, and an idle one is closed after ten minutes.</li>
+</ul>
+<p>Whether the network itself also holds the agent to the list depends on the infrastructure. See <a href="/docs/agents/security-and-budgets/#the-network">The network</a>.</p>
+<aside class="manual-callout"><strong>Warning</strong><p>The proxy checks which host a connection is opened to. It doesn't look inside an encrypted connection. A host that fronts many sites, such as a CDN, can serve other names over the same connection, so list the specific API hosts an agent needs rather than shared ones.</p></aside>
+

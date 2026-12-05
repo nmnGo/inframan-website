@@ -1,0 +1,49 @@
+{
+  "slug": "internal-developer-platform-adoption",
+  "category": "Platform engineering",
+  "title": "Why do developers go back to deploy.sh?",
+  "seoTitle": "Internal Developer Platform Adoption: Fix the Deploy Path | Inframan",
+  "description": "Improve internal developer platform adoption by measuring developer wait time, testing rollback and making routine releases self-service.",
+  "dek": "If a developer reaches for an old deployment script during an incident, watch what the script lets them do. A platform wins repeat use when it gives the same person a safe, predictable way to ship and recover.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/developer-platform.webp",
+  "socialImage": "/assets/blog/developer-platform.jpg",
+  "socialAlt": "A green deployment switch wired into a transparent purple control panel.",
+  "sections": [
+    {
+      "id": "observe",
+      "title": "Where does a routine release get stuck?",
+      "html": "<p>Sit with a developer shipping a small config change. Start the clock when the change is ready. Mark each handoff: finding the right template, requesting a permission, waiting for a review, then finding the logs that confirm it worked. Record the minutes spent waiting as well as the minutes spent typing.</p><p>Now repeat the exercise with the old script in a safe environment. Find the specific step the script avoids. Perhaps the platform already builds and deploys quickly, but nobody can see the rollout status without asking the infrastructure team. That's the first thing to fix.</p>"
+    },
+    {
+      "id": "design",
+      "title": "Which changes can be self-service?",
+      "html": "<p>Pick one common change with a known risk profile. Give developers a documented route from an approved commit to a release, with scoped credentials, visible checks and a rollback they can perform themselves. Keep a named approver for exceptions that change permissions or expose a service publicly.</p><p>Show a failed release as carefully as a successful one. Can the developer find the failed check, see which version is live and recover without opening a ticket? A platform demo that ends at a green build misses the moment when trust is won.</p>"
+    },
+    {
+      "id": "measure",
+      "title": "Will the team use it a second time?",
+      "html": "<p>Pilot the route with one willing team. Track time to first successful deploy, time spent waiting and how many eligible releases use the platform again. Pair the numbers with a short question after each bypass: what did you need that the platform couldn't do?</p><p>If teams quietly return to the script, those answers give you a better backlog than another round of launch announcements.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "DORA on platform engineering",
+      "https://dora.dev/capabilities/platform-engineering/"
+    ],
+    [
+      "Inframan application deployment workflow",
+      "https://getinframan.online/application-deployment/"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Walk through a self-service release",
+  "related": [
+    "does-a-small-team-need-kubernetes",
+    "devops-automation-after-the-merge"
+  ],
+  "seriesDate": "2026-11-14",
+  "productCopy": "Bring the change that sends developers back to their old deploy script. We’ll show how the same release would run in Inframan, from the Git trigger through readiness and rollback, so you can compare what developers can do on their own."
+}

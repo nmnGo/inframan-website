@@ -1,0 +1,57 @@
+{
+  "slug": "preview-environments-shared-dependencies",
+  "category": "Platform engineering",
+  "title": "Preview environments break when they share the wrong things",
+  "seoTitle": "Kubernetes Preview Environments: What to Isolate per PR | Inframan",
+  "description": "Design Kubernetes preview environments that share read-only dependencies and isolate writable data, queues, credentials and side effects for each PR.",
+  "dek": "For each pull request, deploy the code that changed and isolate everything the test can write to. Share read-only dependencies when the versions are compatible. If the test changes a schema or crosses a trust boundary, give it a separate environment.",
+  "published": "2026-12-02",
+  "modified": "2026-12-02",
+  "seriesDate": "2026-12-14",
+  "variant": "field-guide",
+  "cover": "/assets/blog/preview-environments-shared-dependencies.webp",
+  "socialImage": "/assets/blog/preview-environments-shared-dependencies.jpg",
+  "socialAlt": "Two violet testing benches with independent network connections and a clear divider.",
+  "sections": [
+    {
+      "id": "follow-the-write",
+      "title": "What should a pull request preview share?",
+      "html": "<p>Imagine a preview for a new checkout screen. The product manager runs a test order, the page works and a real confirmation email arrives. The preview URL pointed to the right frontend. The backend still used staging credentials that could send email.</p><p>Freshworks uses per-PR URLs so product and design can review a change without waiting for shared staging. Okteto describes deploying those environments on Kubernetes and tying them to a pull request. That solves when the preview exists. The next job is deciding what an action on it can touch. <a href=\"https://medium.com/freshworks-engineering-blog/how-preview-environments-transformed-frontend-delivery-at-freshworks-analytics-39ad3ac82f63\">Freshworks Engineering on using previews to ship frontend changes</a> · <a href=\"https://medium.com/okteto/run-your-pull-request-preview-environments-on-kubernetes-7d82925cda7f\">Okteto on pull request previews on Kubernetes</a></p>"
+    },
+    {
+      "id": "choose-isolation",
+      "title": "Which dependencies need their own copy?",
+      "html": "<p>Start with one customer journey and list every side effect it can cause. A catalogue service can often be shared with read-only access. An orders table needs an isolated database or schema with a role restricted to it. An async worker needs a dedicated queue or subscription so another preview cannot pick up its jobs. Route test email, payments and webhooks to test endpoints or sinks.</p><p>Signadot’s sandbox model shows how a changed service can receive scoped requests while calling shared dependencies. Follow the request through a service and a background worker. A route or header by itself doesn’t isolate the database or messages that request touches. For code from a different trust boundary, check actual network access, workload identity and who can view the preview before sharing a cluster. <a href=\"https://www.signadot.com/docs/concepts/sandbox\">Signadot documentation on sandbox traffic routing</a> · <a href=\"https://kubernetes.io/docs/concepts/security/multi-tenancy/\">Kubernetes documentation on multi-tenant isolation</a></p>"
+    },
+    {
+      "id": "define-done",
+      "title": "What does a preview smoke test prove?",
+      "html": "<p>Put a unique marker on a test order, follow it through the queue, and confirm the worker, database and email sink all show the same marker. Run the same action in a second preview with a different marker. Neither should see the other’s records or jobs. If the pull request changes a database schema, use a disposable database seeded with test data and apply the migration there.</p><p>Give every preview an owner and an expiry. On close, clear the environment and anything it created outside Kubernetes, including queues, database schemas and test webhooks. The smoke test is done when both the feature and the cleanup work.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Freshworks Engineering on using previews to ship frontend changes",
+      "https://medium.com/freshworks-engineering-blog/how-preview-environments-transformed-frontend-delivery-at-freshworks-analytics-39ad3ac82f63"
+    ],
+    [
+      "Okteto on pull request previews on Kubernetes",
+      "https://medium.com/okteto/run-your-pull-request-preview-environments-on-kubernetes-7d82925cda7f"
+    ],
+    [
+      "Signadot documentation on sandbox traffic routing",
+      "https://www.signadot.com/docs/concepts/sandbox"
+    ],
+    [
+      "Kubernetes documentation on multi-tenant isolation",
+      "https://kubernetes.io/docs/concepts/security/multi-tenancy/"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productCopy": "Bring one service and the test action most likely to send a message or write data. Inframan can show how that service deploys in your AWS or Google Cloud environment, including its health checks and environment settings. Use the walkthrough to decide what the preview can share and what your team needs to isolate.",
+  "productLabel": "Walk through a test deployment",
+  "related": [
+    "internal-developer-platform-adoption",
+    "kubernetes-postgres-connection-budget"
+  ]
+}

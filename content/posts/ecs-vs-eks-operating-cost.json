@@ -1,0 +1,53 @@
+{
+  "slug": "ecs-vs-eks-operating-cost",
+  "category": "Kubernetes",
+  "title": "ECS or EKS? Price the work after launch.",
+  "seoTitle": "Amazon ECS vs EKS Cost for a Small Platform Team | Inframan",
+  "description": "Compare Amazon ECS and EKS using infrastructure cost, engineering time and the workload requirements that justify Kubernetes.",
+  "dek": "For a conventional AWS web service, ECS is a sensible starting point. EKS earns a closer look when you need Kubernetes APIs, operators or tooling your team already runs well. Price both options through the first upgrade and incident.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/ecs-eks.webp",
+  "socialImage": "/assets/blog/ecs-eks.jpg",
+  "socialAlt": "An assembled server tray beside the components of a modular server.",
+  "sections": [
+    {
+      "id": "compute",
+      "title": "What are you actually comparing?",
+      "html": "<p>ECS and EKS are orchestrators. EC2 and Fargate are ways to supply compute. Comparing ECS on Fargate with EKS on EC2 changes two things at once. Record those choices separately and check which compute options support your workload.</p><p>Hold the application steady for the comparison: same traffic, memory needs, log retention, availability zones and spare capacity. Add storage, networking and applicable cluster fees. Otherwise the cheaper architecture may just have a lower reliability target.</p>"
+    },
+    {
+      "id": "ownership",
+      "title": "Who owns the first upgrade?",
+      "html": "<p>Write the names next to three jobs: deploy a new service, investigate lost traffic and upgrade the runtime or cluster components. Estimate how often each job happens and how many people it pulls in. For EKS, include the Kubernetes add-ons you choose to operate. For ECS, include task definitions, networking and deployment maintenance.</p><p>If the team already runs Kubernetes and shares its tooling across many services, the next workload may add little work. For a two-person backend team adopting its first cluster, the same choice can introduce a new on-call responsibility.</p>"
+    },
+    {
+      "id": "trial",
+      "title": "Which experiment settles the decision?",
+      "html": "<p>Deploy one representative worker or API using both candidates. Ask a second engineer to roll back a failed release using the team's notes. Record the time, permissions and unfamiliar steps involved.</p><p>Choose the simpler option that meets the workload's requirements. If an operator or a common deployment interface across clouds changes the answer, write down exactly which requirement it satisfies. That gives the next engineer a decision they can revisit.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "AWS decision guide to container services",
+      "https://docs.aws.amazon.com/decision-guides/latest/containers-on-aws-how-to-choose/choosing-aws-container-service.html"
+    ],
+    [
+      "Amazon EKS pricing",
+      "https://aws.amazon.com/eks/pricing/"
+    ],
+    [
+      "Amazon ECS pricing",
+      "https://aws.amazon.com/ecs/pricing/"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Compare one ECS release with managed EKS",
+  "related": [
+    "does-a-small-team-need-kubernetes",
+    "eks-pod-running-but-not-ready"
+  ],
+  "seriesDate": "2026-11-23",
+  "productCopy": "If your team is weighing ECS against EKS, bring one service and what it takes to deploy, roll back and keep it healthy today. We’ll show which of those Kubernetes tasks Inframan can handle in your AWS account so you can compare the operating costs."
+}

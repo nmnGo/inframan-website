@@ -1,0 +1,107 @@
+<p>Your instance can tell you what happened as it happens. An admin adds <strong>channels</strong> under <strong>Settings</strong> → <strong>Notifications</strong>, puts them in <strong>alert groups</strong>, and your <code>inframan.yaml</code> names the group an application or an alert is sent to. Every message says what happened and which group sent it, links to it in the console and, for an issue, carries <strong>Start investigation</strong>.</p>
+<p>Notifications are your instance's own. Its channels, their secrets and its groups are set up in its console and kept in its own database, the secrets encrypted with the instance's key. Nothing of them goes anywhere else.</p>
+<h2 id="how-it-fits-together">How it fits together</h2>
+<ul>
+<li>A <strong>channel</strong> is where a message goes: an email sender, a Slack, Google Chat or Microsoft Teams webhook, or a webhook of your own. A channel is just a channel: it doesn't choose what it gets.</li>
+<li>An <strong>alert group</strong> is a named group of channels, such as <code>shop-oncall</code>. It sends each of its messages to every one of its channels.</li>
+<li>Your <strong><code>inframan.yaml</code></strong> names a group with <code>notify:</code>. An application's <code>notify:</code> is the default group of its services' alerts: every alert of it that names no group of its own. An alert's <code>notify:</code> is its own group, or <code>none</code> for no one.</li>
+<li>A <strong>pipeline</strong> names a group, or channels, in a <a href="/docs/deploy/pipelines/#notify-people">notify step</a>: a step that sends a message when its release reaches it. It's how a release's outcome, its success or its failure, reaches anyone.</li>
+</ul>
+<pre><code class="language-yaml"><span>version:</span> <span>v1</span>
+<span>applications:</span>
+  <span>shop:</span>
+    <span>notify:</span> <span>shop-oncall</span>          <span># the application's group</span>
+    <span>services:</span>
+      <span>api:</span>
+        <span>port:</span> <span>8080</span>
+        <span>alerts:</span>
+          <span>-</span> <span>name:</span> <span>errors</span>
+            <span>metric:</span> <span>error_rate</span>
+            <span>above:</span> <span>5</span>
+            <span>notify:</span> <span>payments-oncall</span>   <span># this alert's group</span>
+          <span>-</span> <span>name:</span> <span>slow</span>
+            <span>metric:</span> <span>request_latency_p95</span>
+            <span>above:</span> <span>1000</span>               <span># names none: shop-oncall</span>
+          <span>-</span> <span>name:</span> <span>noisy</span>
+            <span>logs:</span> <span>'|= "retry"'</span>
+            <span>above:</span> <span>100</span>
+            <span>notify:</span> <span>none</span>              <span># no one, though the application has a group</span>
+</code></pre>
+<p>An application of published images writes the same <code>notify:</code> in its manifest. A chart application has no alerts, so its manifest names no group: a <code>notify:</code> there is refused (<code>CHART_APPLICATION_NOTIFY</code>), and its installs' outcomes are on its page and its <strong>Activity</strong> tab. A group named nowhere is no one: the alert still shows in the console, with <strong>Start investigation</strong>.</p>
+<h2 id="what-is-sent-to-whom">What is sent, to whom</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Event</th><th>Group</th><th>Start investigation</th></tr></thead><tbody><tr><td>A service's <a href="/docs/monitor/custom-alerts/">custom alert</a> fires</td><td>The alert's group, else its application's</td><td>Yes</td></tr><tr><td>That alert resolves</td><td>The same, where the group sends resolves</td><td>Yes</td></tr><tr><td>A pipeline's notify step or notify release stage is reached</td><td>The group or channels it names</td><td>Where the release's failure is already in the console</td></tr></tbody></table></div>
+<p>Nothing else is sent. A release that fails, a chart application's install or upgrade that fails, and new vulnerabilities in an image are shown in the console, in the notification bell, on the <strong>Activity</strong> tab and on the <strong>Vulnerabilities</strong> pages, each with <strong>Start investigation</strong>, but no group is sent them by itself: to hear of a failed release, add a <a href="/docs/deploy/pipelines/#when-a-release-fails">notify release stage</a> with <code>when: failure</code> or <code>always</code>. The platform's own alert rules and the standard Kubernetes rules notify no one, nor does an agent's tool call waiting for approval or an investigation's end.</p>
+<p><strong>Alerts.</strong> One message goes out when an alert fires and one when it resolves, where its group sends resolves. AlertManager repeats a firing alert while it lasts, and a repeat sends nothing. Alerts of one issue that arrive together are one message. An infrastructure sends none while it's asleep or waking.</p>
+<p><strong>Pipelines.</strong> A notify step sends when its run reaches it, as its <code>when</code> says: on success, on failure or always. A notify release stage sends once the release is live, or, with <code>when: failure</code> or <code>always</code>, once it fails. Each is sent once, however often its run is retried. Its message is kind <strong>Pipeline</strong>, at info when its run succeeded and critical when it failed, and links to the run, or a stage's to the deployment's <strong>Releases</strong> tab. A failure's message carries <strong>Start investigation</strong> for the release's failure once the console has it: a notify stage of a failed release always does, a step that sends while its run is still going may come before it. A stopped release sends nothing. See <a href="/docs/deploy/pipelines/#notify-people">Pipelines</a> for the three examples: announcing a release, a note before migrations, and a stage for a failed release.</p>
+<aside class="manual-callout"><strong>Note</strong><p>Until 13 November 2026 an application's group was also sent its failed releases, its chart installs that failed and its images' new vulnerabilities. That came before notify steps, and with them told every failure twice. A release's outcome now reaches people only through its pipeline's notify steps and stages.</p></aside>
+<p><strong>When a change takes effect.</strong> An alert's group is written into its rule by the application's next release, the application's group with it. An alert applied before alert groups existed notifies no one until then. A pipeline's notify step takes effect at its pipeline's next run.</p>
+<h2 id="alert-groups">Alert groups</h2>
+<p>Each group under <strong>Settings</strong> → <strong>Notifications</strong> → <strong>Alert groups</strong> has:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Field</th><th>What it is</th></tr></thead><tbody><tr><td><strong>Name</strong></td><td>What <code>notify:</code> writes, such as <code>shop-oncall</code>: 1 to 40 lower-case letters, digits and hyphens, starting with a letter, never <code>none</code>. Fixed once the group is made, since files name it</td></tr><tr><td><strong>Description</strong></td><td>What the group is for, at most 300 characters</td></tr><tr><td><strong>Channels</strong></td><td>1 to 10 of the instance's channels. The group sends to each one that's on</td></tr><tr><td><strong>Send when resolved</strong></td><td>Whether a message also goes out when an alert resolves. On for a new group</td></tr><tr><td><strong>On</strong></td><td>A group that's off sends nothing: the way to silence one</td></tr></tbody></table></div>
+<p>An instance has up to 50 groups. Each group's card says which applications and alerts name it, and which pipelines' notify steps, each a link to its infrastructure's pipelines.</p>
+<p>A release whose file names a group the instance doesn't have is refused before anything is built, naming the group and what names it (<code>ALERT_GROUP_NOT_FOUND</code>). So is saving an image application's manifest that does, and a change staged from a service's <strong>Alerts</strong> tab. An application's <code>notify: none</code> is refused: leave <code>notify:</code> out instead.</p>
+<p>A group that an application, an alert or a pipeline's notify step names can't be deleted: change their <code>notify:</code> and release them, and change the pipeline, first, or turn the group off. A channel that a group sends to, or a pipeline's notify step names, can't be deleted either: take it out of the group, or the pipeline, first. A pipeline saved naming a group or a channel the instance doesn't have is refused (<code>ALERT_GROUP_NOT_FOUND</code>, <code>CHANNEL_NOT_FOUND</code>).</p>
+<h2 id="channels">Channels</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Channel</th><th>What you enter</th><th>Kept encrypted</th></tr></thead><tbody><tr><td><strong>Email</strong></td><td>An SMTP server, its port and security, the user name and password it signs in with, the address and name messages come from, and who they go to</td><td>The password</td></tr><tr><td><strong>Slack</strong></td><td>An incoming webhook's address</td><td>The address</td></tr><tr><td><strong>Google Chat</strong></td><td>A space's webhook address</td><td>The address</td></tr><tr><td><strong>Microsoft Teams</strong></td><td>A Workflows webhook's address</td><td>The address</td></tr><tr><td><strong>Webhook</strong></td><td>An <code>https://</code> address of your own, and a signing secret</td><td>The signing secret</td></tr></tbody></table></div>
+<p>A secret is typed once. After that the channel says it's <strong>Set</strong>, and its form offers <strong>Replace</strong>: no one, an admin included, can read it back. An email channel whose SMTP host you change asks for its password again, since the password is only ever sent to the host it was set for.</p>
+<p>An instance has up to 25 channels, each with a name of its own. A new channel is sent nothing until a group, or a pipeline's notify step, sends to it, and a channel that's off is sent nothing by any group or pipeline.</p>
+<h3 id="email">Email</h3>
+<p>Any SMTP server works. Mail is sent over TLS only: <strong>STARTTLS</strong> (usually port 587), which the server must offer, or <strong>TLS</strong> (usually port 465). The server's certificate must be valid for the host you name. Messages go to up to 50 addresses, each as one email with a plain-text part and an HTML part.</p>
+<p>To send from a Gmail account:</p>
+<div class="manual-component"><div class="manual-component"><strong>Turn on two-step verification</strong><p>An app password needs two-step verification on the Google account. On a Google Workspace account, an administrator decides whether app passwords and SMTP are available.</p></div><div class="manual-component"><strong>Make an app password</strong><p>In the Google account, open <strong>Security</strong> → <strong>App passwords</strong> and make one for Inframan.</p></div><div class="manual-component"><strong>Add the channel</strong><p>Choose <strong>Email</strong>, and enter <code>smtp.gmail.com</code>, port <code>587</code>, <strong>STARTTLS</strong>, the Gmail address as the user name and the app password as the password. Use the same address as the from address.</p><figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/monitor-notifications-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/monitor-notifications-1.webp" alt="The Add a notification channel dialog with Email chosen as the Channel, smtp.gmail.com on port 587 with STARTTLS, and the User name, each boxed" loading="lazy" decoding="async"></a><figcaption>The Add a notification channel dialog with Email chosen as the Channel, smtp.gmail.com on port 587 with STARTTLS, and the User name, each boxed</figcaption></figure></div></div>
+<p>Microsoft 365, Amazon SES, SendGrid and other SMTP services work the same way. Inframan signs in by PLAIN or LOGIN, whichever the server offers.</p>
+<h3 id="slack">Slack</h3>
+<p>In Slack, make an app with <strong>Incoming Webhooks</strong> turned on, choose <strong>Add New Webhook to Workspace</strong>, and pick the channel. Paste the address it gives, which starts <code>https://hooks.slack.com/services/</code>. Messages show their buttons as Slack buttons.</p>
+<h3 id="google-chat">Google Chat</h3>
+<p>In the space, open <strong>Apps &amp; integrations</strong> → <strong>Webhooks</strong> → <strong>Add webhook</strong>. Paste the whole address, which starts <code>https://chat.googleapis.com/v1/spaces/</code> and ends with its key and token. Messages are cards with their buttons.</p>
+<h3 id="microsoft-teams">Microsoft Teams</h3>
+<p>In the Teams channel, open <strong>Workflows</strong> and choose <strong>Post to a channel when a webhook request is received</strong>. Paste the address the workflow gives, on <code>environment.api.powerplatform.com</code>. Messages are Adaptive Cards with their buttons. The older Office 365 connector webhooks, on <code>outlook.office.com</code>, aren't accepted: make a Workflows webhook instead.</p>
+<h3 id="webhook">Webhook</h3>
+<p>A webhook of your own gets each message as JSON, <code>POST</code>ed to its <code>https://</code> address:</p>
+<pre><code class="language-json"><span>{</span>
+  <span>"event"</span><span>:</span> <span>"notification"</span><span>,</span>
+  <span>"id"</span><span>:</span> <span>"6d8f2a1e-…"</span><span>,</span>
+  <span>"instance_id"</span><span>:</span> <span>"…"</span><span>,</span>
+  <span>"kind"</span><span>:</span> <span>"service_alert"</span><span>,</span>
+  <span>"severity"</span><span>:</span> <span>"critical"</span><span>,</span>
+  <span>"state"</span><span>:</span> <span>"firing"</span><span>,</span>
+  <span>"title"</span><span>:</span> <span>"errors on shop/api"</span><span>,</span>
+  <span>"summary"</span><span>:</span> <span>"api: Error Rate is above 5% for 5m"</span><span>,</span>
+  <span>"facts"</span><span>:</span> <span>[</span><span>{</span> <span>"label"</span><span>:</span> <span>"Application"</span><span>,</span> <span>"value"</span><span>:</span> <span>"shop"</span> <span>}</span><span>,</span> <span>{</span> <span>"label"</span><span>:</span> <span>"Service"</span><span>,</span> <span>"value"</span><span>:</span> <span>"api"</span> <span>}</span><span>]</span><span>,</span>
+  <span>"subject_key"</span><span>:</span> <span>"cluster_alert:…"</span><span>,</span>
+  <span>"group"</span><span>:</span> <span>"shop-oncall"</span><span>,</span>
+  <span>"links"</span><span>:</span> <span>{</span>
+    <span>"console"</span><span>:</span> <span>"https://&lt;console&gt;/deployments/…/services/…?tab=alerts"</span><span>,</span>
+    <span>"investigate"</span><span>:</span> <span>"https://&lt;console&gt;/investigate?subject=cluster_alert%3A…"</span>
+  <span>}</span><span>,</span>
+  <span>"at"</span><span>:</span> <span>"2026-11-11T10:00:00Z"</span><span>,</span>
+  <span>"test"</span><span>:</span> <span><span>false</span></span>
+<span>}</span>
+</code></pre>
+<p><code>kind</code> is <code>service_alert</code> or <code>pipeline</code> (a pipeline's notify step or stage); a message sent before 13 November 2026 may also say <code>release_failed</code>, <code>chart_release_failed</code> or <code>vulnerabilities</code>. <code>state</code> is an alert's <code>firing</code> or <code>resolved</code>; <code>group</code> is the alert group that sent it, empty for a channel's own test and for a notify step that names channels.</p>
+<p>Every message is signed with the channel's signing secret, 16 to 256 characters. The form's <strong>Generate</strong> makes one; give your receiver the same. A message carries:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Header</th><th>What it holds</th></tr></thead><tbody><tr><td><code>X-Inframan-Event</code></td><td><code>notification</code></td></tr><tr><td><code>X-Inframan-Delivery</code></td><td>The delivery's ID, the same on every try of one message to the channel</td></tr><tr><td><code>X-Inframan-Timestamp</code></td><td>When it was sent, in Unix seconds</td></tr><tr><td><code>X-Inframan-Signature</code></td><td><code>sha256=</code> and the hex HMAC-SHA256, keyed by the signing secret, of the timestamp, a <code>.</code>, and the body as sent</td></tr></tbody></table></div>
+<p>To check one, compute the HMAC of <code>&lt;X-Inframan-Timestamp&gt;.&lt;body&gt;</code> with the secret, compare it with the signature in constant time, and refuse a timestamp more than five minutes old.</p>
+<p>The address must be a public host name, not an IP address or a name that resolves only inside a network. Inframan connects to it at public addresses only, verifies its certificate, and follows no redirect.</p>
+<h2 id="start-investigation">Start investigation</h2>
+<p>A message about an issue carries <strong>Start investigation</strong>: a link to <code>/investigate?subject=&lt;key&gt;</code> in your console. It never starts anything by itself. It opens the console, which asks you to sign in, and shows that issue's button with its status, the same button as everywhere else. An investigation already running shows <strong>Investigation running</strong>; one that finished shows <strong>View findings</strong>. Nothing starts until you click there. See <a href="/docs/monitor/investigations/">Investigations</a>.</p>
+<p>On a hosting, where instances share one console address, the link also names its instance, and the console offers to switch to it.</p>
+<h2 id="test">Test</h2>
+<p>Each channel has a <strong>Test</strong> button. It sends the channel a test message now, the same way a real one is sent, and shows what the channel answered: Slack's <code>no_service</code> for a webhook that was removed, an SMTP server's refusal of an app password, a host that isn't public. A channel that's off can be tested too.</p>
+<p>Each group has a <strong>Test</strong> too. It sends each of the group's channels a test message as the group's messages come, and shows what each answered.</p>
+<h2 id="delivery">Delivery</h2>
+<p>A message is tried for about an hour, waiting longer between tries, while the channel is busy or can't be reached. A refusal that would be the same on a second try, such as an address that no longer exists or a password that's wrong, isn't tried again.</p>
+<p>Each outcome is on the activity feed as <strong>Notification sent</strong> or <strong>Notification failed</strong>, with the channel's name, the group and what the channel answered, never its address: on the deployment's <strong>Activity</strong> tab where the message is about one. A channel's <strong>Messages</strong> lists the newest 20 it was sent, each with how it went. Messages are kept for 30 days.</p>
+<h2 id="who-can">Who can</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Role</th><th>Can</th></tr></thead><tbody><tr><td>Viewer</td><td>See the channels and groups, and what names each group, never a secret</td></tr><tr><td>Developer</td><td>The same, and name groups in <code>inframan.yaml</code> and in pipelines' notify steps</td></tr><tr><td>Admin</td><td>Add, change, test, turn off and delete channels and groups</td></tr></tbody></table></div>
+<p>A connected AI assistant can list the channels and groups, read what each channel was sent, write <code>notify:</code> in a file and add notify steps to a pipeline, but can't add, change or test a channel or a group.</p>
+<h2 id="not-yet">Not yet</h2>
+<ul>
+<li>A firing alert sent again while it lasts.</li>
+<li>Quiet hours and mute timings.</li>
+<li>Choosing how alerts are grouped into a message.</li>
+<li>Routing by labels: a group is named in the file.</li>
+<li>Changing an application's <code>notify:</code> from the console: it's written in the file.</li>
+<li>PagerDuty and SMS, and per-person settings.</li>
+</ul>
+

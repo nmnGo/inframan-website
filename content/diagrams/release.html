@@ -1,0 +1,11 @@
+<figure class="tech-map" aria-labelledby="release-diagram-caption">
+  <figcaption><h2 id="release-diagram-caption">Git to production</h2></figcaption>
+  <ol class="tech-flow" role="list">
+    <li><h3>Push to Git</h3><p>A commit triggers the configured release.</p></li>
+    <li><h3>Build the image</h3><p>The build uses the exact revision.</p></li>
+    <li><h3>Scan and sign</h3><p>Trivy checks the image. Cloud KMS signs built images.</p></li>
+    <li><h3>Check readiness</h3><p>For blue-green deployments, the candidate starts alongside the serving revision.</p></li>
+    <li><h3>Route traffic</h3><p>Send traffic to the ready revision or split it with a canary.</p></li>
+  </ol>
+  <p class="map-note"><strong>Rollback</strong> Route traffic back to an earlier revision. Image digests preserve what that revision ran.</p>
+</figure>

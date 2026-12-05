@@ -1,0 +1,27 @@
+<p>Inframan turns your own cloud account into a complete platform for your applications. It provisions production-shaped Kubernetes infrastructure, deploys your code on every push, and gives you metrics, logs, traces and alerts, without your team running Kubernetes by hand.</p>
+<p>Everything runs in <strong>your</strong> cloud account. Your workloads, databases, images, secrets and telemetry stay there, you pay your cloud provider directly, and Inframan never holds a key to your account.</p>
+<div class="manual-component"><div class="manual-card"><strong><a href="/docs/provision/overview/">Provision</a></strong><p>A GKE or EKS cluster with networking, ingress, TLS, builds and monitoring, from one form, with no stored keys.</p></div><div class="manual-card"><strong><a href="/docs/deploy/overview/">Deploy</a></strong><p>Deploy a repository, published images, a Helm chart or one agent. A push ships a repository's services together, as one revision you can split and roll back.</p></div><div class="manual-card"><strong><a href="/docs/agents/overview/">Agents</a></strong><p>Run AI agents in your own cluster, on their own or beside your services: answering at an address, or started by a schedule, a webhook or a failed release.</p></div><div class="manual-card"><strong><a href="/docs/monitor/overview/">Monitor</a></strong><p>Metrics, logs, traces and alerts in your own cluster, with a platform that heals its own components.</p></div><div class="manual-card"><strong><a href="/docs/secure/overview/">Secure</a></strong><p>Private nodes, secrets in your own secret manager, and one set of roles for people and AI assistants.</p></div><div class="manual-card"><strong><a href="/docs/optimize/overview/">Optimize</a></strong><p>Lean infrastructure, Spot nodes, scale to zero, sleep schedules and builds that skip themselves.</p></div><div class="manual-card"><strong><a href="/docs/get-started/ai-assistants/">Work with AI assistants</a></strong><p>Connect Claude or Cursor, and let an assistant provision, deploy and debug with your permissions.</p></div></div>
+<h2 id="how-it-fits-together">How it fits together</h2>
+<details class="manual-source-diagram"><summary>Diagram notation</summary><pre><code class="language-mermaid">flowchart LR
+  subgraph you [You]
+    G[GitHub repository]
+    P[People and AI assistants]
+  end
+  subgraph im [Inframan]
+    C[Console and API]
+  end
+  subgraph cloud [Your cloud account]
+    I[Infrastructure: cluster, network, registry]
+    A[Deployments]
+    M[Metrics, logs, traces]
+  end
+  P --&gt; C
+  G -- push --&gt; C
+  C -- builds and deploys --&gt; I
+  I --- A
+  I --- M
+</code></pre></details>
+<p>You work in the Inframan console, the CLI or an AI assistant. Inframan acts in your cloud account through identities you created there, and every action it takes shows up in your own cloud audit logs. See <a href="/docs/get-started/how-it-works/">How Inframan works</a>.</p>
+<h2 id="start-here">Start here</h2>
+<div class="manual-component"><div class="manual-card"><strong><a href="/docs/quickstart/">Quickstart</a></strong><p>From a cloud account to a running application, step by step.</p></div><div class="manual-card"><strong><a href="/docs/get-started/concepts/">Core concepts</a></strong><p>Infrastructures, deployments, services, revisions and the other words used throughout these docs.</p></div></div>
+

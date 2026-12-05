@@ -1,0 +1,63 @@
+<p><code>inframan-go</code> is Inframan's open-source client for Go, under the Apache 2.0 licence. It calls every operation the console, the CLI and AI assistants use, so you can build your own tools and platforms on Inframan: a program can make applications, release them, run agents and read logs as a <a href="/docs/secure/service-accounts/">service account</a>, with no key stored anywhere.</p>
+<p>It uses Go's standard library alone.</p>
+<h2 id="install">Install</h2>
+<pre><code class="language-bash">go get github.com/inframan-tech/inframan-go
+</code></pre>
+<pre><code class="language-go"><span>import</span> inframan <span>"github.com/inframan-tech/inframan-go"</span>
+</code></pre>
+<h2 id="make-a-client">Make a client</h2>
+<p>A client calls one instance's API, at your console's address followed by <code>/api</code>:</p>
+<pre><code class="language-go">base := <span>"https://inframan-1234abcd.console.inframan.cloud/api"</span>
+instanceID := <span>"1234abcd-…"</span>
+
+c, err := inframan.New(base,
+	inframan.WithInstance(instanceID),
+	inframan.WithTokenSource(inframan.GoogleWorkloadIdentity(base, instanceID)))
+</code></pre>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Option</th><th>Does</th></tr></thead><tbody><tr><td><code>WithTokenSource(ts)</code></td><td>Signs every request with the token <code>ts</code> gives.</td></tr><tr><td><code>WithInstance(id)</code></td><td>Names the instance every request is for, on a console that serves several.</td></tr><tr><td><code>WithHTTPClient(h)</code></td><td>Replaces the HTTP client, which times out after 60 seconds.</td></tr><tr><td><code>WithUserAgent(ua)</code></td><td>Names your program in the <code>User-Agent</code> header.</td></tr></tbody></table></div>
+<h2 id="sign-in-as-a-service-account">Sign in as a service account</h2>
+<p>A program that runs as a verified service account's Google service account signs in with <code>GoogleWorkloadIdentity(base, instanceID)</code>. It asks the metadata server for an ID token for the audience <code>inframan:&lt;instance ID&gt;</code>, exchanges it for an Inframan token, keeps that until two minutes before it expires, and exchanges a new one after the API answers <code>401</code>. It fetches one token at a time, however many calls are waiting.</p>
+<p>On GKE the workload's Kubernetes service account must be allowed to act as the Google one (Workload Identity), and on a Compute Engine VM the VM must run as it. A service that runs on Inframan has that from its <a href="/docs/secure/workload-identity/">workload identity</a>.</p>
+<p>Where the ID token comes from elsewhere, pass your own source to <code>ServiceAccountExchange(base, instanceID, idTokens)</code>: any <code>TokenSource</code> that gives a Google ID token of the account, for the audience <code>inframan:&lt;instance ID&gt;</code>.</p>
+<h2 id="sign-in-as-a-person">Sign in as a person</h2>
+<p>For a script you run yourself, or a test, <code>StaticToken(token)</code> signs every request with one token. <code>inframan login --url &lt;your console&gt;</code> keeps yours in <code>~/.inframan/credentials.json</code>. It lasts 15 minutes, so a program that runs longer should sign in as a service account.</p>
+<pre><code class="language-go">c, err := inframan.New(base, inframan.WithTokenSource(inframan.StaticToken(token)))
+</code></pre>
+<p>A <code>TokenSource</code> is asked before every request, so one of your own can renew its token there:</p>
+<pre><code class="language-go">src := inframan.TokenFunc(<span><span>func</span><span>(ctx context.Context)</span></span> (<span>string</span>, <span>error</span>) {
+	<span>return</span> myTokens.Current(ctx)
+})
+</code></pre>
+<h2 id="call-an-operation">Call an operation</h2>
+<p>Every operation has a name, the one an AI assistant knows it by. Call it with its arguments, and decode its answer into a value of yours:</p>
+<pre><code class="language-go"><span>var</span> app <span>struct</span> {
+	Name     <span>string</span> <span>`json:"name"`</span>
+	Status   <span>string</span> <span>`json:"status"`</span>
+	Services []<span>struct</span> {
+		Name <span>string</span> <span>`json:"name"`</span>
+	} <span>`json:"services"`</span>
+}
+err := c.Call(ctx, <span>"get_application"</span>, <span>map</span>[<span>string</span>]any{<span>"application_id"</span>: id}, &amp;app)
+</code></pre>
+<p>The client puts each argument where the operation reads it: in the path, the query or the body.</p>
+<p>Each operation also has a method of its own, named for it in Go, with its arguments as a struct: required arguments as values, optional ones as pointers, and the values an argument takes as constants.</p>
+<pre><code class="language-go">err := c.GetApplication(ctx, inframan.GetApplicationParams{ApplicationID: id}, &amp;app)
+</code></pre>
+<h2 id="errors-and-retries">Errors and retries</h2>
+<p>An answer that isn't <code>2xx</code> is an <code>*inframan.Error</code>, with the operation's name, the HTTP <code>Status</code>, the API's <code>Code</code> and <code>Message</code>, <code>RetryAfter</code> when the answer said to wait, and the answer's whole <code>Body</code>:</p>
+<pre><code class="language-go"><span>switch</span> {
+<span>case</span> inframan.StatusOf(err) == <span>404</span>:
+	<span>// not there</span>
+<span>case</span> inframan.CodeOf(err) == <span>"service_account_scope"</span>:
+	<span>// an operation a service account may not call</span>
+<span>case</span> err != <span>nil</span>:
+	<span>return</span> err
+}
+</code></pre>
+<p>The client tries a call again when the API answers <code>429</code>, <code>502</code>, <code>503</code> or <code>504</code>, up to three times, waiting as long as <code>Retry-After</code> says. A call that changes something is tried again only on <code>429</code> and <code>503</code>, the answers that say the request was turned away, so a change is not made twice.</p>
+<h2 id="the-spec">The spec</h2>
+<p>The operations, their arguments and where each goes are the instance's capability spec, served without signing in:</p>
+<pre><code class="language-bash">curl https://&lt;your console&gt;/api/v1/capabilities.json
+</code></pre>
+<p>It names each operation's method and path, its permission, whether it changes anything, and its parameters. Its <code>ETag</code> is the spec's hash, so a client can tell when it changed. The SDK's typed methods are generated from it; an operation your instance has and your SDK version doesn't can still be called by name, after <code>inframan.RegisterRoute</code> gives its route.</p>
+

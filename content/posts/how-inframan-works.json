@@ -1,0 +1,68 @@
+{
+  "slug": "how-inframan-works",
+  "category": "Platform engineering",
+  "title": "How does Inframan work?",
+  "seoTitle": "How Inframan Works on AWS and Google Cloud | Inframan",
+  "description": "Follow a GitHub change from cloud setup to production. See how Inframan builds images, checks release health, routes traffic and reads logs in your account.",
+  "dek": "Inframan sets up Kubernetes, delivery pipelines and monitoring in your AWS account or Google Cloud project. A developer pushes to GitHub, Inframan builds the changed services in your cloud, and your release settings decide when customers see the update.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/how-inframan-works.webp",
+  "socialImage": "/assets/blog/how-inframan-works.jpg",
+  "socialAlt": "Inframan architecture from GitHub and the role-checked API to cloud workers, customer cloud identities, Kubernetes, the registry and monitoring.",
+  "sections": [
+    {
+      "id": "connect",
+      "title": "What do you connect first?",
+      "html": "<p>An administrator opens <strong>Settings → Cloud accounts</strong>, chooses AWS or Google Cloud, and runs the account-specific setup script in the provider’s cloud shell. On AWS it creates a role your Inframan instance can assume. On Google Cloud it lets the instance act through a service account. Click <strong>Verify</strong> before creating the infrastructure.</p><p>Your team keeps control of that identity and can revoke it. CloudTrail on AWS or Cloud Audit Logs on Google Cloud records what the platform does. There’s no long-lived cloud key to paste into a deployment pipeline.</p>"
+    },
+    {
+      "id": "provision",
+      "title": "What runs in your cloud?",
+      "html": "<p>Inframan provisions an Amazon EKS or Google Kubernetes Engine (GKE) cluster with networking, a gateway for incoming traffic, a container registry, CI/CD and monitoring. The cluster runs your services and stores their telemetry.</p><p>The console and API form the control plane. You can use Inframan’s hosted control plane or run it in your own Google Cloud project. Either way, your application infrastructure lives in the account you connected.</p>"
+    },
+    {
+      "id": "deploy",
+      "title": "What happens after a Git push?",
+      "html": "<p>Say your checkout app has a web service and an API, and you change the API’s shipping calculation. GitHub notifies Inframan. The matching pipeline builds the changed API from its Dockerfile in your infrastructure and pushes the image to your registry.</p><p>Configured pre-deploy steps run in the cluster. Inframan then records one numbered <strong>revision</strong> for the whole application. It pairs the new API image with the web service’s existing image, so you can tell exactly which versions went out together.</p>"
+    },
+    {
+      "id": "traffic",
+      "title": "When does the update reach customers?",
+      "html": "<p>With the default <strong>Latest</strong> setting, traffic moves only when every service in the new revision is healthy. If the API fails its readiness check, the current revision keeps serving checkout. The deployment view shows which stage stalled.</p><p>For a canary, pin traffic to the current revision before pushing. Once the new one is ready, you might send it 10% of requests, watch checkout errors and decide when to raise its share. You control the split. To roll back, route traffic to the last good revision. If your release changed a database schema, plan the data rollback separately.</p>"
+    },
+    {
+      "id": "observe",
+      "title": "How do you investigate after release?",
+      "html": "<p>Start with the release time. Check whether checkout errors or latency rose, then read the API logs from that window. Metrics and logs are available from deployment. If your service emits traces, follow a slow request across services to see where it spent its time.</p><p>When you open a chart, the control plane reads the monitoring stack in your cluster. The console, CLI and connected AI assistants all go through the same role-checked API. A developer can investigate the release with the access your team granted.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Inframan platform overview",
+      "https://inframan.cloud/"
+    ],
+    [
+      "How the Inframan control plane works",
+      "https://inframan.mintlify.site/get-started/how-it-works"
+    ],
+    [
+      "Connecting an AWS account or Google Cloud project",
+      "https://inframan.mintlify.site/provision/cloud-accounts"
+    ],
+    [
+      "Revision health, traffic modes and rollback",
+      "https://inframan.mintlify.site/deploy/revisions"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Bring one service to an Inframan walkthrough",
+  "related": [
+    "eks-pod-running-but-not-ready",
+    "byoc-cloud-credits-data-ownership"
+  ],
+  "diagram": "inframan-control-plane",
+  "seriesDate": "2026-11-17",
+  "productCopy": "Have an AWS account or Google Cloud project and a service that already builds from Git? Bring its deployment flow. We’ll trace what Inframan sets up in your account, where a release can stop, and how your team can inspect or roll it back."
+}

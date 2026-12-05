@@ -1,0 +1,186 @@
+<p>A service can have alerts of its own: a number it is measured by, or the lines it writes, and the threshold that makes it a problem. You write them under the service in <code>inframan.yaml</code>, and each release that serves applies them to the infrastructure's own Prometheus, or for a log alert its Loki. When one fires it shows in <strong>Observability</strong> → <strong>Alerts</strong> with <strong>Start investigation</strong>, which opens one investigation for the service however many of its pods or versions it fired on, and it's sent to the <a href="/docs/monitor/notifications/">alert group</a> it names with <code>notify:</code>, or its application's.</p>
+<p>There is nothing to install: every infrastructure has its <a href="/docs/monitor/monitoring-stack/">monitoring stack</a>.</p>
+<pre><code class="language-yaml"><span>version:</span> <span>v1</span>
+<span>application:</span> <span>shop</span>
+<span>notify:</span> <span>shop-oncall</span>               <span># the alert group of every alert below that names none</span>
+<span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>alerts:</span>
+      <span>-</span> <span>name:</span> <span>high-error-rate</span>
+        <span>metric:</span> <span>error_rate</span>        <span># a metric of the catalogue below</span>
+        <span>above:</span> <span>5</span>                  <span># in the metric's own unit: percent here</span>
+        <span>for:</span> <span>5m</span>
+        <span>severity:</span> <span>critical</span>
+        <span>notify:</span> <span>payments-oncall</span>   <span># this alert's own group</span>
+      <span>-</span> <span>name:</span> <span>slow</span>
+        <span>metric:</span> <span>request_latency_p95</span>
+        <span>above:</span> <span>800</span>                <span># milliseconds</span>
+      <span>-</span> <span>name:</span> <span>panics</span>
+        <span>logs:</span> <span>'|= "panic"'</span>        <span># a LogQL filter over the service's own lines</span>
+        <span>above:</span> <span>0</span>                  <span># fires on the first one</span>
+        <span>window:</span> <span>5m</span>
+        <span>severity:</span> <span>critical</span>
+  <span>worker:</span>
+    <span>type:</span> <span>worker</span>
+    <span>metrics:</span> {}                   <span># scrape the worker's own /metrics on port 9464</span>
+    <span>alerts:</span>
+      <span>-</span> <span>name:</span> <span>queue-backlog</span>
+        <span>query:</span> <span>sum(jobs_waiting)</span>  <span># PromQL over the worker's own metrics</span>
+        <span>above:</span> <span>1000</span>
+        <span>for:</span> <span>10m</span>
+        <span>severity:</span> <span>warning</span>
+        <span>summary:</span> <span>Jobs</span> <span>are</span> <span>waiting</span> <span>longer</span> <span>than</span> <span>usual</span>
+</code></pre>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/custom-alerts.webp"><img src="https://www.inframan.cloud/shots/docs/custom-alerts.webp" alt="A service's Alerts tab: the alerts its inframan.yaml declares — pod count, restarts, panics in its logs — each with its state and how it is evaluated" loading="lazy" decoding="async"></a><figcaption>A service's Alerts tab: the alerts its inframan.yaml declares — pod count, restarts, panics in its logs — each with its state and how it is evaluated</figcaption></figure>
+<h2 id="fields">Fields</h2>
+<p>Each entry of a service's <code>alerts:</code> is one alert.</p>
+<div class="manual-field"><strong>name · string</strong><p>The alert's name, and the <code>alertname</code> it fires as: lower-case letters, digits and hyphens, at most 40, starting and ending with a letter or digit. Two alerts of one service can't share a name; two services can.</p></div>
+<div class="manual-field"><strong>metric · string</strong><p>A metric of the <a href="#metrics">catalogue</a>, read exactly as the service's chart reads it: the same query, the same window, and the same scope. Set one of <code>metric</code>, <code>query</code> and <code>logs</code>.</p></div>
+<div class="manual-field"><strong>query · string</strong><p>A <a href="https://prometheus.io/docs/prometheus/latest/querying/basics/">PromQL</a> query that answers a number for each series, at most 2 KiB. See <a href="#queries">Queries</a>.</p></div>
+<div class="manual-field"><strong>logs · string</strong><p>A LogQL filter over the service's own log lines, at most 2 KiB: the alert counts the lines that pass it. See <a href="#log-alerts">Log alerts</a>.</p></div>
+<div class="manual-field"><strong>window · duration</strong><p>A log alert's: how far back its lines are counted, from 1 minute to 1 hour. Only a log alert takes it.</p></div>
+<div class="manual-field"><strong>above · number</strong><p>The alert fires while the value is above this, in the metric's own unit, or the query's; a log alert's is a count of lines. Set <code>above</code> or <code>below</code>, not both.</p></div>
+<div class="manual-field"><strong>below · number</strong><p>The alert fires while the value is below this.</p></div>
+<div class="manual-field"><strong>for · duration</strong><p>How long the condition must hold before the alert fires, written as Prometheus writes a duration: <code>1m</code>, <code>90s</code>, <code>1h30m</code>. From 1 minute to 24 hours; a log alert's from 0 to 24 hours. Until then the alert is <strong>pending</strong>.</p></div>
+<div class="manual-field"><strong>severity · string</strong><p><code>critical</code>, <code>warning</code> or <code>info</code>, shown on the alert and its messages.</p></div>
+<div class="manual-field"><strong>notify · string</strong><p>The <a href="/docs/monitor/notifications/#alert-groups">alert group</a> the alert is sent to when it fires, and when it resolves where the group sends resolves: a group of the instance's, or <code>none</code> for no one, even where the application names a group. Unset, it's the application's own <code>notify:</code>; an application that names none notifies no one. A group the instance doesn't have refuses the release (<code>ALERT_GROUP_NOT_FOUND</code>).</p></div>
+<div class="manual-field"><strong>summary · string</strong><p>What a person reads first, at most 300 characters, shown as you wrote it. Unset, Inframan writes one from the metric and the threshold, such as <strong>api: Error Rate is above 5% for 5m</strong>, or <strong>api: log lines matching |= "panic" are above 0 in 5m</strong>. The alert's description always says the value it fired at and the threshold.</p></div>
+<p>A service has at most 20 alerts, and an application 200 across its services. Alerts are for web and worker services: a job runs to completion and is measured only while it runs.</p>
+<h3 id="who-hears-an-alert">Who hears an alert</h3>
+<p><code>notify:</code> beside an application's <code>services:</code> names the application's group: the default group of its alerts, sent each of them that names no group of its own, and nothing else. An alert's own <code>notify:</code> names its group, or <code>none</code>. A release's outcome reaches people through its pipeline's <a href="/docs/deploy/pipelines/#notify-people">notify steps</a>, not through this group. See <a href="/docs/monitor/notifications/">Notifications</a> for the groups themselves.</p>
+<pre><code class="language-yaml"><span>version:</span> <span>v1</span>
+<span>application:</span> <span>shop</span>
+<span>notify:</span> <span>shop-oncall</span>
+<span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>alerts:</span>
+      <span>-</span> <span>name:</span> <span>errors</span>
+        <span>metric:</span> <span>error_rate</span>
+        <span>above:</span> <span>5</span>
+        <span>notify:</span> <span>payments-oncall</span>   <span># payments-oncall</span>
+      <span>-</span> <span>name:</span> <span>slow</span>
+        <span>metric:</span> <span>request_latency_p95</span>
+        <span>above:</span> <span>1000</span>               <span># shop-oncall, the application's</span>
+      <span>-</span> <span>name:</span> <span>noisy</span>
+        <span>logs:</span> <span>'|= "retry"'</span>
+        <span>above:</span> <span>100</span>
+        <span>notify:</span> <span>none</span>              <span># no one</span>
+</code></pre>
+<h3 id="per-environment">Per environment</h3>
+<p>An environment's <code>alerts:</code> replaces the service's list whole, so a staging environment can alert on less, or nothing:</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>alerts:</span>
+      <span>-</span> <span>name:</span> <span>high-error-rate</span>
+        <span>metric:</span> <span>error_rate</span>
+        <span>above:</span> <span>1</span>
+        <span>severity:</span> <span>critical</span>
+    <span>environments:</span>
+      <span>nonprod:</span>
+        <span>service:</span>
+          <span>alerts:</span> []              <span># no alerts on nonprod</span>
+</code></pre>
+<h2 id="metrics">Metrics</h2>
+<p>A <code>metric:</code> is one of these, in the unit its threshold is written in. Request metrics count the requests that reach a web service: at the service's mesh sidecar on a zero-trust infrastructure, and at the ingress gateway otherwise, where calls between your services inside the cluster aren't seen.</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Metric</th><th>Unit</th><th>What it reads</th><th>Services</th></tr></thead><tbody><tr><td><code>request_volume</code></td><td>req/s</td><td>Requests per second, over 1 minute</td><td>Web</td></tr><tr><td><code>error_rate</code></td><td>%</td><td>The share of requests answered 5xx, over 5 minutes. A window with no requests has no value, so the alert can't fire on an idle service</td><td>Web</td></tr><tr><td><code>request_latency_p50</code>, <code>request_latency_p95</code>, <code>request_latency_p99</code></td><td>ms</td><td>Response time percentiles, over 5 minutes</td><td>Web</td></tr><tr><td><code>concurrency</code></td><td>requests</td><td>Requests in flight</td><td>Web, on Knative (<code>scaling.type: concurrency</code>)</td></tr><tr><td><code>cold_start_p50</code>, <code>cold_start_p95</code>, <code>cold_start_p99</code></td><td>s</td><td>How long a scaled-to-zero service takes to answer its first request</td><td>Web, on Knative</td></tr><tr><td><code>cpu</code></td><td>millicores</td><td>CPU used by the service's pods, sidecars included, over 5 minutes</td><td>Web and worker</td></tr><tr><td><code>memory</code></td><td>MB</td><td>Working-set memory of the service's pods, sidecars included</td><td>Web and worker</td></tr><tr><td><code>network_rx</code>, <code>network_tx</code></td><td>KB/s</td><td>Bytes received and sent, over 5 minutes</td><td>Web and worker</td></tr><tr><td><code>pod_count</code></td><td>pods</td><td>Running pods. Zero pods reads 0, so <code>below: 1</code> fires when none runs</td><td>Web and worker</td></tr><tr><td><code>restarts</code></td><td>restarts/s</td><td>Container restarts, over 5 minutes</td><td>Web and worker</td></tr><tr><td><code>disk_read</code>, <code>disk_write</code></td><td>KB/s</td><td>Filesystem throughput, over 5 minutes</td><td>Web and worker</td></tr></tbody></table></div>
+<p><code>status_codes</code> answers a series for each status class rather than one number, so it isn't an alert's metric: alert on <code>error_rate</code>, or write a query.</p>
+<h2 id="queries">Queries</h2>
+<p>A <code>query:</code> is PromQL over the series of the application's namespace, usually the service's own metrics: a service that sets <a href="/docs/deploy/inframan-yaml/#metrics"><code>metrics:</code></a> is scraped every 30 seconds, and its samples carry <code>inframan_service</code> and <code>inframan_version</code>.</p>
+<p>Inframan parses the query as the infrastructure's Prometheus parses it, and holds it to the application:</p>
+<ul>
+<li>Every series selector is given <code>namespace="&lt;the application's namespace&gt;"</code>. Leave the namespace out; a selector that names another namespace, or matches namespaces with <code>!=</code>, <code>=~</code> or <code>!~</code>, is refused.</li>
+<li>It reads at most a day back: an <code>offset</code> and a range together, never more than <code>24h</code>, and no <code>@</code> modifier, which would pin it to one moment.</li>
+<li>It answers an instant vector, a number for each series. Wrap a scalar in <code>vector()</code>.</li>
+<li>Experimental functions aren't available.</li>
+</ul>
+<p>Inframan writes the comparison: the rule is <code>(&lt;your query&gt;) &gt; 1000</code>, so a query can't hide another condition. Each series the query answers is an alert of its own, and fires on its own.</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>worker:</span>
+    <span>type:</span> <span>worker</span>
+    <span>metrics:</span> {}
+    <span>alerts:</span>
+      <span>-</span> <span>name:</span> <span>jobs-failing</span>
+        <span>query:</span> <span>sum(rate(jobs_failed_total[5m]))</span> <span>/</span> <span>sum(rate(jobs_done_total[5m]))</span>
+        <span>above:</span> <span>0.05</span>
+        <span>for:</span> <span>10m</span>
+        <span>severity:</span> <span>critical</span>
+      <span>-</span> <span>name:</span> <span>queue-stuck</span>
+        <span>query:</span> <span>max</span> <span>by</span> <span>(queue)</span> <span>(time()</span> <span>-</span> <span>job_last_finished_timestamp_seconds)</span>
+        <span>above:</span> <span>900</span>
+        <span>summary:</span> <span>A</span> <span>queue</span> <span>has</span> <span>finished</span> <span>no</span> <span>job</span> <span>for</span> <span>15</span> <span>minutes</span>
+</code></pre>
+<h2 id="log-alerts">Log alerts</h2>
+<p>A log alert counts the lines a service writes that pass its filter, over its window, and fires when the count is above or below its threshold. It counts exactly the lines the <a href="/docs/monitor/logs/">logs view</a> shows for the service: every version of it, every pod, the platform's sidecars left out.</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>alerts:</span>
+      <span>-</span> <span>name:</span> <span>panics</span>
+        <span>logs:</span> <span>'|= "panic" != "recovered"'</span>
+        <span>above:</span> <span>0</span>                  <span># the first panic fires it</span>
+        <span>severity:</span> <span>critical</span>
+      <span>-</span> <span>name:</span> <span>server-errors</span>
+        <span>logs:</span> <span>'| json | level="error" | status&gt;=500'</span>
+        <span>above:</span> <span>20</span>                 <span># more than 20 such lines in 10 minutes</span>
+        <span>window:</span> <span>10m</span>
+      <span>-</span> <span>name:</span> <span>gone-quiet</span>
+        <span>logs:</span> <span>'|= ""'</span>             <span># every line</span>
+        <span>below:</span> <span>1</span>                  <span># none in the last hour</span>
+        <span>window:</span> <span>1h</span>
+        <span>for:</span> <span>15m</span>
+        <span>severity:</span> <span>info</span>
+  <span>worker:</span>
+    <span>type:</span> <span>worker</span>
+    <span>alerts:</span>
+      <span>-</span> <span>name:</span> <span>timeouts</span>
+        <span>logs:</span> <span>'|~ "time(d)? ?out"'</span>
+        <span>above:</span> <span>5</span>
+</code></pre>
+<p>A filter is <a href="https://grafana.com/docs/loki/latest/query/log_queries/">LogQL</a>, the part that comes after the stream selector:</p>
+<ul>
+<li><strong>Line filters</strong> first, any number: <code>|= "text"</code> (lines containing it), <code>!= "text"</code> (lines not containing it), <code>|~ "regex"</code> and <code>!~ "regex"</code>. <code>|= ""</code> passes every line. Strings are written in double quotes, where a backslash starts an escape (<code>"\\d+"</code>), or in back quotes, taken as written.</li>
+<li>Then, optionally, <strong>one parser</strong>: <code>| json</code>, <code>| logfmt</code>, or <code>| regexp "(?P&lt;level&gt;\\w+) (?P&lt;msg&gt;.*)"</code> with at least one named capture.</li>
+<li>Then <strong>label filters</strong> on what the parser read: <code>| level="error"</code>, <code>| level!="debug"</code>, <code>=~</code> and <code>!~</code> for a regex, and <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code> for a number, a duration (<code>| latency&gt;250ms</code>) or a size (<code>| size&gt;20MB</code>). Each filter takes a <code>|</code> of its own.</li>
+</ul>
+<p>A line the parser can't read, such as a plain-text line under <code>| json</code>, isn't counted. A filter can't hold a stream selector (<code>{…}</code>), a function, a range or a comment: Inframan writes the selector of the service's lines and the count around them.</p>
+<pre><code>(sum(count_over_time({namespace="shop", container=~"api(-v[0-9]+)?"} |= "panic" [5m])) or vector(0)) &gt; 0
+</code></pre>
+<p>A service that writes no matching line counts 0, so <code>below: 1</code> fires when it writes none. The count can't be below 0: <code>above: -1</code> and <code>below: 0</code> are refused.</p>
+<p>A line stays in the window for the whole window, so a log alert's <code>for:</code> defaults to 0, and the alert fires at the first evaluation that counts past the threshold. With <code>for: 5m</code> and a 5-minute window a single line would never fire it: give <code>for:</code> to an alert on a rate of lines that must last, such as <code>above: 20</code> over <code>10m</code>, <code>for: 10m</code>.</p>
+<p>The infrastructure's Loki evaluates log alerts every minute, and sends them to the same AlertManager as Prometheus.</p>
+<h2 id="in-the-console">In the console</h2>
+<p>A service's <strong>Alerts</strong> tab shows its alerts as the release that serves declared them:</p>
+<ul>
+<li>each alert's condition in words, such as "Error rate above 5% for 5 minutes" or "Lines matching "panic" above 0 in 5 minutes", its severity, and its own summary where it has one;</li>
+<li>who hears it: "Notifies <code>payments-oncall</code>", or "Notifies no one", and a warning where it names a group the instance no longer has. The tab's header says the application's own group;</li>
+<li>its state, <strong>OK</strong>, <strong>Pending</strong> or <strong>Firing</strong>, with the value it reads now, read again every 30 seconds while the tab is open;</li>
+<li>when it last fired and resolved, or that it hasn't fired;</li>
+<li><strong>Start investigation</strong> while it fires;</li>
+<li><strong>How it is evaluated</strong>: the expression Prometheus or Loki evaluates.</li>
+</ul>
+<p><strong>Add alert</strong>, <strong>Edit</strong> and <strong>Remove</strong> change the alerts the way every edit of a service is made: they're staged with the service's other edits and proposed as one config pull request of <code>inframan.yaml</code>, which you review and merge. For an application of published images they're saved as its manifest's next version, which is released. The form offers the metrics the service can be alerted on, each in its unit, a PromQL query, or a log filter, and <strong>Notify</strong>: one of the instance's alert groups, the application's group, or no one.</p>
+<p>The change is made in the list the release reads on the application's infrastructure: the environment's own list where the file declares one, else the service's. The rest of the file isn't touched, and an alert added to the file since the release that serves read it is kept. The change is checked by the same rules as a release before a branch is cut, so a metric the service can't be alerted on, a query that doesn't parse or a filter that isn't one is refused in the form, naming what's wrong.</p>
+<p><strong>Alert on this</strong>, on each chart of the service's <strong>Monitoring</strong> tab whose metric the service can be alerted on (not <strong>Status Codes</strong>), opens <strong>Add alert</strong> with that metric chosen and the threshold at the chart's current value.</p>
+<p>An infrastructure's <strong>Observability</strong> → <strong>Alerts</strong> lists every service's alerts on it under <strong>Service alerts</strong>, grouped by application and then by service, each as the service's <strong>Alerts</strong> tab shows it, firing ones first, read again every 30 seconds. The page's application and service filter narrows the list, and a service's name opens its <strong>Alerts</strong> tab, where you change them.</p>
+<h2 id="when-alerts-are-applied">When alerts are applied</h2>
+<p>A release reads its services' alerts before anything is built, and refuses one that can't be evaluated on the infrastructure, naming the service and the alert:</p>
+<ul>
+<li>a metric the catalogue doesn't have, one the service's runtime has none of (such as <code>concurrency</code> on a Deployment service), or a request metric of a worker;</li>
+<li>a request metric on an infrastructure that doesn't collect requests;</li>
+<li>a query that doesn't parse, or reaches past the application's namespace, or further back than a day;</li>
+<li>a log filter that isn't one, or a <code>window:</code> outside 1 minute to 1 hour;</li>
+<li>both thresholds or neither, a <code>for:</code> outside its range, two alerts of one name;</li>
+<li>a <code>notify:</code> naming an alert group the instance doesn't have, on an alert or the application (<code>ALERT_GROUP_NOT_FOUND</code>);</li>
+<li>an infrastructure whose Monitoring stack isn't ready (<code>MONITORING_NOT_READY</code>);</li>
+<li>a log alert on an infrastructure whose Loki doesn't evaluate log alerts yet (<code>LOG_ALERTS_NOT_READY</code>): an infrastructure set up before log alerts gets them once Inframan's update to its Monitoring stack has reached it. Its metric alerts aren't held back.</li>
+</ul>
+<p>Once the release serves, Inframan applies the application's alerts in the infrastructure's <code>monitoring</code> namespace: its metric and query alerts as one Prometheus rule set, its log alerts as one set of Loki rules, one group per service in each, evaluated within a minute or two. A release found unchanged applies them too, so a push that changes only alerts changes nothing else: no service is rebuilt or restarted. A release that removes every alert of a kind removes that set. Deactivating or deleting the application removes both.</p>
+<p>The alerts belong to the release that serves them. Moving traffic back to an older revision leaves the newest release's alerts in place.</p>
+<p>Each alert carries labels that make it the service's: <code>namespace</code>, <code>inframan_application</code>, <code>inframan_service</code>, <code>severity</code> and <code>inframan_alert: custom</code>, and <code>inframan_notify</code> with the group it's sent to where it's sent to one. They're written over any label of the same name your query's series carry.</p>
+<h2 id="where-an-alert-goes">Where an alert goes</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Where</th><th>What you see</th></tr></thead><tbody><tr><td>An infrastructure's <strong>Observability</strong> → <strong>Alerts</strong></td><td>Every service's alerts by application and service, whatever their state, narrowed by the page's application and service filter, with <strong>Start investigation</strong> while one fires. Only these: the platform's and Kubernetes' default rules aren't listed. See <a href="/docs/monitor/alerts/">Alerts</a></td></tr><tr><td>Its alert group</td><td>A message to each of the group's channels when it fires, and when it resolves where the group sends resolves: the alert's own group, else its application's. See <a href="/docs/monitor/notifications/">Notifications</a></td></tr><tr><td><strong>Start investigation</strong></td><td>One investigation for the service: the same alert firing on another pod or the next release is the same issue. See <a href="/docs/monitor/investigations/">Investigations</a></td></tr><tr><td>The service's <strong>Alerts</strong> tab</td><td>Each alert, its state and value, when it last fired, and <strong>Start investigation</strong>. See <a href="#in-the-console">In the console</a></td></tr><tr><td>An AI assistant</td><td><code>get_service_alerts</code>: each alert as its release declared it, the expression Prometheus or Loki evaluates, whether it's inactive, pending or firing, with its value and since when, when it last fired, and the group it's sent to. <code>list_service_alerts</code>: the same of every service on an infrastructure, by application and service. <code>get_application</code> says how many each service has</td></tr></tbody></table></div>
+<aside class="manual-callout"><strong>Note</strong><p>A chart application has no services, so it has no alerts of this kind.</p></aside>
+

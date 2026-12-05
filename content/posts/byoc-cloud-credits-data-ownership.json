@@ -1,0 +1,53 @@
+{
+  "slug": "byoc-cloud-credits-data-ownership",
+  "category": "Bring your own cloud",
+  "title": "Buying BYOC? Follow the data and the invoice.",
+  "seoTitle": "BYOC on AWS and Google Cloud: Data, Credits and Fees | Inframan",
+  "description": "Evaluate a BYOC platform by tracing data, permissions, credit eligibility and the platform invoice. Ask for an exit plan before signing.",
+  "dek": "Bring your own cloud usually means the workload runs in a cloud account you control. To find out what that buys you, ask the vendor to walk through one deployed service, one invoice and one offboarding exercise.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/byoc-boundary.webp",
+  "socialImage": "/assets/blog/byoc-boundary.jpg",
+  "socialAlt": "A server cabinet, a key and a bill inside the same boundary.",
+  "sections": [
+    {
+      "id": "data",
+      "title": "Where does a customer record go?",
+      "html": "<p>Start with a request containing a customer email address. Where does the app store it? Could that address also appear in logs, traces, error reports or backups? Ask for the account and region that hold each copy, who can read it and how long it stays there.</p><p>Separate the workload from the vendor's management service. A database inside your VPC tells you where the primary records live. You still need to know which telemetry or deployment metadata leaves that boundary and which credentials the vendor can use.</p>"
+    },
+    {
+      "id": "credits",
+      "title": "Which charges can cloud credits cover?",
+      "html": "<p>Ask for an itemized example showing provider charges, the platform fee and any third-party services. Check your own credit agreement for eligible services, expiry and exclusions. Two teams using the same architecture can have different cash bills because their credits have different terms.</p><p>Inframan's model has two parts: underlying usage billed by AWS or Google Cloud, and a separate Inframan platform fee. Model both the credit period and the first month after expiry. That second number matters when choosing a long-term home for the app.</p>"
+    },
+    {
+      "id": "exit",
+      "title": "What happens when access is revoked?",
+      "html": "<p>Ask for a walkthrough in a test account. Identify the roles to revoke, confirm who owns DNS, images, backups and encryption keys, and establish which workloads keep running. Then ask who will perform the next deployment once the vendor is gone.</p><p>A useful outcome is a one-page ownership map your engineering and finance teams can both read. Each line should name the resource, the account that owns it, who pays for it and who can recover it.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "AWS promotional credit terms",
+      "https://aws.amazon.com/awscredits/"
+    ],
+    [
+      "Google for Startups Cloud Program",
+      "https://cloud.google.com/startup"
+    ],
+    [
+      "Inframan platform pricing",
+      "https://getinframan.online/pricing/"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Review your cloud bill and account boundaries",
+  "related": [
+    "why-vercel-bill-went-up",
+    "aws-gcp-startup-credits"
+  ],
+  "seriesDate": "2026-12-11",
+  "productCopy": "Bring the cloud-credit terms and a diagram of where one app stores its data. We’ll show what Inframan runs in your account, what AWS or Google Cloud bills directly, and where the separate platform fee fits in your forecast."
+}

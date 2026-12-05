@@ -1,0 +1,91 @@
+{
+  "slug": "prove-a-byoc-cloud-migration",
+  "category": "Cloud migration",
+  "title": "Moving to your own cloud? Make one service earn the move.",
+  "seoTitle": "BYOC Cloud Migration: Test One Service Before You Switch",
+  "description": "Plan a BYOC migration to AWS or Google Cloud. Pilot one service, test Kubernetes scaling and rollback, and compare cloud cost per successful job.",
+  "dek": "Before moving your stack into your AWS or Google Cloud account, pilot one representative service. Compare what you pay per successful job, check that it meets the same reliability targets, and prove you can switch back.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/prove-a-byoc-cloud-migration.webp",
+  "socialImage": "/assets/blog/prove-a-byoc-cloud-migration.jpg",
+  "socialAlt": "A violet server and metal measuring gauge on a workbench.",
+  "sections": [
+    {
+      "id": "pick-a-service",
+      "title": "Which service should move first?",
+      "html": "<p>Pick the smallest service that exposes the reason you’re moving. If unpredictable costs are the issue, an invoice-processing worker with a real daily peak is a better pilot than a lightly used internal dashboard. If the issue is data residency, choose a workload whose data flow your team can trace end to end.</p><p>Bring your own cloud (BYOC) puts the workload in your cloud account. Ask where the vendor’s management plane runs, what it can access, and where logs, credentials and backups live. Fresha’s account of moving a Kafka workload is a good example of why those questions matter. Its team evaluated both Kubernetes and virtual machines for the same BYOC product and chose virtual machines. Write down the workload constraint before you choose the runtime.</p>"
+    },
+    {
+      "id": "rehearse-cutover",
+      "title": "What does a safe cutover look like?",
+      "html": "<p>For the invoice worker, start with a replay of representative jobs in a test environment. Then send a small slice of live jobs to the new setup. Define success as an invoice that finishes within your time target and is recorded once. Give every job a stable ID so a retried job can’t generate a second invoice.</p><p>Build the rollback into the pilot. Stop sending new jobs to the new worker. Decide how to drain or hand back work already in flight, then reconcile completed invoices before the old worker takes over. Stephen Orban’s migration framework separates discovery from validation, and TrackIt’s PaaS migration guide calls out data cutover as the risky part. For your team, the test is whether someone can actually reverse the routing without losing or duplicating a record.</p>"
+    },
+    {
+      "id": "test-kubernetes",
+      "title": "What should you test if you choose Kubernetes?",
+      "html": "<p>Replay a normal day and a peak. Watch queue age, job completion time and how long pods wait for a node during a burst. After the queue clears, check whether nodes come down as well as pods. If the containers scaled down and the underlying nodes stayed up, your compute bill may barely move.</p><p>Pinterest documented what happened when a surge in pods exceeded planned capacity. Airbnb’s engineering write-up shows how mixing workloads can improve node utilization. Together they suggest a practical test for a small team: can one more replica get CPU and memory in time when demand jumps, and can the cluster give that capacity back afterward?</p>"
+    },
+    {
+      "id": "compare-unit-cost",
+      "title": "How do you know whether the move actually saves money?",
+      "html": "<p>The FinOps Foundation ties technology spend to an outcome. For a migration, use <strong>cost per 1,000 jobs completed correctly and on time</strong>. Divide the full workload cost by the number of jobs that met that definition, then multiply by 1,000. Include compute, the workload’s share of idle cluster capacity, storage, networking, monitoring and the platform fee. Use comparable job mixes and matched windows that include peaks.</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Illustrative cost per successful invoice\"><table class=\"scope-table\"><caption>Illustrative test with the same 1 million jobs attempted</caption><thead><tr><th scope=\"col\">Setup</th><th scope=\"col\">Total cost</th><th scope=\"col\">Correct and on time</th><th scope=\"col\">Cost per 1,000</th></tr></thead><tbody><tr><th scope=\"row\">Current setup</th><td>$1,200</td><td>990,000</td><td>$1.21</td></tr><tr><th scope=\"row\">First BYOC pilot</th><td>$1,100</td><td>900,000</td><td>$1.22</td></tr><tr><th scope=\"row\">After tuning</th><td>$1,100</td><td>990,000</td><td>$1.11</td></tr></tbody></table></div><p>The first pilot cuts the bill by about 8% but makes each successful invoice slightly more expensive. It also misses the original completion rate. Upstart’s focus on underused CPU and memory and ELMO’s coordination of pod and node scaling give you two places to investigate before expanding the pilot. Put one-time migration costs and temporary double-running costs in the payback calculation.</p>"
+    },
+    {
+      "id": "make-the-call",
+      "title": "When should you move the next service?",
+      "html": "<p>Expand when the pilot clears the reliability bar you set, passes a rollback rehearsal, and stays within the target unit cost across normal and peak traffic. If it misses one of those criteria, fix that specific issue and rerun the same test. A clear finding about where time or money went is a valid result from the first migration.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Nevenka Lukic on BYOC and cloud sovereignty",
+      "https://medium.com/towards-data-engineering/cloud-sovereignty-navigating-byoc-private-deployments-and-public-saas-95a459e6e0e9"
+    ],
+    [
+      "Fresha Engineering’s BYOC Kafka migration",
+      "https://medium.com/fresha-data-engineering/automq-in-production-auto-magically-quitting-msk-31ae338f24ab"
+    ],
+    [
+      "Pinterest Engineering on Kubernetes capacity and resilience",
+      "https://medium.com/pinterest-engineering/scaling-kubernetes-with-assurance-at-pinterest-a23f821168da"
+    ],
+    [
+      "Airbnb Engineering on scaling Kubernetes clusters",
+      "https://medium.com/airbnb-engineering/dynamic-kubernetes-cluster-scaling-at-airbnb-d79ae3afa132"
+    ],
+    [
+      "Stephen Orban on planning cloud migrations",
+      "https://medium.com/aws-enterprise-collection/considering-a-mass-migration-to-the-cloud-290a8e173eda"
+    ],
+    [
+      "TrackIt on moving from PaaS to AWS",
+      "https://medium.com/trackit/breaking-the-paas-ceiling-with-a-unified-aws-stack-how-to-regain-control-and-scalability-a9205fd03f37"
+    ],
+    [
+      "Upstart Tech on prioritizing AWS cost reductions",
+      "https://medium.com/upstart-tech/how-upstart-cut-near-10m-in-aws-cloud-costs-using-the-80-20-rule-2cc634c59324"
+    ],
+    [
+      "ELMO Software on pod and node scaling",
+      "https://medium.com/elmo-software/kubernetes-cost-optimisation-and-savings-on-aws-88a7cf8e7469"
+    ],
+    [
+      "FinOps Foundation on unit economics",
+      "https://www.finops.org/framework/capabilities/unit-economics/"
+    ],
+    [
+      "AWS Prescriptive Guidance on phased cutovers",
+      "https://docs.aws.amazon.com/prescriptive-guidance/latest/best-practices-migration-cutover/cutover-stage.html"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Book an Inframan walkthrough",
+  "productCopy": "If you want Git-based deployment and rollback in your own AWS or Google Cloud account, bring one service to an Inframan walkthrough. We’ll use its deploy path, peak traffic and cost per successful job to see whether a BYOC pilot makes sense. Bring the current hosting bill and anyone who owns releases or on-call.",
+  "related": [
+    "how-inframan-works",
+    "byoc-cloud-credits-data-ownership"
+  ],
+  "seriesDate": "2026-11-02"
+}

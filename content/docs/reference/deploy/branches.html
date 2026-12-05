@@ -1,0 +1,39 @@
+<p>A repository deployment works with branches in three ways. Its <strong>pipelines' trigger branches</strong> decide which pushes release it. Its <strong>default branch</strong> is what it builds when no push names a branch. And every release records the branch it built, so that wherever Inframan opens a pull request for you, it offers the branch you're working on first.</p>
+<h2 id="which-branch-a-release-builds">Which branch a release builds</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>A release started by</th><th>Builds</th></tr></thead><tbody><tr><td>A push that one of its pipelines' triggers matches</td><td>The pushed branch</td></tr><tr><td>A pull request a <code>pull_request</code> pipeline listens for</td><td>The pull request's branch</td></tr><tr><td>A merge a <code>pull_request_merged</code> pipeline listens for</td><td>The branch it merged into</td></tr><tr><td>A replay, or a reactivation</td><td>The branch of the release it brings back</td></tr><tr><td>A release started by hand, or a configuration rollout after a secret or an env group changes</td><td>The default branch</td></tr></tbody></table></div>
+<p>Each release records the branch it built on its revision. Revisions released before Inframan recorded branches had theirs read once from how they were started, where that said.</p>
+<h2 id="the-branch-of-the-last-release">The branch of the last release</h2>
+<p>A deployment's <strong>last release's branch</strong> is the branch of its newest revision that recorded one. When you release from a branch other than the default, such as a release branch or a hotfix branch, that's the branch you're working on, so it's the one Inframan offers first.</p>
+<h2 id="choosing-a-branch-for-a-pull-request">Choosing a branch for a pull request</h2>
+<p>Wherever the console opens a pull request for you, it asks which branch the pull request targets: a change from the bar of pending changes, a service added, resources deleted. Under <strong>Merge into</strong>, the choices come in this order:</p>
+<ol>
+<li><strong>Last release</strong>: the branch the last release was built from, offered and chosen to begin with when it isn't the default branch.</li>
+<li><strong>Default branch</strong>: chosen to begin with when the last release was built from it too, which it then says, or when there's been no release yet.</li>
+<li><strong>Other branch</strong>: type a branch's name, and the repository's branches are suggested as you type.</li>
+</ol>
+<p>On a wider screen the button names the branch the pull request goes into, such as <strong>Open pull request into release/2.4</strong>. A deletion asked for after a release stopped, of what that release's file no longer declares, may have nothing to merge: its step is <strong>Approve the deletion</strong>, with the same choices under <strong>Branch</strong>. See <a href="/docs/deploy/deleting-resources/#a-release-never-deletes">Deleting resources</a>.</p>
+<p>A new deployment has no last release: its first pull request offers the branch you chose for it, and any other. <strong>Run another version</strong>, on a service of a repository deployment that runs a published image, opens its pull request into the default branch for now, with no branch to choose.</p>
+<p>For example, a deployment whose default branch is <code>main</code> releases <code>release/2.4</code> through a pipeline whose trigger branch is <code>release/*</code>. A configuration change made after that release offers <code>release/2.4</code> first, so the change lands on the branch that's released, and merging it releases it.</p>
+<h2 id="the-default-branch">The default branch</h2>
+<p>A repository deployment's <strong>Settings</strong> → <strong>General</strong> → <strong>Default branch</strong> sets its default branch. Pick one of the repository's branches, searching by name, and click <strong>Save</strong>.</p>
+<p>What it decides:</p>
+<ul>
+<li><strong>What a release builds when no push names a branch:</strong> a release started by hand, and a configuration rollout after a secret or an env group changes.</li>
+<li><strong>Where Inframan's pull requests go when no other branch is chosen:</strong> configuration pull requests, right-sizing pull requests, vulnerability fix pull requests and agents' pull requests. Under <strong>Merge into</strong> it's <strong>Default branch</strong>, after <strong>Last release</strong>, and it's chosen to begin with when the last release was built from it.</li>
+<li><strong>What an on-demand agent's run clones</strong> when its trigger names no commit, such as a schedule, a webhook or <strong>Run now</strong>.</li>
+</ul>
+<p>What it doesn't decide:</p>
+<ul>
+<li><strong>Which pushes release.</strong> That's the deployment's pipelines' trigger branches: a push to any branch a pipeline's trigger matches releases the deployment, whatever its default branch is. See <a href="/docs/deploy/pipelines/#triggers">Pipelines</a>.</li>
+<li><strong>What a replay or a reactivation builds.</strong> Each builds the branch of the release it brings back.</li>
+</ul>
+<p>Saving it changes the branch of the deployment and of each of its services, and releases nothing by itself.</p>
+<p>An images, chart or agent deployment has no repository, and so no branch: it has no such setting, and <code>update_application</code> refuses a branch for one with <code>NO_REPOSITORY</code>.</p>
+<h2 id="with-an-ai-assistant">With an AI assistant</h2>
+<ul>
+<li><code>get_application</code> and <code>list_applications</code> give each deployment's <code>last_release_branch</code>, empty until one of its releases recorded a branch.</li>
+<li><code>update_application</code>, with <code>branch</code>, changes the default branch.</li>
+<li><code>create_application_revision</code> releases the default branch by hand, and <code>create_application</code> releases a new deployment's default branch first unless it's given <code>branch_for_first_deploy</code>.</li>
+<li>The tools that open a pull request take its <code>base_branch</code>: <code>create_config_pr</code> and <code>deploy_service_image</code>, which use the default branch where it's left out, and <code>delete_application_resources</code>, which needs it.</li>
+</ul>
+

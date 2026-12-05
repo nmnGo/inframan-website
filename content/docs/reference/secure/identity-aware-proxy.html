@@ -1,0 +1,47 @@
+<p><strong>Identity-Aware Proxy</strong> (IAP) puts Google sign-in in front of a web service. A request reaches the service only once the person has signed in with a Google account that's on the list you give, and IAP checks every request, not only the first.</p>
+<p>It runs on the <a href="/docs/deploy/load-balancers/">application load balancer</a>, so it applies only on <strong>L7 domains</strong>, and only on Google Cloud.</p>
+<aside class="manual-callout"><strong>Note</strong><p>On AWS, IAP isn't available: an AWS Application Load Balancer can sign people in, but can't hold them to a list of members, and the gateway can't check what it sends. A release that asks for IAP on an AWS infrastructure is refused.</p></aside>
+<h2 id="three-levels">Three levels</h2>
+<p>You can set IAP at three levels. Each is a <strong>whole block</strong>: members, OAuth client and all.</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Level</th><th>Applies to</th><th>Where you set it</th></tr></thead><tbody><tr><td>Infrastructure</td><td>Every path of every L7 domain</td><td>The infrastructure's <strong>Settings</strong> → <strong>Load balancer</strong> → <strong>Identity-Aware Proxy</strong></td></tr><tr><td>Domain</td><td>Every path of one L7 domain</td><td><strong>Settings</strong> → <strong>Domains</strong> → <strong>Load balancer</strong> on the domain's row → <strong>Identity-Aware Proxy</strong>. Only while the domain is L7.</td></tr><tr><td>Service</td><td>The paths one service routes on its L7 domains</td><td><code>network.iap</code> in the service's <code>inframan.yaml</code>, or the service's <strong>Settings</strong> → <strong>Network</strong> → <strong>Sign-in</strong>, which opens a configuration pull request</td></tr></tbody></table></div>
+<h2 id="where-a-setting-applies">Where a setting applies</h2>
+<p>For each path, the most specific level that sets a block decides, and nothing from the levels above it is read: a service's block wins over its domain's, and a domain's over the infrastructure's.</p>
+<ul>
+<li><code>enabled: false</code> is a block too. It turns IAP off for that scope, whatever the levels above say.</li>
+<li>A level that sets nothing leaves the decision to the level above.</li>
+<li><code>/</code> stands for every path of a domain that no service routes on.</li>
+</ul>
+<p>The domain's <strong>Load balancer</strong> panel lists each path with what applies there and the level it comes from, under <strong>What applies to each path</strong>.</p>
+<h2 id="set-it-on-a-service">Set it on a service</h2>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>admin:</span>
+    <span>port:</span> <span>8080</span>
+    <span>domain:</span> <span>admin.example.com</span>   <span># an L7 domain</span>
+    <span>network:</span>
+      <span>iap:</span>
+        <span>members:</span>
+          <span>-</span> <span>group:engineering@example.com</span>
+          <span>-</span> <span>user:alice@example.com</span>
+          <span>-</span> <span>domain:example.com</span>
+</code></pre>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Field</th><th>What it is</th></tr></thead><tbody><tr><td><code>enabled</code></td><td><code>false</code> turns IAP off for this scope. Leave it out to turn it on.</td></tr><tr><td><code>members</code></td><td>Who may reach it, at least one and at most 50: <code>user:</code>, <code>group:</code>, <code>domain:</code> or <code>serviceAccount:</code>. A bare e-mail address is read as <code>user:</code>.</td></tr><tr><td><code>oauth_client_id</code></td><td>A custom OAuth client's ID, ending in <code>.apps.googleusercontent.com</code>. Leave it out to use Google's managed client.</td></tr><tr><td><code>oauth_client_secret</code></td><td>The <strong>name</strong> of an <a href="/docs/secure/secrets/">infrastructure secret</a> that holds the custom client's secret, never the secret itself. Required with <code>oauth_client_id</code>.</td></tr></tbody></table></div>
+<p>Like any <code>inframan.yaml</code> setting, an environment can set its own block under <code>environments.&lt;tag&gt;.service.network.iap</code>, which replaces the service's whole.</p>
+<h3 id="googles-client-or-your-own">Google's client or your own</h3>
+<p>Without <code>oauth_client_id</code>, IAP signs people in with Google's managed OAuth client, which admits only accounts of your Google Cloud project's organization. To let in people from outside it, such as a contractor's Gmail address, create an OAuth client in your project, keep its secret as an infrastructure secret, and name both in the block.</p>
+<h2 id="what-a-release-refuses">What a release refuses</h2>
+<p>A release fails, before anything is deployed, when IAP would protect nothing or leave a way around it:</p>
+<ul>
+<li>A service sets <code>network.iap</code> but routes on no L7 domain, so the block would apply nowhere.</li>
+<li>A service behind IAP on an L7 domain can also be reached without signing in: on an L4 domain, or at its <a href="/docs/deploy/domains/#automatic-addresses">automatic address</a>.</li>
+<li>The block names an OAuth client secret the infrastructure doesn't hold.</li>
+<li>The infrastructure is on AWS.</li>
+</ul>
+<p>The same checks run when you change a domain's type or save a block at the infrastructure or domain level. Only a problem the change would add refuses it.</p>
+<h2 id="when-iap-turns-on">When IAP turns on</h2>
+<p>IAP fails closed. When a release puts a path behind IAP, the ingress gateway refuses every request to that path that doesn't carry IAP's signed header for your project, before the release moves any traffic. Until Google's load balancer has IAP running for the path, which takes a few minutes, those requests are refused, not let through.</p>
+<p>Turning IAP off, or changing who's on the list, is likewise served by Google within a few minutes.</p>
+<h2 id="see-who-signed-in">See who signed in</h2>
+<p>The application load balancer's <a href="/docs/monitor/request-logs/">request logs</a> mark each request IAP answered, such as a sign-in redirect or a refusal.</p>
+<h2 id="with-an-ai-assistant">With an AI assistant</h2>
+<p>A connected assistant can read the levels and what applies to each path (<code>get_edge</code>, <code>get_domain_edge</code>). It can't set the infrastructure's or a domain's block, which are set in the console. A service's block is a change to its <code>inframan.yaml</code>, which an assistant can make only for an application of published images, whose manifest it can save.</p>
+

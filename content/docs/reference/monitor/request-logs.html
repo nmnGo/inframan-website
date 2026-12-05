@@ -1,0 +1,31 @@
+<p>The <a href="/docs/deploy/load-balancers/">application load balancer</a> can log the requests it answers, for its L7 domains. Request logs are off until you turn them on, because your cloud bills what they keep.</p>
+<p>Requests on the network load balancer (L4) aren't in them. For what your services themselves write, see <a href="/docs/monitor/logs/">Logs</a>.</p>
+<h2 id="turn-them-on">Turn them on</h2>
+<ol>
+<li>
+<p>Open the infrastructure's <strong>Settings</strong> and select <strong>Load balancer</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/monitor-request-logs-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/monitor-request-logs-1.webp" alt="The infrastructure's Settings with Load balancer boxed" loading="lazy" decoding="async"></a><figcaption>The infrastructure's Settings with Load balancer boxed</figcaption></figure>
+</li>
+<li>
+<p>Under <strong>Request logs</strong>, turn on <strong>Log the requests the application load balancer answers</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/monitor-request-logs-2.webp"><img src="https://www.inframan.cloud/shots/docs/steps/monitor-request-logs-2.webp" alt="Settings → Load balancer with Log the requests the application load balancer answers boxed, under Request logs" loading="lazy" decoding="async"></a><figcaption>Settings → Load balancer with Log the requests the application load balancer answers boxed, under Request logs</figcaption></figure>
+</li>
+<li>
+<p>On Google Cloud, set <strong>Share of requests logged</strong>, from 1 to 100 percent. Then click <strong>Save request logs</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/monitor-request-logs-3.webp"><img src="https://www.inframan.cloud/shots/docs/steps/monitor-request-logs-3.webp" alt="Request logs with Share of requests logged set to 25 and Save request logs boxed" loading="lazy" decoding="async"></a><figcaption>Request logs with Share of requests logged set to 25 and Save request logs boxed</figcaption></figure>
+</li>
+</ol>
+<div class="manual-component"><div class="manual-component"><strong>Google Cloud</strong><p>Each of the load balancer's backends logs that share of its requests to <strong>Cloud Logging</strong> in your project, which bills what it keeps. Inframan reads them back as your cloud account, through a custom role that may read log entries and nothing else.</p></div><div class="manual-component"><strong>AWS</strong><p>The load balancer writes <strong>every</strong> request to an S3 bucket of the infrastructure's own, <code>inframan-&lt;infra8&gt;-edge-logs</code>. The bucket is private, only Elastic Load Balancing may write to it, and it deletes each log after 30 days. AWS bills what it holds.</p></div></div>
+<h2 id="read-them">Read them</h2>
+<p>The <strong>Request logs</strong> list is under <strong>Load balancer</strong> in the infrastructure's <strong>Settings</strong>, and on a domain's <strong>Load balancer</strong> panel for that domain alone. Each request shows:</p>
+<ul>
+<li>Its time, host and path.</li>
+<li>Its status and how long it took.</li>
+<li>The client's address.</li>
+<li>Whether Identity-Aware Proxy answered it, such as a sign-in redirect or a refusal, rather than your service.</li>
+</ul>
+<p>Requests are listed newest first: the newest 100 of a window of up to seven days. Narrow them by domain, by path prefix, or by status class: <code>2xx</code>, <code>3xx</code>, <code>4xx</code> or <code>5xx</code>.</p>
+<p>On AWS the load balancer writes its logs in files every five minutes, so a request can take that long to appear.</p>
+<h2 id="with-an-ai-assistant">With an AI assistant</h2>
+<p>A connected assistant can read the request logs with <code>get_edge_request_logs</code>, with the same filters, up to 200 at a time. Turning them on or off is done in the console.</p>
+

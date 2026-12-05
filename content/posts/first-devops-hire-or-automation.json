@@ -1,0 +1,45 @@
+{
+  "slug": "first-devops-hire-or-automation",
+  "category": "Cloud automation",
+  "title": "Before your first DevOps hire, track one week of cloud work",
+  "seoTitle": "First DevOps Hire or Automation? A Startup Checklist",
+  "description": "A one-week checklist for deciding which DevOps tasks to automate and when a startup needs dedicated infrastructure ownership.",
+  "dek": "Before you write a DevOps job description, look at what pulled people away from product work last week.",
+  "published": "2026-11-10",
+  "modified": "2026-11-30",
+  "editorial": true,
+  "cover": "/assets/blog/first-devops-hire-or-automation.webp",
+  "socialImage": "/assets/blog/first-devops-hire-or-automation.jpg",
+  "socialAlt": "A hand moving a violet tile on a startup release board beside a laptop",
+  "sections": [
+    {
+      "id": "log-the-work",
+      "title": "Keep a short log of interruptions",
+      "html": "<p>For one week, write down the release that waited, the staging request, the alert, and the cloud bill surprise. Note who was interrupted and what they had to do. Include the time spent waiting for someone else.</p><p>“New staging app. Needed a permissions change and forty minutes waiting for our CTO” tells you more than “CI/CD overhead.”</p>"
+    },
+    {
+      "id": "find-the-repeat",
+      "title": "Make one repeatable task self-service",
+      "html": "<p>If three developers asked for the same staging setup, write down the inputs, who may create it, where its secrets live, and what cleans it up. Hand the workflow to someone new. Watch where they stop. The goal is for them to finish without another Slack request.</p>"
+    },
+    {
+      "id": "scope-the-hire",
+      "title": "Write the job around work that needs an owner",
+      "html": "<p>Look at what’s left after automating the repeatable work. A network redesign, recovery targets, and recurring incidents all need judgment and ownership. Put those real examples in the job description. Candidates can tell you how they’d handle the work your team will actually hand them.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "DORA: A history of software delivery metrics",
+      "https://dora.dev/insights/dora-metrics-history/"
+    ]
+  ],
+  "related": [
+    "devops-automation-after-the-merge",
+    "kubernetes-without-a-platform-team"
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Review your team’s week of cloud work",
+  "seriesDate": "2026-10-06",
+  "productCopy": "Before writing the job description, bring your list of repeated deploy, monitoring and scaling tasks. With Inframan, you can see which ones developers could handle in their own cloud and where a dedicated hire would still add value."
+}

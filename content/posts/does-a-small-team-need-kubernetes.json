@@ -1,0 +1,49 @@
+{
+  "slug": "does-a-small-team-need-kubernetes",
+  "category": "Kubernetes",
+  "title": "Does a small team really need Kubernetes yet?",
+  "seoTitle": "Does a Small Engineering Team Need Kubernetes? | Inframan",
+  "description": "Decide whether a small team needs Kubernetes using real scheduling needs, operational ownership and a reversible production-like pilot.",
+  "dek": "Start with the change your current platform makes hard. If you can deploy, scale and recover your services reliably today, an expected rise in traffic alone gives you little reason to move to Kubernetes.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/kubernetes-team.webp",
+  "socialImage": "/assets/blog/kubernetes-team.jpg",
+  "socialAlt": "A modular server, a toolkit and a maintenance notebook on a workbench.",
+  "sections": [
+    {
+      "id": "constraint",
+      "title": "Name one problem a cluster would solve",
+      "html": "<p>“We need to scale” is too vague to test. “Our GPU worker needs a different machine type and stays expensive between jobs” gives you something concrete. So does a third-party service that depends on a particular Kubernetes operator.</p><p>List the alternatives beside that constraint. Your current host may support a separate worker pool or scheduled tasks already. A managed container service can be enough for one API and one queue. Count the constraints left over after you've checked.</p>"
+    },
+    {
+      "id": "ownership",
+      "title": "What happens when the first deploy fails?",
+      "html": "<p>A managed cluster still leaves choices about permissions, resource requests, ingress, upgrades and alerts. Assign an owner for each. If one person is the only name on the page, ask who can handle a routine rollback while that person is away.</p><p>Make that question part of the trial. Bring over a familiar service, give a teammate the runbook, and let them diagnose a deliberately misconfigured readiness check in staging. Note every point at which they have to ask for help.</p>"
+    },
+    {
+      "id": "trial",
+      "title": "Set an exit condition for the pilot",
+      "html": "<p>Pick a measurable win before moving a second service. It could be isolating the GPU workload, cutting idle time or letting a developer deploy without waiting for cluster credentials. Compare the result with the setup you already run.</p><p>Keep the old deployment path usable during the pilot. If the team gains a cluster but the original problem persists, you can stop there. If the trial works, you have both a business reason to continue and a runbook someone else has tested.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Kubernetes production environment considerations",
+      "https://kubernetes.io/docs/setup/production-environment/"
+    ],
+    [
+      "AWS guide to choosing a container service",
+      "https://docs.aws.amazon.com/decision-guides/latest/containers-on-aws-how-to-choose/choosing-aws-container-service.html"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Test your reason for moving to Kubernetes",
+  "related": [
+    "ecs-vs-eks-operating-cost",
+    "when-to-outgrow-single-vps-paas"
+  ],
+  "seriesDate": "2026-11-26",
+  "productCopy": "If one workload has outgrown your current container setup, bring the constraint that triggered the discussion, such as GPU scheduling or a required Kubernetes operator. We’ll use an Inframan walkthrough to scope a one-service pilot with a clear success criterion."
+}

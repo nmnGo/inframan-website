@@ -1,0 +1,71 @@
+<p>Kubernetes places pods by what they <strong>request</strong>, not by what they use. A service that requests 1 CPU and uses 100m keeps 900m of a node reserved for nothing, and enough of those adds whole nodes to your bill.</p>
+<h2 id="find-over-sized-services">Find over-sized services</h2>
+<p>On Google Cloud, Inframan's optimizer watches what each service uses and recommends its requests for you. See <a href="#recommendations-for-your-services">Recommendations for your services</a>. To look for yourself:</p>
+<ol>
+<li>
+<p>Open the infrastructure's <strong>Observability</strong> tab and select <strong>Cluster</strong>. CPU and memory are shown as <strong>requested</strong>, <strong>used</strong> and <strong>allocatable</strong>. A large gap between requested and used means reserved capacity nobody uses.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-1.webp" alt="The infrastructure's Observability page with the Cluster tab boxed, its CPU and memory requested, used and allocatable" loading="lazy" decoding="async"></a><figcaption>The infrastructure's Observability page with the Cluster tab boxed, its CPU and memory requested, used and allocatable</figcaption></figure>
+</li>
+<li>
+<p>Select <strong>Metrics</strong>, and look at each service's <strong>CPU Usage</strong> and <strong>Memory Usage</strong> over a typical week.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-2.webp"><img src="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-2.webp" alt="An application's Metrics tab with the CPU Usage and Memory Usage charts boxed, one line per service" loading="lazy" decoding="async"></a><figcaption>An application's Metrics tab with the CPU Usage and Memory Usage charts boxed, one line per service</figcaption></figure>
+</li>
+<li>
+<p>Compare with the service's requests.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-3.webp"><img src="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-3.webp" alt="A service's Settings, Scaling section, with its Resource Requests card for CPU and memory boxed" loading="lazy" decoding="async"></a><figcaption>A service's Settings, Scaling section, with its Resource Requests card for CPU and memory boxed</figcaption></figure>
+</li>
+</ol>
+<h2 id="set-requests-and-limits">Set requests and limits</h2>
+<p>Set them per service in <a href="/docs/deploy/inframan-yaml/#resources"><code>inframan.yaml</code></a>:</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>resources:</span>
+      <span>cpu_request:</span> <span>100m</span>
+      <span>memory_request:</span> <span>192Mi</span>
+      <span>cpu_limit:</span> <span>500m</span>
+      <span>memory_limit:</span> <span>384Mi</span>
+</code></pre>
+<ul>
+<li><strong>Requests</strong> are what the service reserves. Set them near its typical use.</li>
+<li><strong>Limits</strong> cap it. A replica that exceeds its memory limit is restarted, so give memory some headroom over the peak.</li>
+<li>On non-production infrastructures the defaults are a <code>100m</code> / <code>128Mi</code> request and a <code>500m</code> / <code>256Mi</code> limit.</li>
+</ul>
+<p>Different sizes for production and non-production go under <a href="/docs/deploy/inframan-yaml/#environment-overrides"><code>environments</code></a>.</p>
+<aside class="manual-callout"><strong>Tip</strong><p>With <code>hpa</code> scaling, the CPU target is a percentage of the request. Lowering a request makes the autoscaler add replicas sooner, so adjust <code>cpu</code> with it.</p></aside>
+<h2 id="recommendations-for-your-services">Recommendations for your services</h2>
+<p>On Google Cloud, the optimizer watches each service of an active application and recommends a CPU and a memory request close to what it uses. A recommendation appears once a service has been watched for about a day, and a new release doesn't start it over.</p>
+<p>It never changes your service by itself. You choose what to apply:</p>
+<ol>
+<li>
+<p>Open the application and, on its <strong>Overview</strong>, select <strong>See the recommendations</strong>; or open the infrastructure's <strong>Incidents &amp; actions</strong> tab, where each application with changes is one row.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-4.webp"><img src="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-4.webp" alt="An application's Overview with its Right-size requests card boxed" loading="lazy" decoding="async"></a><figcaption>An application's Overview with its Right-size requests card boxed</figcaption></figure>
+</li>
+<li>
+<p>Each service shows its CPU and memory change, and what applying it costs: whether its pods take it in place, or restart.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-5.webp"><img src="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-5.webp" alt="The Right-size requests card with the k8s-worker row boxed: memory request 40 MiB to 80 MiB, changed live with no restart" loading="lazy" decoding="async"></a><figcaption>The Right-size requests card with the k8s-worker row boxed: memory request 40 MiB to 80 MiB, changed live with no restart</figcaption></figure>
+</li>
+<li>
+<p>Choose the services, and click <strong>Open one pull request for N services</strong>, or <strong>Open pull request</strong> for one.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-6.webp"><img src="https://www.inframan.cloud/shots/docs/steps/optimize-right-sizing-6.webp" alt="The Right-size requests card with the service's checkbox and Open pull request boxed" loading="lazy" decoding="async"></a><figcaption>The Right-size requests card with the service's checkbox and Open pull request boxed</figcaption></figure>
+</li>
+</ol>
+<p>Inframan opens one pull request for the application that writes the new requests into its <code>inframan.yaml</code>, under each service's <code>resources</code>, or under <code>environments.&lt;tag&gt;.service.resources</code> where the service has environments. Only the request lines change. A service already in an open pull request, or one whose file Inframan can't edit safely, is left out and named.</p>
+<p>What happens next:</p>
+<ul>
+<li><strong>As soon as the pull request opens,</strong> the new requests are applied to the running pods: in place where the pods take it, otherwise by a new release of the application with nothing else changed.</li>
+<li><strong>Merge it,</strong> and the file asks for what's running. The release the merge starts finds nothing to change.</li>
+<li><strong>Close it,</strong> and the change is undone: the application is released again with what its file asks for.</li>
+<li><strong>Change the requests yourself</strong> in <code>inframan.yaml</code> meanwhile, and your values win.</li>
+</ul>
+<p>A connected AI assistant can open the same pull request with <code>open_optimization_pr</code>.</p>
+<h2 id="the-platforms-own-components">The platform's own components</h2>
+<p>Inframan sizes the ingress, Knative, the monitoring stack and its other components itself, in both directions:</p>
+<ul>
+<li><strong>Down:</strong> the optimizer lowers a component's requests toward what it uses, by itself. Where the pods take it in place, nothing restarts. Where they don't, the new request is saved for the component's next rollout, and nothing is restarted for it. It waits until it has watched most components for a day, never lowers below what a component used over the last fifteen minutes, and leaves alone what an autoscaler scales on.</li>
+<li><strong>Up:</strong> when a component runs short, <a href="/docs/monitor/self-healing/">self-healing</a> raises it, sized from a measurement of what it used, never by a fixed step.</li>
+</ul>
+<p>Every change, and why, is listed on the infrastructure's <strong>Incidents &amp; actions</strong> tab, with a chart of requested against used memory and CPU.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/right-sizing-finding.webp"><img src="https://www.inframan.cloud/shots/docs/right-sizing-finding.webp" alt="A right-sizing finding opened from Incidents &amp; actions: k8s-worker's memory request from 40 MiB to 80 MiB, applied live with no restart" loading="lazy" decoding="async"></a><figcaption>A right-sizing finding opened from Incidents &amp; actions: k8s-worker's memory request from 40 MiB to 80 MiB, applied live with no restart</figcaption></figure>
+<p>Redis and PostgreSQL keep the size of the tier you chose. On AWS, the optimizer isn't available yet.</p>
+

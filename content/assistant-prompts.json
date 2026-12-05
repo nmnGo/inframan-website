@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "url": "https://chatgpt.com/",
+    "icon": "openai.svg",
+    "prompt": "I’m evaluating Inframan for my engineering team. Read https://getinframan.online/ and https://getinframan.online/blog/how-inframan-works/. Give me a 60-second overview in plain English. Explain what Inframan does in a team’s own AWS or Google Cloud account, what it handles from cloud setup through deployment and monitoring, and who would benefit most. End with one practical first step. Link to the pages you used. If you can’t open them, say so and use only this summary: Inframan provisions and operates Kubernetes in a customer’s AWS or Google Cloud account, with Git-based deployments, autoscaling and observability."
+  },
+  {
+    "id": "claude",
+    "name": "Claude",
+    "url": "https://claude.ai/new",
+    "icon": "claude-color.svg",
+    "prompt": "Help me review Inframan as an engineering lead. Start with https://getinframan.online/blog/how-inframan-works/ and https://getinframan.online/architecture/. Walk me through what happens from a Git push to a healthy production revision. Then show in a short table which components run in my AWS or Google Cloud account, which actions the control plane performs, and what my team still owns. Cover how to check a release, route traffic and roll back. End with three questions to verify before granting cloud access. Cite the docs and flag any detail you can’t verify."
+  },
+  {
+    "id": "copy",
+    "prompt": "I’m deciding whether to try Inframan for a small engineering team on AWS or Google Cloud. Use https://getinframan.online/ and https://getinframan.online/blog/prove-a-byoc-cloud-migration/. Compare keeping our current deployment setup with trying Inframan for one representative service. Give me a short pilot plan with a baseline for deployment time, reliability at peak load, rollback time and cost per successful request or job. End with the checks we should pass before moving the service to production. Cite the pages you use and avoid assuming savings, pricing or cloud support you can’t verify."
+  }
+]

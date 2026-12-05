@@ -1,0 +1,39 @@
+<h2 id="each-infrastructure-is-its-own-network">Each infrastructure is its own network</h2>
+<p>Every infrastructure gets its own VPC and its own cluster. Infrastructures don't share a network with each other or with other Inframan customers.</p>
+<ul>
+<li><strong>Nodes are private.</strong> They have no public IP addresses.</li>
+<li><strong>Inbound traffic</strong> reaches your services only through the infrastructure's Istio ingress gateway, and only for domains you've attached and automatic addresses you've asked for. It comes through the network load balancer, or, for an L7 domain, through the application load balancer. The gateway's port for the application load balancer admits only that load balancer's addresses. See <a href="/docs/deploy/load-balancers/">Load balancers</a>.</li>
+<li><strong>Outbound traffic</strong> leaves through a NAT gateway with a static IP address, so third parties can allow-list one address for all your services. A production infrastructure on AWS has one in each of its three zones, so three addresses. Web services receive the address, or the comma-separated list, as <code>INFRAMAN_EGRESS_IP</code>.</li>
+<li><strong>AWS nodes</strong> require IMDSv2 and use encrypted disks.</li>
+</ul>
+<h2 id="the-kubernetes-api">The Kubernetes API</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th></th><th>How the cluster's API is reached</th></tr></thead><tbody><tr><td>Google Cloud, hosted control plane</td><td>A public endpoint that accepts connections only from Inframan's own outbound addresses</td></tr><tr><td>Google Cloud, control plane in your project, with zero trust</td><td>A private endpoint, reachable only from your instance's network</td></tr><tr><td>Google Cloud, control plane in your project, without zero trust</td><td>A public endpoint that accepts connections only from your instance's own outbound address</td></tr><tr><td>AWS</td><td>A private endpoint, plus a public endpoint that accepts connections only from Inframan's outbound addresses</td></tr></tbody></table></div>
+<p>On Google Cloud, GKE's DNS-based endpoint is also enabled. It's protected by Google Cloud IAM, so only identities with access to your project can use it. On AWS, the cluster uses access entries and the identity that created it gets no administrator rights. Inframan's role is the only cluster administrator.</p>
+<p>People reach the API with the <a href="/docs/provision/cluster-access/">kubectl tunnel</a>: TLS runs end to end from kubectl to the cluster, and kubectl's token lasts about an hour on Google Cloud and 15 minutes on AWS, and is never written to disk. Only Admins can open a tunnel.</p>
+<h2 id="zero-trust-security">Zero-trust security</h2>
+<p>Zero-trust security is a choice you make when you <a href="/docs/provision/create-infrastructure/">create an infrastructure</a>. It's off by default.</p>
+<p>When it's on:</p>
+<ul>
+<li>With the control plane in your own Google Cloud project, the cluster's API has a private endpoint only, and your instance reads the monitoring stack over a private network. See <a href="#how-inframan-reads-your-monitoring-data">How Inframan reads your monitoring data</a>.</li>
+<li>Every application pod gets an Istio sidecar, and traffic between sidecars uses mutual TLS.</li>
+<li>An authorization policy admits traffic from inside the cluster and from the ingress gateway.</li>
+<li>PostgreSQL and Redis get a network policy that refuses every connection except from the services <a href="/docs/deploy/connections/">connected</a> to them.</li>
+<li>The cluster enforces Kubernetes network policies.</li>
+</ul>
+<p>It costs roughly one extra system node, plus about 100m of CPU per pod for the sidecar.</p>
+<aside class="manual-callout"><strong>Warning</strong><p>Mutual TLS runs in <strong>permissive</strong> mode: a pod still accepts plain connections from a client without a sidecar. Strict mode, and turning zero trust on or off for an existing infrastructure, aren't available.</p></aside>
+<p>Without zero trust, PostgreSQL and Redis are reachable from any pod in the cluster, and are protected by their passwords.</p>
+<h2 id="sign-in-in-front-of-a-service">Sign-in in front of a service</h2>
+<p>On Google Cloud, a service, a domain or a whole infrastructure can be put behind <strong>Identity-Aware Proxy</strong>: only people and groups you name, signed in with Google, reach it. The gateway refuses a request to a protected path that IAP didn't let through, so a path is never open while its sign-in is being set up. See <a href="/docs/secure/identity-aware-proxy/">Identity-Aware Proxy</a>.</p>
+<h2 id="encryption-in-transit">Encryption in transit</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Connection</th><th>Protection</th></tr></thead><tbody><tr><td>Visitors to your domains</td><td>TLS with a Let's Encrypt certificate, renewed automatically. HTTP is redirected to HTTPS. On an L7 domain TLS ends at the application load balancer, which forwards to the gateway over HTTP inside your cloud's network.</td></tr><tr><td>Your browser to the console</td><td>TLS</td></tr><tr><td>Services to PostgreSQL</td><td>TLS is required by the connection URL</td></tr><tr><td>kubectl to the cluster</td><td>TLS end to end, through the tunnel</td></tr><tr><td>Inframan to your monitoring data</td><td>Mutual TLS where it crosses a public network. See below.</td></tr><tr><td>Between services</td><td>Mutual TLS between sidecars, with zero-trust security on</td></tr></tbody></table></div>
+<h2 id="how-inframan-reads-your-monitoring-data">How Inframan reads your monitoring data</h2>
+<p>Prometheus, Loki and Tempo have no public address. When you open a chart, Inframan checks your permissions and reads the data for you.</p>
+<p>Where your instance has a private network path to the cluster, Inframan reads over it. That's a Google Cloud infrastructure with zero trust, created by a control plane in your own project. Everywhere else, including every AWS infrastructure and every infrastructure without zero trust, it reads through the infrastructure's own load balancer:</p>
+<ul>
+<li>On a dedicated hostname that never resolves in public DNS.</li>
+<li>Only with <strong>mutual TLS</strong>. Each infrastructure has its own certificate authority, created in and kept in your cloud account's secret manager. Inframan's client certificates last one hour.</li>
+<li>Only <code>GET</code> requests to the read endpoints the console uses. Everything else is refused at the gateway.</li>
+</ul>
+<p>Alerts flow the other way: the cluster's AlertManager sends them out to Inframan. To keep the platform's components healthy, Inframan's watcher reads their state through the cluster's API, the same way Inframan deploys. See <a href="/docs/monitor/self-healing/">Self-healing</a>.</p>
+

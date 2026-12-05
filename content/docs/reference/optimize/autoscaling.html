@@ -1,0 +1,46 @@
+<p>Autoscaling happens at two levels. <strong>Services</strong> add and remove replicas with their load. <strong>Node pools</strong> add and remove nodes so there's room for those replicas, and no more.</p>
+<h2 id="services">Services</h2>
+<p>Each web service chooses how it scales with <code>scaling.type</code> in <a href="/docs/deploy/inframan-yaml/#scaling"><code>inframan.yaml</code></a>:</p>
+<div class="manual-component"><div class="manual-component"><strong>Requests (concurrency)</strong><p>Scales on concurrent requests per replica. When replicas average more than <code>target</code> requests in flight, Knative adds one. Reacts within seconds, and on non-production infrastructures can scale to zero. Needs <a href="/docs/provision/add-ons/knative/">Knative</a>.</p><pre><code class="language-yaml"><span>scaling:</span>
+  <span>type:</span> <span>concurrency</span>
+  <span>min_replicas:</span> <span>0</span>
+  <span>max_replicas:</span> <span>10</span>
+  <span>target:</span> <span>50</span>
+</code></pre><p>Best for: HTTP services whose cost is in handling requests.</p></div><div class="manual-component"><strong>CPU and memory (hpa)</strong><p>A Horizontal Pod Autoscaler adds replicas when average CPU use is above <code>cpu</code> percent of the request, or memory above <code>memory</code> percent. Keeps at least one replica.</p><pre><code class="language-yaml"><span>scaling:</span>
+  <span>type:</span> <span>hpa</span>
+  <span>min_replicas:</span> <span>2</span>
+  <span>max_replicas:</span> <span>8</span>
+  <span>cpu:</span> <span>70</span>
+  <span>memory:</span> <span>80</span>
+</code></pre><p>Best for: services whose load shows up as CPU, and any service on an infrastructure without Knative.</p></div><div class="manual-component"><strong>Events (event)</strong><p>KEDA scales the service on any of its scalers: a queue's length, a consumer group's lag, a cron window, a Prometheus query. Each trigger is written as KEDA writes it, with its own threshold in its <code>metadata</code>. Needs <a href="/docs/provision/add-ons/overview/#whats-available">KEDA</a> from the infrastructure's Apps tab.</p><pre><code class="language-yaml"><span>scaling:</span>
+  <span>type:</span> <span>event</span>
+  <span>min_replicas:</span> <span>1</span>
+  <span>max_replicas:</span> <span>10</span>
+  <span>triggers:</span>
+    <span>-</span> <span>type:</span> <span>kafka</span>
+      <span>metadata:</span>
+        <span>bootstrapServers:</span> <span>kafka:9092</span>
+        <span>consumerGroup:</span> <span>orders</span>
+        <span>topic:</span> <span>orders</span>
+        <span>lagThreshold:</span> <span>"50"</span>
+      <span>auth:</span>
+        <span>secrets:</span>
+          <span>password:</span> <span>KAFKA_PASSWORD</span>   <span># one of the service's own secrets</span>
+</code></pre><p>A <code>prometheus</code> trigger without a <code>serverAddress</code> reads the infrastructure's own Prometheus. Scalers that read a cloud provider's own services (<code>gcp-*</code>, <code>aws-*</code>, <code>azure-*</code>) aren't available yet. A worker can set <code>min_replicas: 0</code> here; a web service keeps at least one.</p><p>Best for: workers that consume a queue or a stream, and services whose load shows up somewhere other than CPU.</p></div><div class="manual-component"><strong>Fixed (off)</strong><p>Runs exactly <code>min_replicas</code> replicas.</p><pre><code class="language-yaml"><span>scaling:</span>
+  <span>type:</span> <span>"off"</span>
+  <span>min_replicas:</span> <span>2</span>
+</code></pre><p>Best for: workers, and services that must always run a set number of copies.</p></div></div>
+<p>Without settings, a service runs between 1 and 5 replicas. <code>cpu</code> defaults to 70 and <code>target</code> to 100. A worker runs a fixed number of replicas, or scales with <code>event</code>.</p>
+<aside class="manual-callout"><strong>Tip</strong><p>Autoscaling on CPU percentage is relative to the CPU <strong>request</strong>. Set a realistic <code>cpu_request</code> under <code>resources</code>, or the autoscaler reacts too early or too late. See <a href="/docs/optimize/right-sizing/">Right-sizing</a>.</p></aside>
+<h2 id="nodes">Nodes</h2>
+<div class="manual-component"><div class="manual-component"><strong>Google Cloud</strong><p>GKE's autoscaler adds a node when pods can't be scheduled for lack of room, and removes one that has been underused for a while once its pods fit elsewhere.</p><ul>
+<li>On non-production infrastructures, Inframan also chooses the machines, as Karpenter does on AWS: it places the platform and your services on the cheapest pools of the right machine series that fit them, Spot or on-demand as each pool is, within each pool's vCPU limit, and empties a pool that's no longer worth its cost. See <a href="/docs/provision/node-pools/#how-inframan-places-your-services">How Inframan places your services</a>.</li>
+<li>Application pools hold no node until a service needs one.</li>
+<li>On non-production infrastructures the system pool starts as <code>system-pool</code>, with 1 to 5 nodes.</li>
+<li>Inframan adds disruption budgets for a few <code>kube-system</code> components, so that the autoscaler is allowed to move them and remove nodes.</li>
+</ul></div><div class="manual-component"><strong>AWS</strong><p>Karpenter launches nodes for pods waiting to run, choosing an instance from the sizes and families each pool allows, and removes nodes that are empty or underused.</p><ul>
+<li>Each pool is capped by its <strong>vCPU limit</strong>, the total vCPU it may run.</li>
+<li>On non-production infrastructures, Karpenter consolidates empty and underused nodes after 1 minute.</li>
+<li>Nodes are replaced after 30 days.</li>
+</ul></div></div>
+

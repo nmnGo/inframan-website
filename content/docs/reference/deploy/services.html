@@ -1,0 +1,37 @@
+<p>Each entry under <code>services:</code> in <code>inframan.yaml</code> is a service: one container image, built from one <code>Dockerfile</code> or with buildpacks, or a published image, deployed as one unit. Its <code>type</code> decides how it runs. An <code>agent</code> is the exception: unless it names an image of its own, it runs Inframan's own agent runtime, and nothing is built for it.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/service-overview.webp"><img src="https://www.inframan.cloud/shots/docs/service-overview.webp" alt="A service's Overview: its CPU and memory over the last hour and its recent deployments" loading="lazy" decoding="async"></a><figcaption>A service's Overview: its CPU and memory over the last hour and its recent deployments</figcaption></figure>
+<h2 id="service-types">Service types</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th><code>type</code></th><th>Use it for</th><th>Receives traffic</th><th>Scales</th></tr></thead><tbody><tr><td><code>web</code> (default)</td><td>HTTP APIs and websites</td><td>Yes, on <code>port</code></td><td>By requests in flight, by CPU, by events, or fixed</td></tr><tr><td><code>worker</code></td><td>Queue consumers, schedulers, anything long-running without inbound HTTP; with a <code>port</code>, a TCP server such as a database or a queue</td><td>Only with a <code>port</code>: TCP from your other services</td><td>Fixed at <code>min_replicas</code>, or by events</td></tr><tr><td><code>job</code></td><td>Work that runs to completion once per release, such as a data backfill</td><td>No</td><td>Runs once</td></tr><tr><td><code>agent</code></td><td>An AI agent, with its model, instructions, knowledge and tools from the file. See <a href="/docs/agents/overview/">Agents</a>.</td><td>An always-on agent, at its address</td><td>Always on: one or two replicas. On demand: one pod per run</td></tr></tbody></table></div>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>web:</span>
+    <span>port:</span> <span>3000</span>
+  <span>worker:</span>
+    <span>type:</span> <span>worker</span>
+    <span>start_command:</span> <span>node</span> <span>dist/worker.js</span>
+    <span>scaling:</span>
+      <span>type:</span> <span>"off"</span>
+      <span>min_replicas:</span> <span>2</span>
+  <span>backfill:</span>
+    <span>type:</span> <span>job</span>
+    <span>start_command:</span> <span>node</span> <span>dist/backfill.js</span>
+</code></pre>
+<aside class="manual-callout"><strong>Note</strong><p>A <code>job</code> runs on each release and is retried up to three times if it fails. It has no schedule: Inframan doesn't run cron jobs. For work that must happen before a release, such as a database migration, use a <a href="/docs/deploy/pipelines/">pre-deploy step</a> instead. An on-demand <a href="/docs/agents/runs-and-triggers/#schedule">agent</a> can run on a schedule.</p></aside>
+<h2 id="how-a-web-service-runs">How a web service runs</h2>
+<p>A web service runs on one of two runtimes. Its <code>scaling.type</code> decides which:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th><code>scaling.type</code></th><th>Runtime</th><th>What you get</th></tr></thead><tbody><tr><td><code>concurrency</code></td><td>Knative</td><td>Scales on concurrent requests per replica, and to zero on non-production infrastructures. Needs the <a href="/docs/provision/add-ons/knative/">Knative</a> add-on.</td></tr><tr><td><code>hpa</code></td><td>Kubernetes Deployment</td><td>A Horizontal Pod Autoscaler on CPU, and optionally memory, utilization. Never scales below one replica.</td></tr><tr><td><code>event</code></td><td>Kubernetes Deployment</td><td>KEDA scales it on a queue, a stream, a cron window or a Prometheus query. Needs KEDA, added from the infrastructure's <a href="/docs/provision/add-ons/overview/">Apps</a> tab. A worker can scale this way too.</td></tr><tr><td><code>"off"</code></td><td>Kubernetes Deployment</td><td>A fixed number of replicas.</td></tr><tr><td>Not set</td><td>Knative if it's installed, otherwise a Deployment with <code>hpa</code></td><td></td></tr></tbody></table></div>
+<p>Both runtimes run the same pod: the same image, environment, probes and resources. You can switch a service between them by changing <code>scaling.type</code> and deploying.</p>
+<p>If a service asks for <code>concurrency</code> on an infrastructure without Knative, or <code>event</code> without KEDA, its release fails with <code>SCALING_TYPE_UNSUPPORTED</code>. Install the app, or change the service to <code>hpa</code>.</p>
+<p>See <a href="/docs/optimize/autoscaling/">Autoscaling</a> for how each scaler behaves.</p>
+<h2 id="one-version-per-release">One version per release</h2>
+<p>Every release runs each service as a new, separately named version, such as <code>api-v42</code>. With the default <code>blue-green</code> rollout, the previous version keeps running until traffic has moved to the new one, then it's removed. With <code>recreate</code>, it stops first. This is what makes <a href="/docs/deploy/revisions/">revisions, traffic splitting and rollback</a> possible.</p>
+<p>Each version has its own internal address, <code>http://api-v42-00001.&lt;namespace&gt;.svc.cluster.local</code>, on both runtimes. <a href="/docs/deploy/connections/">Connections</a> between services use these addresses, so services always reach the version that shipped with them.</p>
+<h2 id="resources">Resources</h2>
+<p>Every replica gets requests and limits, whether you set them or not. On non-production infrastructures the defaults are:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th></th><th>CPU</th><th>Memory</th></tr></thead><tbody><tr><td>Request</td><td><code>100m</code></td><td><code>128Mi</code></td></tr><tr><td>Limit</td><td><code>500m</code></td><td><code>256Mi</code></td></tr></tbody></table></div>
+<p>Set your own under <code>resources</code> in <a href="/docs/deploy/inframan-yaml/#resources"><code>inframan.yaml</code></a>. A replica that goes over its memory limit is restarted by Kubernetes.</p>
+<h2 id="adding-and-removing-services">Adding and removing services</h2>
+<p>A release creates each service its file declares that the deployment doesn't have yet. It never deletes one: a file that stops declaring a service the deployment runs stops its release before anything is built, with <code>RELEASE_WOULD_DELETE</code>, and the service goes on running. To delete a service, use <strong>Delete…</strong> on the deployment, and choose whether to keep its disk. See <a href="/docs/deploy/deleting-resources/">Deleting resources and kept data</a>.</p>
+<h2 id="shutting-down">Shutting down</h2>
+<p>When a replica is stopped, it receives <code>SIGTERM</code> and has <code>termination_grace_seconds</code> to finish its work, 30 seconds by default, before it's killed. Give a worker that processes long jobs more time. On Knative the request timeout sets this instead.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/service-network.webp"><img src="https://www.inframan.cloud/shots/docs/service-network.webp" alt="A service's Settings → Network: its port, domains, path prefix and rewrite, automatic HTTPS address, request timeout and CORS" loading="lazy" decoding="async"></a><figcaption>A service's Settings → Network: its port, domains, path prefix and rewrite, automatic HTTPS address, request timeout and CORS</figcaption></figure>
+

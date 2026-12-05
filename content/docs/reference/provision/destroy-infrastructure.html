@@ -1,0 +1,32 @@
+<p>Destroying an infrastructure removes everything Inframan created for it, in the right order: your deployments, add-ons and platform apps first, then every volume, then the cluster, the network and the Terraform state. Anything Inframan isn't allowed to delete is handed back to you as a script, so nothing is left running or billing without you knowing.</p>
+<aside class="manual-callout"><strong>Warning</strong><p>This deletes every volume on the infrastructure, including the data in its PostgreSQL and Redis add-ons and the disks its deployments kept when a service was deleted. It can't be undone. Export anything you want to keep first. The backups a deleted PostgreSQL kept are handed back to you instead, below.</p></aside>
+<h2 id="before-you-begin">Before you begin</h2>
+<ul>
+<li>The <strong>Admin</strong> role. Destroying is only possible in the console. A connected AI assistant can't do it.</li>
+<li>The infrastructure must have finished provisioning. You can't destroy one that's still provisioning or already being destroyed. Add-on installs that are still running are stopped first.</li>
+</ul>
+<h2 id="destroy-it">Destroy it</h2>
+<div class="manual-component"><div class="manual-component"><strong>Open the danger zone</strong><p>Open the infrastructure's <strong>Settings</strong> and select <strong>Danger zone</strong>.</p><figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-destroy-infrastructure-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-destroy-infrastructure-1.webp" alt="The infrastructure's Settings tab and its Danger zone section boxed, with Destroy this infrastructure and its Destroy button" loading="lazy" decoding="async"></a><figcaption>The infrastructure's Settings tab and its Danger zone section boxed, with Destroy this infrastructure and its Destroy button</figcaption></figure></div><div class="manual-component"><strong>Confirm</strong><p>Click <strong>Destroy</strong>, type the infrastructure's name, and click <strong>Destroy infrastructure</strong>.</p><figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-destroy-infrastructure-2.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-destroy-infrastructure-2.webp" alt="The Destroy this infrastructure dialog with the name Prod typed in the confirm field and Destroy infrastructure boxed" loading="lazy" decoding="async"></a><figcaption>The Destroy this infrastructure dialog with the name Prod typed in the confirm field and Destroy infrastructure boxed</figcaption></figure></div><div class="manual-component"><strong>Wait for the teardown</strong><p>The infrastructure shows <strong>Destroying</strong> while the teardown runs. On AWS it usually takes about 8 minutes. On Google Cloud it takes longer, mostly waiting for GKE to delete the cluster.</p></div><div class="manual-component"><strong>Delete what's handed back</strong><p>If the infrastructure turns <strong>Action required</strong>, follow the next section. Otherwise it disappears from the list when it's done.</p></div></div>
+<h2 id="what-gets-deleted">What gets deleted</h2>
+<div class="manual-component"><div class="manual-component"><strong>Google Cloud</strong><p>In this order:</p><ol>
+<li>Your deployments on the infrastructure.</li>
+<li>Add-ons, such as PostgreSQL and Redis.</li>
+<li>Platform apps, with the gateway last.</li>
+<li>Every persistent volume and its disk. Deleting a GKE cluster doesn't delete its disks, so Inframan releases them first.</li>
+<li>The monitoring certificate authority kept in Secret Manager.</li>
+<li>The GKE cluster.</li>
+<li>The network.</li>
+<li>The bucket that held the infrastructure's Terraform state.</li>
+</ol></div><div class="manual-component"><strong>AWS</strong><p>The teardown works from the outside in. It sweeps the account for everything the infrastructure created, such as EC2 instances, EBS disks, load balancers and Elastic IPs, and then deletes the EKS cluster and the VPC.</p><aside class="manual-callout"><strong>Note</strong><p>CloudWatch log groups that EKS created aren't deleted.</p></aside></div></div>
+<h2 id="when-the-infrastructure-needs-action">When the infrastructure needs action</h2>
+<p>Some identities were created by a setup script you ran, such as the roles from the infrastructure's one-time setup. Inframan doesn't have the rights to delete those, by design. When any are left, the infrastructure turns <strong>Action required</strong> and shows a script that deletes them:</p>
+<ul>
+<li><strong>Google Cloud:</strong> service accounts named with the infrastructure's short ID.</li>
+<li><strong>AWS:</strong> roles named <code>inframan-&lt;infra8&gt;-*</code>.</li>
+</ul>
+<p>Data kept on purpose is listed apart, each with where it is and the commands that delete it: the backups and password a deleted PostgreSQL kept (see <a href="/docs/deploy/deleting-resources/#kept-data">Deleting resources and kept data</a>), and Grafana's data. Run those once you no longer need the data.</p>
+<p>Run the script in Cloud Shell or AWS CloudShell, then click <strong>Continue</strong>. Inframan removes the infrastructure's record.</p>
+<p>The cloud account's own identities, the ones from <a href="/docs/provision/cloud-accounts/">Connect a cloud account</a>, stay in place. They're shared by every infrastructure in that account.</p>
+<h2 id="if-the-teardown-fails">If the teardown fails</h2>
+<p>The infrastructure turns <strong>Deletion failed</strong> and shows the step that failed. Fix the cause if it's on your side, such as a resource you added to the network by hand, then click <strong>Resume deletion</strong> to run the teardown again.</p>
+

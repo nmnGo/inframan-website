@@ -1,0 +1,75 @@
+/* The journal uses the same type and theme tokens as the product site. */
+.blog-main .blog-intro { padding-block: clamp(38px, 6vw, 78px) 24px; border: 0; }
+.blog-main .blog-intro-grid { display: block; }
+.blog-main .blog-intro h1 { font-size: clamp(3rem, 7.3vw, 6rem); line-height: 1; }
+.blog-main .blog-intro .landing-lead { max-width: 48ch; margin-top: 16px; font-size: clamp(1rem, 1.6vw, 1.18rem); }
+.blog-main .blog-feature-section { padding-block: 12px clamp(36px, 5vw, 64px); }
+.blog-main .blog-feature { grid-template-columns: 1.16fr 1fr; border-radius: var(--radius-card); min-height: clamp(315px, 32vw, 405px); }
+.blog-main .blog-feature-image { order: -1; display: grid; place-items: center; padding: var(--media-inset); background: var(--surface-media); }
+.blog-main .blog-feature-image img { position: static; height: auto; aspect-ratio: var(--media-aspect); border-radius: var(--radius-media-inner); }
+.blog-main .blog-feature-copy { justify-content: center; padding: clamp(22px, 3.8vw, 56px); }
+.blog-main .blog-feature h2 { font-size: clamp(2rem, 3.5vw, 3.4rem); letter-spacing: -.05em; line-height: 1.04; text-wrap: balance; }
+.blog-main .blog-feature .feature-link { border: 0; padding: 0; margin-top: 19px; gap: 10px; align-items: center; font-weight: 600; }
+.blog-main .blog-feature .feature-meta { margin: 0; padding-top: 13px; }
+.blog-main .blog-feature-copy .kicker { margin-bottom: 15px; }
+.blog-main .blog-library { padding-top: 30px; }
+.blog-main .blog-library-heading { flex-direction: row; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
+.blog-main .blog-library-heading h2 { font-size: clamp(1.85rem, 3.2vw, 2.65rem); }
+.journal-tools { display: flex; gap: 10px; align-items: center; }
+.journal-tools input, .journal-tools select { font: 400 var(--text-small)/1.3 var(--font); border: 1px solid var(--line); color: var(--text); background: var(--surface); border-radius: var(--radius-control); min-height: var(--control-height); padding-inline: 12px; min-width: 0; }
+.journal-tools input { width: 180px; }
+.journal-tools input::placeholder { color: var(--muted); }
+.journal-status { font: .86rem/1.5 var(--font); color: var(--muted); }
+.journal-status:not(:empty) { margin: -8px 0 16px; }
+.blog-main .blog-grid { gap: 32px 24px; }
+.blog-main .blog-card { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+.blog-main .blog-card > a { padding: 0; min-height: 0; }
+.blog-main .blog-card-image { margin: 0 0 14px; border-radius: var(--radius-media); }
+.blog-main .blog-card h3 { font-size: clamp(1.25rem, 1.9vw, 1.52rem); text-wrap: pretty; line-height: 1.19; letter-spacing: -.035em; }
+.blog-main .blog-card a:hover h3, .blog-main .blog-feature:hover h2 { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .14em; }
+.blog-main .blog-card:has(.blog-card-image) p, .blog-main .blog-card:has(.blog-card-image) .blog-card-bottom { display: none; }
+.blog-main .blog-card:not(:has(.blog-card-image)) { padding-top: 20px; border-top: 2px solid var(--line); }
+.blog-main .blog-card-top { margin-bottom: 8px; }
+.blog-main .blog-rss { margin-top: 40px; }
+.field-guide .article-header { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); column-gap: clamp(24px, 4vw, 64px); padding-block: 32px clamp(34px, 5vw, 65px); }
+.field-guide .article-header > :not(.article-cover) { grid-column: 1; }
+.field-guide .article-header .breadcrumb { grid-column: 1 / -1; margin: 0 0 clamp(25px, 4vw, 52px); }
+.field-guide .article-header .kicker { margin: 0 0 14px; align-self: end; }
+.field-guide .article-header h1 { margin: 0; font-size: clamp(2.5rem, 4.7vw, 4.9rem); line-height: 1.035; text-wrap: balance; }
+.field-guide .article-header .article-dek { margin-top: 16px; font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.62; text-wrap: pretty; }
+.field-guide .article-meta { margin-top: 18px; }
+.field-guide .article-cover { grid-column: 2; grid-row: 2 / 6; align-self: center; margin: 0; border-radius: var(--radius-media); overflow: hidden; }
+.field-guide .article-cover img { width: 100%; aspect-ratio: var(--media-aspect); object-fit: cover; }
+.field-guide .article-layout { grid-template-columns: minmax(145px, 220px) minmax(0, 680px); justify-content: center; gap: clamp(30px, 6.5vw, 100px); padding-block: clamp(35px, 5.5vw, 78px); }
+.field-guide .article-sidebar nav a { font-size: .91rem; line-height: 1.45; }
+.field-guide .article-sidebar nav > p { font-size: .72rem; }
+.field-guide .article-body p { line-height: 1.76; text-wrap: pretty; }
+.field-guide .article-body code { font-size: .9em; overflow-wrap: anywhere; }
+.field-guide .article-body h2 { line-height: 1.19; text-wrap: balance; }
+.field-guide .mobile-toc { display: none; }
+@media (max-width: 900px) {
+  .field-guide .article-layout { grid-template-columns: minmax(0, 680px); gap: 28px; }
+  .field-guide .desktop-toc { display: none; }
+  .field-guide .mobile-toc { display: block; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .field-guide .mobile-toc summary { font-weight: 550; cursor: pointer; }
+  .field-guide .mobile-toc nav { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
+}
+@media (max-width: 700px) {
+  .blog-main .blog-feature, .field-guide .article-header { display: flex; flex-direction: column; }
+  .blog-main .blog-feature-image { order: -1; aspect-ratio: auto; }
+  .blog-main .blog-feature-copy { padding: 22px; }
+  .blog-main .blog-library-heading { align-items: flex-start; }
+  .journal-tools { width: 100%; }
+  .journal-tools input, .journal-tools select { flex: 1; width: 0; }
+  .field-guide .article-header .kicker { align-self: flex-start; }
+  .field-guide .article-cover { width: 100%; margin-top: 23px; }
+}
+
+.field-guide .article-header:has(.article-architecture) { grid-template-columns: minmax(0, 1fr); }
+.field-guide .article-header .article-architecture { grid-column: 1; grid-row: auto; max-width: 1120px; width: 100%; margin-top: 28px; align-self: stretch; background: transparent; overflow: visible; }
+.field-guide .article-architecture img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; border-radius: var(--radius-media-inner); }
+.field-guide .article-architecture figcaption { margin-top: 12px; max-width: 72ch; color: var(--muted); font-size: .92rem; line-height: 1.55; }
+.field-guide .article-architecture figcaption a { color: var(--accent); text-decoration: underline; text-underline-offset: .15em; }
+.article-body .article-published-date { color: var(--muted); font-size: .85rem; margin: 0 0 16px; }
+.article-body .article-product > p { color: var(--body); font-size: 1rem; letter-spacing: normal; margin: 0 0 14px; }
+.field-guide .article-body .scope-table caption { color: var(--muted); text-align: left; padding: 0 0 8px; font-size: .9rem; }

@@ -1,0 +1,45 @@
+<p>Every infrastructure has a trace store, Tempo, and an OpenTelemetry endpoint on every node, ready to receive. Your services send traces with the OpenTelemetry SDK for their language, and you read them in the console as a waterfall of spans.</p>
+<h2 id="send-traces">Send traces</h2>
+<p>Add <code>traces: {}</code> to the service in <a href="/docs/deploy/inframan-yaml/#traces"><code>inframan.yaml</code></a>:</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>traces:</span> {}
+</code></pre>
+<p>Each version of the service then gets the standard OpenTelemetry environment variables, which every official SDK reads:</p>
+<ul>
+<li><code>OTEL_SERVICE_NAME</code>, set to the service's name, which is how the console finds its traces.</li>
+<li>The endpoint and protocol of the infrastructure's collector: OTLP over HTTP to port 4318 by default.</li>
+<li>A sampler: every trace on a non-production infrastructure, one in ten on production.</li>
+<li>The namespace, version and environment, as resource attributes.</li>
+</ul>
+<p>Only traces are exported. The variables are set once the monitoring stack is ready.</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Field</th><th>What it sets</th></tr></thead><tbody><tr><td><code>sample_ratio</code></td><td>The share of traces kept, more than 0 and at most 1</td></tr><tr><td><code>protocol</code></td><td><code>http</code>, the default, or <code>grpc</code>, to port 4317</td></tr></tbody></table></div>
+<p>A variable of the same name that the service sets itself, in <code>env</code>, an env group or a secret, wins. To set everything yourself instead, point your SDK at the in-cluster endpoint:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Protocol</th><th>Endpoint</th></tr></thead><tbody><tr><td>OTLP over HTTP</td><td><code>http://alloy.monitoring.svc.cluster.local:4318</code></td></tr><tr><td>OTLP over gRPC</td><td><code>http://alloy.monitoring.svc.cluster.local:4317</code></td></tr></tbody></table></div>
+<aside class="manual-callout"><strong>Warning</strong><p>If you set the service name yourself, set it to the service's name in <code>inframan.yaml</code>. Inframan finds a service's traces by matching it, so traces sent under another name won't show up for the service.</p></aside>
+<p>Then turn on tracing in your code. Automatic instrumentation covers HTTP servers and clients, database drivers and most popular frameworks:</p>
+<div class="manual-component"><div class="manual-component"><strong>Node.js</strong><pre><code class="language-bash">npm install @opentelemetry/api @opentelemetry/auto-instrumentations-node
+</code></pre><p>Start your app with the instrumentation loaded:</p><pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>start_command:</span> <span>node</span> <span>--require</span> <span>@opentelemetry/auto-instrumentations-node/register</span> <span>dist/server.js</span>
+</code></pre></div><div class="manual-component"><strong>Python</strong><pre><code class="language-bash">pip install opentelemetry-distro opentelemetry-exporter-otlp
+opentelemetry-bootstrap -a install
+</code></pre><p>Start your app through the instrumentation wrapper:</p><pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>start_command:</span> <span>opentelemetry-instrument</span> <span>gunicorn</span> <span>app:app</span> <span>--bind</span> <span>0.0</span><span>.0</span><span>.0</span><span>:8080</span>
+</code></pre></div><div class="manual-component"><strong>Other languages</strong><p>Use your language's OpenTelemetry SDK with an OTLP exporter. The environment variables <code>traces:</code> sets are read by every official SDK. See the <a href="https://opentelemetry.io/docs/languages/">OpenTelemetry documentation</a>.</p></div></div>
+<p>Tracing is opt-in on purpose. Inframan makes no spans itself, and the mesh records none: your code decides what's traced, and nothing is added to your services that you didn't choose.</p>
+<h2 id="read-traces">Read traces</h2>
+<p>Open the infrastructure's <strong>Observability</strong> tab and select <strong>Traces</strong>. <strong>Traces</strong> lists recent traces for the selected services. Select one to open its waterfall, under <strong>Trace</strong>:</p>
+<ul>
+<li>The trace's <strong>Trace ID</strong>, total <strong>Duration</strong>, number of <strong>Spans</strong> and the <strong>Services</strong> it crossed.</li>
+<li>One bar per span, sized by its duration relative to the whole trace, so the slow step stands out.</li>
+</ul>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/traces.webp"><img src="https://www.inframan.cloud/shots/docs/traces.webp" alt="Observability → Traces: recent traces from services that export OpenTelemetry spans, each with its duration" loading="lazy" decoding="async"></a><figcaption>Observability → Traces: recent traces from services that export OpenTelemetry spans, each with its duration</figcaption></figure>
+<p>A log line with a <code>trace_id</code> field opens its trace directly. See <a href="/docs/monitor/logs/#jump-from-a-log-line-to-its-trace">Logs</a>.</p>
+<h2 id="how-long-traces-are-kept">How long traces are kept</h2>
+<p>24 hours on a non-production infrastructure, unless you change it. See <a href="/docs/monitor/monitoring-stack/#change-retention">Change retention</a>.</p>
+<h2 id="traces-for-an-ai-assistant">Traces for an AI assistant</h2>
+<p>A connected assistant can search a service's recent traces, over up to 7 days, and open any trace by its ID. It gets the spans in order, with their HTTP, RPC, database and exception details, and the spans that failed, which makes it good at finding where a slow or failing request went wrong.</p>
+

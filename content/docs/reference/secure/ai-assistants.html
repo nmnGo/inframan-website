@@ -1,0 +1,56 @@
+<p>An AI assistant, such as Claude or Cursor, connects to Inframan as <strong>you</strong>. It signs in through your browser, gets a token for one instance, and every tool call it makes goes through the same role checks as the console. An assistant can never do more than the person who connected it.</p>
+<aside class="manual-callout"><strong>Note</strong><p>This page is about an assistant you connect to Inframan, which acts as you. A model running in your cluster, as a service of a deployment or a deployment of its own, is an <a href="/docs/agents/overview/">agent</a>, with its own <a href="/docs/agents/security-and-budgets/">security model</a>.</p></aside>
+<h2 id="how-an-assistant-signs-in">How an assistant signs in</h2>
+<ol>
+<li>
+<p>The assistant calls Inframan's MCP server and is told it needs to sign in, and where.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/secure-ai-assistants-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/secure-ai-assistants-1.webp" alt="The Connect AI dialog from the console's header with the MCP server's address boxed" loading="lazy" decoding="async"></a><figcaption>The Connect AI dialog from the console's header with the MCP server's address boxed</figcaption></figure>
+</li>
+<li>
+<p>Your browser opens. You sign in as usual and see a consent screen naming the assistant, the <strong>Instance</strong> it will act on, who you're <strong>Signed in as</strong>, and the role it's <strong>Acting with</strong>.</p>
+</li>
+<li>
+<p>When you approve, the assistant gets a token for that one instance. Access tokens last 15 minutes and are refreshed automatically, and a refresh token is replaced each time it's used. On a hosted console a refresh token lasts 30 days, and reusing an old one revokes the whole chain. If your control plane runs in your own Google Cloud project and people sign in through the Inframan dashboard, it lasts 24 hours.</p>
+</li>
+</ol>
+<p>To connect one, see <a href="/docs/get-started/ai-assistants/">Connect an AI assistant</a>.</p>
+<h2 id="what-an-assistant-can-do">What an assistant can do</h2>
+<p>With your role's permissions, an assistant can:</p>
+<ul>
+<li>Read everything you can, including metrics, logs and traces, by name.</li>
+<li>Register and verify cloud accounts, provision infrastructures and retry them.</li>
+<li>Create, update, deactivate, reactivate and restart deployments of every kind, an agent deployment included.</li>
+<li>Open a deletion of a deployment's services, agents and app store items that keeps all their data, and cancel one.</li>
+<li>Add domains, and create, update and link pipelines.</li>
+<li>Create env groups, remove a variable from one, and install add-ons.</li>
+<li>Stop and replay releases, change traffic and roll back.</li>
+<li>Start an <a href="/docs/monitor/investigations/">investigation</a> of a failure, when you ask it to, and read its report.</li>
+<li>Read <a href="/docs/secure/vulnerabilities/">vulnerabilities</a>, rescan images, and open a pull request that fixes one.</li>
+<li>Read the optimizer's and node placement's findings, apply them to the platform's components, and open a <a href="/docs/optimize/right-sizing/">right-sizing</a> pull request for an application's services.</li>
+<li>Start and stop an agent's runs, and read its runs and conversations.</li>
+<li>Walk you through setting up identities, such as workload identity. You run the commands it gives you.</li>
+</ul>
+<aside class="manual-callout"><strong>Warning</strong><p>An assistant can create resources your cloud provider bills for, such as an infrastructure or an add-on. Keep your assistant's tool approval prompts switched on for Inframan.</p></aside>
+<h2 id="what-always-stays-with-a-person">What always stays with a person</h2>
+<p>Some actions are never offered to an assistant, whatever your role. They're available only in the console or the CLI:</p>
+<ul>
+<li>Destroying an infrastructure, or permanently deleting a deployment. An assistant can deactivate a deployment.</li>
+<li>Deleting data: a disk, a PostgreSQL's backups and password, when its resource is deleted, and data that was kept. See <a href="/docs/deploy/deleting-resources/">Deleting resources and kept data</a>.</li>
+<li>Deleting cloud accounts, domains, pipelines, env groups, a service's variables, infrastructure secrets or add-ons. An assistant can remove one variable from an env group.</li>
+<li>Setting variable values, setting env group values, and creating infrastructure secrets.</li>
+<li>Installing or reconfiguring platform apps, and changing node pools.</li>
+<li>Setting an infrastructure's model connections, making an agent's webhook URL, and approving or denying an agent's tool call.</li>
+<li>Setting up notification channels, and the investigator's model and budgets.</li>
+<li>Putting an infrastructure to sleep straight away. An assistant can set its business hours.</li>
+<li>Exporting an infrastructure's environment.</li>
+<li>Opening a kubectl tunnel.</li>
+<li>Connecting GitHub.</li>
+</ul>
+<h2 id="approvals">Approvals</h2>
+<p>Inframan doesn't add an approval step of its own. Your assistant already asks you before each tool call, and a second prompt for the same decision would only get in the way. Permissions and tenant checks still run on Inframan's side for every call.</p>
+<h2 id="revoking-access">Revoking access</h2>
+<ul>
+<li>Remove the Inframan connector from your assistant to disconnect it.</li>
+<li>An Admin who removes you from the instance also cuts off every assistant you connected. See <a href="/docs/secure/sign-in-and-roles/#change-or-remove-access">Sign-in and roles</a>.</li>
+</ul>
+

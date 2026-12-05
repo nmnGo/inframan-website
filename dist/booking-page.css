@@ -1,0 +1,108 @@
+/* A focused booking destination within the existing Inframan theme. */
+.booking-nav{height:78px;display:flex;align-items:center;gap:22px;padding:0 28px}
+.booking-nav .booking-home-link{font:11px/1.6 var(--mono);color:var(--muted);margin-left:auto}
+.booking-nav .booking-home-link:hover{color:var(--text)}
+.booking-nav .theme-toggle{margin-left:0}
+.booking-page{padding:36px 32px 28px;min-height:calc(100svh - 150px)}
+.booking-page .booking-shell{grid-template-columns:310px minmax(0,1fr)}
+.booking-page .booking-host{padding:32px 27px;background:var(--surface)}
+.booking-page .booking-host>.kicker{font-size:8px;line-height:1.9;margin-bottom:24px}
+.booking-page h1{font-size:37px;line-height:1.12;letter-spacing:-.045em;margin-bottom:22px}
+.booking-page .booking-host>p:not(.kicker):not(.booking-note){font-size:14px;line-height:1.8;color:var(--muted)}
+.booking-page .meeting-meta{margin:23px 0;gap:10px;font-size:11px}
+.booking-agenda{list-style:decimal-leading-zero;padding-left:27px;font-size:12px;line-height:1.8;color:var(--muted);margin:25px 0 29px}
+.booking-agenda li{padding-left:4px;margin-bottom:8px}
+.booking-agenda li::marker{font-family:var(--mono);font-size:9px;color:var(--faint)}
+.booking-page .booking-note{font-size:11px;line-height:1.8}
+.booking-page .booking-main{padding:30px}
+.booking-page .booking-step{font-size:9px;margin-bottom:23px}
+.booking-page .calendar-and-times{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:25px}
+.booking-page .time-panel{padding-left:22px}
+.booking-page .time-options{max-height:280px;grid-template-columns:1fr}
+.booking-page .calendar-day{min-height:35px;font-size:12px}
+.booking-page .time-slot{font-size:11px;min-height:40px}
+.booking-page .booking-main input,.booking-page .booking-main textarea,.booking-page .booking-main select{font-size:13px;min-height:43px}
+.booking-page .booking-main form label{font-size:12px}
+.booking-page #booking-details>h2{font-size:27px}
+.booking-page .calendar-caption{font-size:10px}
+.booking-page .handoff-note{font-size:11px}
+.booking-footer{padding:18px 32px;display:flex;justify-content:space-between;gap:20px;color:var(--faint);font:9px/1.8 var(--mono);border-top:1px solid var(--line)}
+.booking-footer a:hover{color:var(--text)}
+.booking-contact-links{display:flex;flex-wrap:wrap;gap:12px 24px}
+@media(max-width:1100px){.booking-page{padding:26px 24px}.booking-page .booking-shell{grid-template-columns:265px minmax(0,1fr)}.booking-page .booking-host{padding:26px 23px}.booking-page h1{font-size:32px}.booking-page .booking-main{padding:25px}.booking-page .calendar-and-times{gap:18px}.booking-page .time-panel{padding-left:17px}.booking-page .calendar-week,.booking-page .calendar-grid{gap:3px}}
+@media(max-width:900px){.booking-page .booking-shell{grid-template-columns:235px minmax(0,1fr)}.booking-page .calendar-and-times{grid-template-columns:1fr}.booking-page .time-panel{padding:19px 0 0;border-left:0;border-top:1px solid var(--line)}.booking-page .time-options{grid-template-columns:repeat(3,minmax(0,1fr));max-height:145px}.booking-page .calendar-day{min-height:33px}.booking-page .meeting-meta{display:grid}}
+@media(max-width:700px){.booking-nav{height:66px;padding:0 18px;gap:15px}.booking-nav .brand{font-size:24px;gap:5px}.booking-nav .brand-logo{width:43px;height:43px}.booking-nav .booking-home-link{font-size:9px}.booking-nav .theme-toggle{width:31px;height:31px}.booking-page{padding:22px 18px;min-height:0}.booking-page .booking-shell{grid-template-columns:1fr}.booking-page .booking-host{padding:25px 23px}.booking-page .booking-host>.kicker{margin-bottom:15px}.booking-page h1{font-size:31px;margin-bottom:13px}.booking-page h1 br{display:none}.booking-page h1 em:before{content:' '}.booking-page .booking-host>p:not(.kicker):not(.booking-note){font-size:13px}.booking-page .meeting-meta{display:flex;margin:17px 0 0;font-size:10px;gap:19px}.booking-page .booking-agenda,.booking-page .host-email{display:none}.booking-page .booking-note{margin-top:15px;font-size:10px}.booking-page .booking-main{padding:24px 19px}.booking-page .calendar-day{min-height:36px;font-size:12px}.booking-page .booking-step{font-size:8px;line-height:1.9;margin-bottom:19px}.booking-page .time-options{max-height:145px}.booking-page .time-slot{font-size:10px;min-height:40px}.booking-footer{padding:16px 18px;font-size:8px;gap:12px;flex-wrap:wrap}.booking-page .booking-main input,.booking-page .booking-main textarea,.booking-page .booking-main select{font-size:16px}.booking-page .form-pair{grid-template-columns:1fr}.booking-page .booking-submit{font-size:9px}}
+@media(max-width:375px){.booking-nav{padding-inline:12px;gap:10px}.booking-nav .brand{font-size:22px}.booking-nav .brand-logo{width:40px;height:40px}.booking-nav .booking-home-link{font-size:8px}.booking-page{padding:18px 12px}.booking-page .booking-main{padding:22px 15px}.booking-page .booking-host{padding:23px 20px}}
+
+.booking-page .booking-step {
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+.booking-page .booking-alternate {
+  margin-top: 20px;
+  font-size: .875rem;
+}
+.booking-page .booking-alternate a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.booking-page .time-slot {
+  line-height: 1.5;
+}
+.booking-page .slot-day {
+  display: block;
+  font-size: var(--text-caption);
+}
+.booking-page .booking-main form label,
+.booking-page .calendar-caption,
+.booking-page .meeting-meta,
+.booking-page .booking-note,
+.booking-page .time-slot,
+.booking-footer {
+  font-size: var(--text-small);
+}
+.booking-page .booking-main input,
+.booking-page .booking-main select,
+.booking-page .booking-main textarea,
+.booking-page .time-slot {
+  border-radius: var(--radius-control);
+  min-height: var(--control-height);
+}
+.booking-page .booking-agenda {
+  font-size: var(--text-small);
+}
+@media (max-width: 700px) {
+  .booking-page .time-slot,
+  .booking-page .booking-submit {
+    min-height: 44px;
+    font-size: .875rem;
+  }
+  .booking-page .calendar-day {
+    min-height: 40px;
+  }
+  .booking-page .time-options {
+    max-height: 180px;
+  }
+}
+
+.booking-page .time-options, .briefing .time-options {
+  --slot-row: 56px;
+  --slot-gap: 8px;
+  display: grid;
+  grid-auto-rows: var(--slot-row);
+  gap: var(--slot-gap);
+  block-size: 256px;
+  max-height: none;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  align-content: start;
+}
+.booking-page .time-slot, .briefing .time-slot { min-height: var(--slot-row); height: var(--slot-row); padding-block: 8px; flex-shrink: 0; }
+.booking-page .booking-submit { white-space: normal; }
+@media(max-width:900px) {
+  .booking-page .time-options, .briefing .time-options { grid-template-columns: repeat(2,minmax(0,1fr)); block-size: 192px; }
+}

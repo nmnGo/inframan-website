@@ -1,0 +1,57 @@
+{
+  "slug": "promote-docker-image-digest",
+  "category": "Platform engineering",
+  "title": "The Docker image you tested should be the image you ship",
+  "seoTitle": "Promote the Same Docker Image Digest from Staging to Production | Inframan",
+  "description": "Build a container once, promote the same digest from staging to production and keep enough release information to verify rollback.",
+  "dek": "Build the container once, test it in staging, and deploy the same image digest to production. Keep environment configuration separate and record which version went with the image. That gives the team something it can verify during a release or rollback.",
+  "published": "2026-12-02",
+  "modified": "2026-12-02",
+  "seriesDate": "2026-12-23",
+  "variant": "field-guide",
+  "cover": "/assets/blog/promote-docker-image-digest.webp",
+  "socialImage": "/assets/blog/promote-docker-image-digest.jpg",
+  "socialAlt": "A sealed violet cartridge between two matching metal fixtures.",
+  "sections": [
+    {
+      "id": "same-commit",
+      "title": "Why can two builds from the same Git commit behave differently?",
+      "html": "<p>A staging build passes at 10:00. Production rebuilds the same commit at 15:00 and pulls a newer base image under the same tag. Your diff is empty, but you’re deploying a different artifact. Similar changes can come from unpinned dependencies or a build-time setting that quietly changes between environments.</p><p>Aravindhan’s guide separates runtime configuration from the image. Kostis Kapelonis’s CI/CD guidance puts the deployable artifact at the centre of the pipeline. A useful rule for production approval follows from both: approve the image digest that passed staging, alongside the environment configuration you intend to launch it with. <a href=\"https://fenaravindhan.medium.com/build-once-deploy-many-promoting-one-image-through-dev-staging-and-prod-23f3783ca176\">Aravindhan on promoting one image through staging and production</a> · <a href=\"https://medium.com/containers-101/enterprise-ci-cd-best-practices-part-1-94a0aa87b4e\">Kostis Kapelonis on CI/CD practices and artifact promotion</a></p>"
+    },
+    {
+      "id": "record-the-release",
+      "title": "What should accompany the image digest?",
+      "html": "<p>Save the source commit, the image digest, the deployment configuration version, and any migration version as part of the release record. Keep environment-specific values and secrets out of the image where possible. For something like a frontend API URL bundled at build time, decide whether to move it to runtime configuration or test the environment-specific artifact itself.</p><p>A human-readable tag is useful for lookup. Kubernetes supports a digest reference that pins the content and uses the digest for pulls when both are supplied. If staging runs on ARM and production runs on x86, the same multi-platform index can resolve to different images. Validate the production architecture or record the platform-specific manifest you actually tested. <a href=\"https://kubernetes.io/docs/concepts/containers/images/\">Kubernetes documentation on image tags and digests</a> · <a href=\"https://github.com/opencontainers/image-spec/blob/main/image-index.md\">OCI image index specification</a></p>"
+    },
+    {
+      "id": "verify-the-rollback",
+      "title": "How do you know a rollback restored the right release?",
+      "html": "<p>Rehearse a rollback in staging and inspect the running image digest, the configuration version and a real application request. Keep the previous image retrievable through the recovery window. A correct digest can still fail with a changed secret, a missing dependency or a database schema the earlier release cannot read.</p><p>The handover test is simple. Can the next engineer say exactly what is running and see what will change when traffic goes back? Put that answer next to the release in the place the team already checks during an incident.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Aravindhan on promoting one image through staging and production",
+      "https://fenaravindhan.medium.com/build-once-deploy-many-promoting-one-image-through-dev-staging-and-prod-23f3783ca176"
+    ],
+    [
+      "Kostis Kapelonis on CI/CD practices and artifact promotion",
+      "https://medium.com/containers-101/enterprise-ci-cd-best-practices-part-1-94a0aa87b4e"
+    ],
+    [
+      "Kubernetes documentation on image tags and digests",
+      "https://kubernetes.io/docs/concepts/containers/images/"
+    ],
+    [
+      "OCI image index specification",
+      "https://github.com/opencontainers/image-spec/blob/main/image-index.md"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productCopy": "Bring a service whose staging and production builds are separate today. Inframan records application releases as revisions with their deployed images and lets you route traffic back to a previous revision. We’ll walk through what that gives your team to verify before release and during rollback.",
+  "productLabel": "Review an image and revision with Inframan",
+  "related": [
+    "how-inframan-works",
+    "database-migration-rollback-after-cutover"
+  ]
+}

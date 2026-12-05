@@ -1,0 +1,30 @@
+<p>A <strong>connection</strong> tells Inframan that one service depends on something else: another service, a PostgreSQL or Redis add-on on a non-production infrastructure, or a Storage bucket. You choose the environment variable's name, and Inframan fills in its value every time it deploys.</p>
+<p>Use a connection, never a hard-coded value in <code>env</code>, for any address inside the platform. Addresses change between releases, and passwords rotate. Connections keep up with both.</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>web:</span>
+    <span>port:</span> <span>3000</span>
+    <span>connections:</span>
+      <span>API_URL:</span> <span>service/shop/api</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>connections:</span>
+      <span>DATABASE_URL:</span> <span>postgres/main</span>
+      <span>REDIS_URL:</span> <span>redis/cache</span>
+      <span>UPLOADS_BUCKET:</span> <span>storage/uploads</span>
+</code></pre>
+<h2 id="what-you-can-connect-to">What you can connect to</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Slug</th><th>The variable receives</th></tr></thead><tbody><tr><td><code>service/&lt;application&gt;/&lt;service&gt;</code></td><td>The internal URL of a web service, such as <code>http://api-v42-00001.shop.svc.cluster.local</code>, or a TCP server's <code>host:port</code>, such as <code>broker.shop.svc.cluster.local:9092</code></td></tr><tr><td><code>postgres/&lt;instance&gt;</code></td><td>A PostgreSQL URL with credentials, of one installed from the app store or declared in <code>appstore:</code>. See <a href="/docs/provision/add-ons/postgresql/">PostgreSQL</a>.</td></tr><tr><td><code>redis/&lt;instance&gt;</code></td><td>A Redis URL with its password, of one installed or declared alike. See <a href="/docs/provision/add-ons/redis/">Redis</a>.</td></tr><tr><td><code>storage/&lt;instance&gt;</code></td><td>The bucket's name. The service must be granted the bucket first. See <a href="/docs/provision/add-ons/storage/">Storage</a>.</td></tr></tbody></table></div>
+<p>A service slug always names the application as well as the service. The target must be a web service, or a TCP server (a worker that declares a <code>port</code>), of the same application or of another one in the same namespace.</p>
+<h2 id="versions-stay-in-step">Versions stay in step</h2>
+<p>Every release deploys each service as a new version. When <code>web</code> connects to <code>api</code> in the same application, <code>web</code> receives the address of the <code>api</code> version that shipped in the same release, not whichever version happens to be getting traffic.</p>
+<p>This matters when you <a href="/docs/deploy/revisions/">split traffic</a> between revisions. A user's request may land on the old or the new revision at the edge, but once it's inside, every call between your services stays within that revision. Version 41 of <code>web</code> never calls version 42 of <code>api</code> by accident.</p>
+<p>The URL has no port, because it points at port 80 of the version's internal service. If your code needs a host and port, parse them from the URL. A TCP server's address isn't pinned to a version: it's the same in every release.</p>
+<h2 id="connections-set-the-deploy-order">Connections set the deploy order</h2>
+<p>A service is deployed after everything it connects to. In the example above, <code>api</code> is deployed before <code>web</code>, and the add-ons are ready before <code>api</code>. An add-on the deployment declares in <code>appstore:</code> is installed by the release first, and waited for. See <a href="/docs/deploy/app-store-items/">App store items in inframan.yaml</a>.</p>
+<p>A service that another deployment's service connects to can't be deleted until that connection is gone. See <a href="/docs/deploy/deleting-resources/#what-stops-a-deletion">Deleting resources</a>.</p>
+<p>Two services that connect to each other are refused, because neither could be deployed first. To fix a cycle, split out the side that's called back into its own service, built from the same image if that's simpler.</p>
+<h2 id="passwords-stay-out-of-your-spec">Passwords stay out of your spec</h2>
+<p>The value of an add-on connection is read from a Kubernetes Secret when the pod starts. It's never written into the workload's spec, so someone who can read your deployment can't read your database password from it. If you set a plain variable with the same name as a connection, the connection wins and the plain variable is dropped.</p>
+<h2 id="add-a-connection-in-the-console">Add a connection in the console</h2>
+<p>On a service's <strong>Variables</strong> tab, add a connection and pick its target from the services and add-ons on the infrastructure. Like other environment edits, it's proposed as a pull request to <code>inframan.yaml</code>.</p>
+

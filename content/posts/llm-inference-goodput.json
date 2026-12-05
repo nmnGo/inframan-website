@@ -1,0 +1,57 @@
+{
+  "slug": "llm-inference-goodput",
+  "category": "Cloud costs",
+  "title": "Measure LLM inference cost per answer that arrives on time",
+  "seoTitle": "LLM Inference Goodput: Cost per Request Within Your SLO | Inframan",
+  "description": "Measure LLM inference goodput with time to first token, generation speed and cost per request that meets your latency target.",
+  "dek": "Compare LLM serving setups by the share of requests that meet the latency targets your users need, then divide serving cost by that count. A GPU setup can generate more tokens per second and deliver fewer usable answers per dollar.",
+  "published": "2026-12-02",
+  "modified": "2026-12-02",
+  "seriesDate": "2026-12-26",
+  "variant": "field-guide",
+  "cover": "/assets/blog/llm-inference-goodput.webp",
+  "socialImage": "/assets/blog/llm-inference-goodput.jpg",
+  "socialAlt": "A violet GPU cooling assembly beside a metal stopwatch.",
+  "sections": [
+    {
+      "id": "define-goodput",
+      "title": "What is goodput in LLM inference?",
+      "html": "<p>Goodput counts the requests that meet a defined service objective. For a streaming app, pick a time to first token (TTFT) limit and a limit on how slowly tokens can arrive after that. A non-streaming API usually needs an end-to-end deadline instead. Count failures and timeouts against the attempted requests.</p><p>Jaideep Ray explains the latency and throughput tradeoff in batching. Prosus’s engineering write-up describes why prompt length, cache reuse and queueing matter for long-context agents. DistServe evaluates serving capacity under latency objectives for the first token and subsequent tokens. Use that insight to choose what you’re willing to pay for one good answer. <a href=\"https://medium.com/better-ml/throughput-latency-tradeoff-in-llm-inference-part-ii-6fa67d975aaa\">Jaideep Ray on the throughput-latency tradeoff in LLM inference</a> · <a href=\"https://medium.com/prosus-ai-tech-blog/scaling-open-weight-inference-for-long-context-agents-73719f1dd363\">Prosus AI Tech Blog on long-context inference</a> · <a href=\"https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin\">DistServe research on goodput and latency targets</a></p>"
+    },
+    {
+      "id": "compare-serving-cost",
+      "title": "Can the faster benchmark be more expensive?",
+      "html": "<p>Here’s a one-hour example. Both setups receive 10,000 requests with the same prompt and output mix. The target is a first token within 700 ms and an average time per output token below 70 ms. The numbers are illustrative.</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Illustrative cost by inference configuration\"><table class=\"scope-table\"><caption>Illustrative one-hour replay with 10,000 requests</caption><thead><tr><th scope=\"col\">Serving setup</th><th scope=\"col\">Hourly cost</th><th scope=\"col\">Meet both targets</th><th scope=\"col\">Cost per 1,000 within target</th></tr></thead><tbody><tr><th scope=\"row\">Larger batches</th><td>$12</td><td>6,000 (60%)</td><td>$2.00</td></tr><tr><th scope=\"row\">Smaller batches</th><td>$14</td><td>9,500 (95%)</td><td>$1.47</td></tr></tbody></table></div><p>The $14 setup costs about 26% less per thousand requests that meet both targets. If the service objective is 95% of requests meeting both thresholds, it also clears the bar. Include idle accelerator time and other serving costs in both figures so each setup has the same cost boundary.</p>"
+    },
+    {
+      "id": "run-the-benchmark",
+      "title": "How do you benchmark this against real traffic?",
+      "html": "<p>Replay a representative mix of prompt lengths, output lengths and request bursts. Measure cold and warm periods separately. A test made entirely of short prompts or warm cache hits can make the larger batch look better than it will on your longest customer requests.</p><p>Record completions, failures, TTFT, time per output token and end-to-end latency for each configuration. Tools such as vLLM’s serving benchmark support goodput thresholds. Check answer quality separately if the test changes the model or quantization. <a href=\"https://docs.vllm.ai/en/latest/cli/bench/serve/\">vLLM serving benchmark documentation</a></p>"
+    }
+  ],
+  "sources": [
+    [
+      "Jaideep Ray on the throughput-latency tradeoff in LLM inference",
+      "https://medium.com/better-ml/throughput-latency-tradeoff-in-llm-inference-part-ii-6fa67d975aaa"
+    ],
+    [
+      "Prosus AI Tech Blog on long-context inference",
+      "https://medium.com/prosus-ai-tech-blog/scaling-open-weight-inference-for-long-context-agents-73719f1dd363"
+    ],
+    [
+      "DistServe research on goodput and latency targets",
+      "https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin"
+    ],
+    [
+      "vLLM serving benchmark documentation",
+      "https://docs.vllm.ai/en/latest/cli/bench/serve/"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productCopy": "If you’re deploying an inference API in your own AWS or Google Cloud account, bring one model, its busiest request pattern and a latency target. Inframan can walk you through how to release and observe the service. Use your serving benchmark to decide which setup earns the GPU spend.",
+  "productLabel": "Plan an inference workload pilot with Inframan",
+  "related": [
+    "deploy-ai-api-to-production",
+    "prove-a-byoc-cloud-migration"
+  ]
+}

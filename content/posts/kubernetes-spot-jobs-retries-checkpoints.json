@@ -1,0 +1,49 @@
+{
+  "slug": "kubernetes-spot-jobs-retries-checkpoints",
+  "category": "Kubernetes",
+  "title": "That cheap Spot job ran three times.",
+  "seoTitle": "Kubernetes Spot Jobs: Retries, Checkpoints and Real Cost | Inframan",
+  "description": "Use cost per completed batch job to evaluate Spot capacity. Separate disruption retries from application failures and save progress with checkpoints.",
+  "dek": "For a batch job on Spot, measure what it costs to finish. An interrupted job can have a low hourly rate and a high cost per result when every replacement starts from zero.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/spot-checkpoints.webp",
+  "socialImage": "/assets/blog/spot-checkpoints.jpg",
+  "socialAlt": "A strip of punched tape passes through successive checkpoints.",
+  "sections": [
+    {
+      "id": "cost",
+      "title": "When does a cheaper VM cost more?",
+      "html": "<p>Say a job needs one hour on a $1-per-hour machine. At an illustrative Spot rate of $0.50 per hour, it looks like a bargain. If two interruptions push total billed runtime to 2.5 hours, the completed result costs $1.25. Extra storage, network and engineer time are still outside that calculation.</p><p>Record elapsed time to completion as well. A job that misses the morning reporting deadline can be the wrong candidate for Spot even if its compute bill goes down.</p>"
+    },
+    {
+      "id": "policy",
+      "title": "Which retries should count as failures?",
+      "html": "<p>A Kubernetes Job can use <code>podFailurePolicy</code> with <code>restartPolicy: Never</code>. An <code>Ignore</code> rule matching the <code>DisruptionTarget</code> pod condition can keep a matching disruption from consuming the Job's retry budget. Decide separately how to handle an application exit code that means the input is invalid.</p><p>A retry policy controls what Kubernetes does next. It cannot reconstruct data that existed only in the old process. Check whether the interruptions you observe actually produce the condition your rule matches.</p>"
+    },
+    {
+      "id": "checkpoint",
+      "title": "Where should the job resume?",
+      "html": "<p>Split a large input into chunks, store completed output durably, and record progress only after the corresponding output is safely written. Give each chunk a stable key so a second attempt cannot publish the same result twice.</p><p>Interrupt a staging run halfway through and time the recovery. Compare cost per completed job, elapsed time and duplicate output over several runs. That tells you whether to shorten the checkpoint interval, keep Spot or move deadline-sensitive work to regular capacity.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Kubernetes Job pod failure policy",
+      "https://kubernetes.io/docs/tasks/job/pod-failure-policy/"
+    ],
+    [
+      "Google Kubernetes Engine Spot VM guidance",
+      "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/spot-vms"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Review scaling for a batch workload",
+  "related": [
+    "eks-pod-running-but-not-ready",
+    "ecs-vs-eks-operating-cost"
+  ],
+  "seriesDate": "2026-11-08",
+  "productCopy": "Bring a batch job that loses useful work when a node goes away. Inframan can help you review the job’s resource requests and scaling options in your AWS or Google Cloud account. Use checkpoint recovery and cost per completed job to evaluate the pilot."
+}

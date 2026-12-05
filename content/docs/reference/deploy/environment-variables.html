@@ -1,0 +1,81 @@
+<p>A service's environment comes from five places: variables in <code>inframan.yaml</code>, env groups, secrets, connections, and variables Inframan sets for you. Secret values never go into your repository. They're stored in your own cloud's secret manager, and <code>inframan.yaml</code> refers to them by name.</p>
+<h2 id="plain-variables">Plain variables</h2>
+<p>Set them under <code>env</code> in <code>inframan.yaml</code>:</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>env:</span>
+      <span>LOG_LEVEL:</span> <span>info</span>
+      <span>FEATURE_FLAGS:</span> <span>search,checkout</span>
+</code></pre>
+<p>Plain variables are also passed to your build as Docker build arguments.</p>
+<p>You can also edit a service's variables on its <strong>Variables</strong> tab in the console. Your edits are collected into one pull request that updates <code>inframan.yaml</code>. Merging it is the push that rolls the change out. While that pull request is open, further edits are blocked.</p>
+<h2 id="env-groups">Env groups</h2>
+<p>An <strong>env group</strong> is a named set of variables that several services share, such as the URLs of third-party APIs. Groups belong to an infrastructure.</p>
+<ol>
+<li>
+<p>Open the infrastructure's <strong>Settings</strong> and select <strong>Env groups</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-environment-variables-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-environment-variables-1.webp" alt="The infrastructure's Settings with Env groups boxed" loading="lazy" decoding="async"></a><figcaption>The infrastructure's Settings with Env groups boxed</figcaption></figure>
+</li>
+<li>
+<p>Create a group and add its variables.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-environment-variables-2.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-environment-variables-2.webp" alt="New group with the name shared-config filled in and Create boxed" loading="lazy" decoding="async"></a><figcaption>New group with the name shared-config filled in and Create boxed</figcaption></figure>
+</li>
+<li>
+<p>Attach it to services by name:</p>
+</li>
+</ol>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>envGroups:</span> [<span>shared-config</span>, <span>payments</span>]
+</code></pre>
+<p>When two groups set the same variable, the group listed later wins.</p>
+<h2 id="secrets">Secrets</h2>
+<p>Secrets are <strong>infrastructure secrets</strong>: values kept in your cloud account's secret manager, Secret Manager on Google Cloud or AWS Secrets Manager on AWS. Inframan stores only a reference to them.</p>
+<ol>
+<li>
+<p>Open the infrastructure's <strong>Settings</strong> and select <strong>Secrets</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-environment-variables-3.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-environment-variables-3.webp" alt="The infrastructure's Settings with Secrets boxed" loading="lazy" decoding="async"></a><figcaption>The infrastructure's Settings with Secrets boxed</figcaption></figure>
+</li>
+<li>
+<p>Add the secret with a name, such as <code>stripe-key</code>, and its value.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-environment-variables-4.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-environment-variables-4.webp" alt="Add secret with the name stripe-key, its value and Save boxed" loading="lazy" decoding="async"></a><figcaption>Add secret with the name stripe-key, its value and Save boxed</figcaption></figure>
+</li>
+<li>
+<p>Reference it from a service, choosing the variable name:</p>
+</li>
+</ol>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>secrets:</span>
+      <span>STRIPE_KEY:</span> <span>stripe-key</span>
+</code></pre>
+<p>At deploy time, Inframan reads the value from your secret manager and gives it to the service through a Kubernetes Secret. Updating an infrastructure secret rolls out every service that uses it.</p>
+<p><strong>Secrets</strong> also holds <strong>secret groups</strong>: env groups whose values are secret, attached with <code>envGroups</code> like any other group.</p>
+<aside class="manual-callout"><strong>Note</strong><p>Viewers can see secret names but never their values. A connected AI assistant can list secret names, but it can't create secrets or set values.</p></aside>
+<h3 id="secrets-at-build-time">Secrets at build time</h3>
+<p>A secret marked for builds is handed to Docker BuildKit as a secret mount, not as a build argument, so it never ends up in an image layer. In your <code>Dockerfile</code>, read it from the <code>inframan_build_secrets</code> secret:</p>
+<pre><code class="language-dockerfile"><span>RUN</span><span> --mount=<span>type</span>=secret,<span>id</span>=inframan_build_secrets \
+    NPM_TOKEN=<span>"<span>$(grep '^NPM_TOKEN=' /run/secrets/inframan_build_secrets | cut -d= -f2- | base64 -d)</span>"</span> \
+    npm ci</span>
+</code></pre>
+<p>The file holds one <code>KEY=value</code> line per secret, and each value is base64-encoded so that newlines and special characters survive, so decode it as above. Build secrets are set on the service's <strong>Variables</strong> tab.</p>
+<h2 id="variables-inframan-sets">Variables Inframan sets</h2>
+<p>Every web service receives:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody><tr><td><code>PORT</code></td><td>The service's <code>port</code></td></tr><tr><td><code>INFRAMAN_APP_NAME</code></td><td>The application's name</td></tr><tr><td><code>INFRAMAN_SERVICE_NAME</code></td><td>The service's name</td></tr><tr><td><code>INFRAMAN_APP_SERVICE_NAME</code></td><td><code>&lt;application&gt;-&lt;service&gt;</code></td></tr><tr><td><code>INFRAMAN_NAMESPACE</code></td><td>The application's namespace</td></tr><tr><td><code>INFRAMAN_REVISION</code></td><td>The running version, such as <code>api-v42</code></td></tr><tr><td><code>INFRAMAN_IMAGE_TAG</code></td><td>The image tag being run</td></tr><tr><td><code>INFRAMAN_ENVIRONMENT</code></td><td>The infrastructure's tag, such as <code>nonprod</code></td></tr><tr><td><code>INFRAMAN_REGION</code></td><td>The infrastructure's region</td></tr><tr><td><code>INFRAMAN_EGRESS_IP</code></td><td>The public IP address the service's outbound traffic comes from</td></tr><tr><td><code>INFRAMAN_DOMAINS</code></td><td>The service's domains, comma-separated</td></tr><tr><td><code>INFRAMAN_RESOURCES_CPU</code>, <code>INFRAMAN_RESOURCES_MEMORY</code></td><td>The service's CPU and memory limits, when set</td></tr><tr><td><code>INFRAMAN_REPLICAS_MIN</code>, <code>INFRAMAN_REPLICAS_MAX</code></td><td>The service's scaling range</td></tr><tr><td><code>INFRAMAN_SERVICE_ACCOUNT</code></td><td>The service's Google service account, when <a href="/docs/secure/workload-identity/">workload identity</a> is on</td></tr></tbody></table></div>
+<p>A variable is only set when Inframan has a value for it.</p>
+<h2 id="precedence">Precedence</h2>
+<p>When the same variable name comes from more than one place, the first one in this list wins:</p>
+<ol>
+<li><strong>Connections.</strong> A plain variable with the same name is dropped.</li>
+<li><strong><code>env</code></strong> in <code>inframan.yaml</code>.</li>
+<li><strong>Variables Inframan sets.</strong></li>
+<li><strong><code>secrets</code></strong> in <code>inframan.yaml</code>.</li>
+<li><strong>Env groups</strong>, with later groups winning over earlier ones, and a group's secret values winning over its plain ones.</li>
+</ol>
+<aside class="manual-callout"><strong>Warning</strong><p>A name set in both <code>env</code> and <code>secrets</code> takes the <code>env</code> value. Don't put a placeholder for a secret in <code>env</code>.</p></aside>
+<h2 id="per-environment">Per environment</h2>
+<p>Override variables for production or non-production under <code>environments</code> in <code>inframan.yaml</code>. See <a href="/docs/deploy/inframan-yaml/#environment-overrides">Environment overrides</a>.</p>
+

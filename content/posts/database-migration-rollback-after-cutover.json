@@ -1,0 +1,57 @@
+{
+  "slug": "database-migration-rollback-after-cutover",
+  "category": "Cloud migration",
+  "title": "Can you roll back a database migration after the first write?",
+  "seoTitle": "Database Migration Rollback After Cutover: A Rehearsal",
+  "description": "Plan a cloud database migration rollback after cutover. Record the write boundary, reconcile changed records and test recovery before going live.",
+  "dek": "Before the new database starts accepting writes, rollback can be as simple as returning to the old database. After the first new write, rollback also means preserving everything customers changed on the new side.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/database-migration-rollback-after-cutover.webp",
+  "socialImage": "/assets/blog/database-migration-rollback-after-cutover.jpg",
+  "socialAlt": "A brass railway switch beside a stack of purple database cylinders.",
+  "sections": [
+    {
+      "id": "write-boundary",
+      "title": "When does database rollback change?",
+      "html": "<p>Picture a store moving its orders database to a new cloud environment. At 14:00, the team sends writes to the new database. By 14:08 it sees payment errors. Pointing the app back to the old database gets the application online, but any valid orders or refunds written after 14:00 need to be accounted for first.</p><p>Record that boundary before you start. Put the currently writable database, the final replication position and the person authorized to switch writers in the runbook. Keep one authoritative writer during the transition unless the system was designed and tested for concurrent writes.</p>"
+    },
+    {
+      "id": "replay-and-validate",
+      "title": "How do you protect the writes made after cutover?",
+      "html": "<p>A rollback can use a tested reverse replication path or a replay of durable changes into the old system. Verify the replay handles updates and deletes as well as inserts. If the old schema can’t represent a new record, decide how to recover forward before the first production write.</p><p>Airbnb’s key-value store migration describes keeping writes durable and using shadow reads and dual-write modes. project44’s engineering team used change capture to move records without inserting dual-write logic throughout the old service. The common idea is to make the change stream something you can inspect and validate.</p>"
+    },
+    {
+      "id": "test-business-records",
+      "title": "What should your rehearsal prove?",
+      "html": "<p>In staging, switch the writer, submit a test order, update its address and issue a refund. Trigger rollback. Check the same order ID on the original side and reconcile the refund against the payment ledger. A matching total row count can miss an incorrect order status or a duplicated refund.</p><p>AWS DMS can compare rows between supported sources and targets. Pair that validation with business checks, and time how long it takes to recover. Write down the point after which the team will fix forward if a clean rollback would exceed the agreed recovery window.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Airbnb Engineering on migrating a key-value store",
+      "https://medium.com/airbnb-engineering/building-a-next-generation-key-value-store-at-airbnb-0de8465ba354"
+    ],
+    [
+      "project44 Engineering on data migration using Kafka Connect",
+      "https://medium.com/project44-techblog/data-migration-using-kafka-connect-6702fc5e8949"
+    ],
+    [
+      "AWS Prescriptive Guidance on the cutover stage",
+      "https://docs.aws.amazon.com/prescriptive-guidance/latest/best-practices-migration-cutover/cutover-stage.html"
+    ],
+    [
+      "AWS DMS source-to-target data validation",
+      "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productCopy": "If you’re moving a stateful service to AWS or Google Cloud, bring the app’s dependencies, its current deployment workflow and your recovery window. Inframan can help you plan the application rollout and rehearse traffic rollback alongside your team’s database migration plan.",
+  "productLabel": "Walk through your migration with Inframan",
+  "related": [
+    "migrate-vercel-railway-supabase-to-aws",
+    "prove-a-byoc-cloud-migration"
+  ],
+  "seriesDate": "2026-11-29"
+}

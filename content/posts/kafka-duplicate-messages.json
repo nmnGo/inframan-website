@@ -1,0 +1,66 @@
+{
+  "slug": "kafka-duplicate-messages",
+  "category": "Platform engineering",
+  "title": "Why Kafka delivers duplicate messages",
+  "seoTitle": "Kafka Duplicate Messages: Offsets, Ordering and Retries | Inframan",
+  "description": "Learn why Kafka replays uncommitted records, how adding partitions can change per-key order, and what producer idempotence actually protects.",
+  "dek": "Kafka can replay a record after a consumer crash. Producer retries can also create duplicate records if idempotence is off. The fix depends on where the retry happened, and adding partitions introduces a separate ordering problem.",
+  "published": "2026-12-03",
+  "modified": "2026-12-03",
+  "seriesDate": "2026-12-29",
+  "variant": "field-guide",
+  "cover": "/assets/blog/kafka-duplicate-messages.webp",
+  "socialImage": "/assets/blog/kafka-duplicate-messages.jpg",
+  "socialAlt": "Two identical violet payment tokens rest on the track of a small sorting machine.",
+  "sections": [
+    {
+      "id": "consumer-offsets",
+      "title": "Why does a consumer see the same record again?",
+      "html": "<p>Your checkout consumer asks the payment provider to charge ₹500. The provider succeeds. A moment later, the consumer goes down before committing its offset. When another member of the group takes over, it starts from the last committed position and reads the payment event again. The second charge happens if the handler repeats the payment call as a new operation. <a href=\"https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html\">Apache Kafka’s consumer reference</a></p><p>A topic is split into partitions. An offset identifies a position within one partition and the consumer group’s committed offset marks where it should resume in that partition. With at-least-once processing, the handler needs to be safe to run again. Use a stable payment-attempt ID as the provider’s idempotency key and store the outcome durably so you can recognise a replay. For an internal database write, record the processed event ID and the business update in the same transaction. Commit the Kafka offset after the work is durably handled. <a href=\"https://docs.stripe.com/api/idempotent_requests\">Stripe’s idempotency reference</a></p>"
+    },
+    {
+      "id": "partition-ordering",
+      "title": "Can adding partitions change the order for a key?",
+      "html": "<p>Yes. Kafka preserves record order within a partition. With default keyed routing, increasing the partition count can send new events for an existing key to a different partition while the older events stay where they were. Imagine <code>order.created</code> is still waiting in the old partition while a consumer is already reading <code>order.cancelled</code> from the new one. Each partition is still ordered. Your order workflow can see the events in the wrong sequence. <a href=\"https://kafka.apache.org/44/operations/basic-kafka-operations/\">Apache Kafka’s guide to changing partition counts</a></p><p>If order matters across the change, plan a cutover. One option is to pause or buffer writes, capture the end offsets and let the consumers process and commit through them. Then switch producers and consumers to the new topic and resume writes. Rehearse how long the drain takes so the team knows the cost of preserving order.</p>"
+    },
+    {
+      "id": "producer-idempotence",
+      "title": "What does Kafka producer idempotence actually fix?",
+      "html": "<p>A producer sends a record. The broker writes it, but the acknowledgement never makes it back. The producer client retries. With <code>enable.idempotence=true</code>, Kafka can recognise that retry within the producer session and avoid writing a duplicate. Recent versions of the Apache Kafka Java producer enable idempotence by default unless incompatible settings turn it off. Check the effective configuration of the client you actually run. <a href=\"https://kafka.apache.org/43/generated/producer_config.html#producerconfigs_enable.idempotence\">Apache Kafka’s producer configuration reference</a></p><p>If your application calls <code>send()</code> twice for the same business event, Kafka can store both as separate records. Producer idempotence also leaves consumer replay possible. Use a stable event ID so the handler can recognise the same business operation even when it appears at two different offsets. <a href=\"https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html\">Apache Kafka’s producer API reference</a></p>"
+    },
+    {
+      "id": "replay-test",
+      "title": "How do you test this before production?",
+      "html": "<p>Log the event ID alongside the topic, partition and offset. The same event at the same coordinates points to redelivery. The same event ID at different coordinates tells you that separate records were written.</p><p>In staging, stop one consumer after the test payment succeeds and before the offset commits. Start it again and verify that you see two deliveries and one charge. Then send the same event ID as two separate records and check the same outcome. For a partition migration, replay a create-and-cancel pair for one order through your planned cutover and verify the order in which the handler applies them.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Apache Kafka’s consumer reference",
+      "https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html"
+    ],
+    [
+      "Stripe’s idempotency reference",
+      "https://docs.stripe.com/api/idempotent_requests"
+    ],
+    [
+      "Apache Kafka’s guide to changing partition counts",
+      "https://kafka.apache.org/44/operations/basic-kafka-operations/"
+    ],
+    [
+      "Apache Kafka’s producer configuration reference",
+      "https://kafka.apache.org/43/generated/producer_config.html#producerconfigs_enable.idempotence"
+    ],
+    [
+      "Apache Kafka’s producer API reference",
+      "https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productCopy": "If your Kafka consumers run on Kubernetes, bring one worker and its replay test to an Inframan walkthrough. We can show how to deploy the worker in your AWS or Google Cloud account and compare rollout status and startup logs while your team checks that the business operation only happened once.",
+  "productLabel": "Walk through a Kafka worker rollout with Inframan",
+  "related": [
+    "sqs-autoscaling-queue-age",
+    "promote-docker-image-digest"
+  ]
+}

@@ -1,0 +1,42 @@
+<p>Every release creates a <strong>revision</strong>: an immutable, numbered snapshot of every service in the application, each pinned to its exact version and image. Traffic is routed to revisions, not to individual services, so the services in a revision always go live, and roll back, together.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/deployments.webp"><img src="https://www.inframan.cloud/shots/docs/deployments.webp" alt="Releases → Deployments: every release of the application with its services, duration and the commit it came from" loading="lazy" decoding="async"></a><figcaption>Releases → Deployments: every release of the application with its services, duration and the commit it came from</figcaption></figure>
+<h2 id="traffic-modes">Traffic modes</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Mode</th><th>What happens on a new release</th></tr></thead><tbody><tr><td><strong>Latest</strong> (the default)</td><td>The new revision gets all traffic, but only once <strong>every</strong> service in it is healthy. If any service fails, traffic stays on the current revision and you're alerted. The revision that loses traffic is retired.</td></tr><tr><td><strong>Fixed</strong></td><td>All traffic stays on the revision you chose. New releases are built and stored as revisions, but get no traffic until you route to them.</td></tr><tr><td><strong>Split</strong></td><td>Traffic is divided between revisions by percentage. New releases get no traffic until you add them to the split.</td></tr></tbody></table></div>
+<p>If Inframan can't apply new routes, it puts back the routes that were serving before, so a failed change never leaves you with no traffic at all.</p>
+<h2 id="change-where-traffic-goes">Change where traffic goes</h2>
+<ol>
+<li>
+<p>Open the deployment, select <strong>Releases</strong>, then <strong>Revisions</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-revisions-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-revisions-1.webp" alt="A deployment's page with the Releases tab and its Revisions view boxed" loading="lazy" decoding="async"></a><figcaption>A deployment's page with the Releases tab and its Revisions view boxed</figcaption></figure>
+</li>
+<li>
+<p>Under <strong>Traffic Routing</strong>, choose:</p>
+<ul>
+<li><strong>Send all traffic to the latest revision</strong>,</li>
+<li><strong>Send all traffic to a specific revision</strong>, and pick it, or</li>
+<li><strong>Split traffic across multiple revisions</strong>, and give each a percentage. The total must equal 100%.</li>
+</ul>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-revisions-2.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-revisions-2.webp" alt="Traffic Routing with its three choices boxed, the split choice picked with 90% to v118 and 10% to v117" loading="lazy" decoding="async"></a><figcaption>Traffic Routing with its three choices boxed, the split choice picked with 90% to v118 and 10% to v117</figcaption></figure>
+</li>
+<li>
+<p>Click <strong>Save &amp; apply</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-revisions-3.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-revisions-3.webp" alt="Traffic Routing with a 90 and 10 percent split filled in and Save and apply boxed" loading="lazy" decoding="async"></a><figcaption>Traffic Routing with a 90 and 10 percent split filled in and Save and apply boxed</figcaption></figure>
+</li>
+</ol>
+<h2 id="roll-back">Roll back</h2>
+<p>To roll back, send all traffic to the last good revision. While traffic is fixed there, new pushes are built but don't go live.</p>
+<p>Switching back to <strong>Send all traffic to the latest revision</strong> sends traffic to the newest revision straight away. Do it once a revision with the fix exists.</p>
+<p>A revision's workloads are removed as soon as it has no traffic, so an idle old revision costs nothing. Its record is kept, though, and routing traffic back to it redeploys it from what was stored, with the same images, configuration and connections it shipped with.</p>
+<h2 id="canary-releases">Canary releases</h2>
+<p>To try a release on a slice of traffic, switch to <strong>Fixed</strong> before you push, so the new revision is built without taking traffic. Then split, for example 90% to the current revision and 10% to the new one, and raise the new share as you gain confidence.</p>
+<p>Traffic moves only when you change it. There's no automatic progressive rollout.</p>
+<h2 id="inside-a-revision">Inside a revision</h2>
+<p>While traffic is split at the edge, calls between your services stay inside one revision. See <a href="/docs/deploy/connections/#versions-stay-in-step">Connections</a>.</p>
+<h2 id="restrictions-while-traffic-is-pinned">Restrictions while traffic is pinned</h2>
+<ul>
+<li><strong>Reactivating</strong> a deactivated application isn't possible in <strong>Fixed</strong> or <strong>Split</strong> mode. Switch back to latest first.</li>
+<li><strong>Restarting</strong> an application in <strong>Split</strong> mode needs you to say which revision to restart.</li>
+</ul>
+<h2 id="with-an-ai-assistant">With an AI assistant</h2>
+<p>A connected assistant can list revisions and change the traffic mode, including rolling back and splitting.</p>
+

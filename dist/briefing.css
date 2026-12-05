@@ -1,0 +1,112 @@
+.briefing-nav .nav-mode { margin-left: auto; }
+
+.briefing {
+  --briefing-bg: #18121f;
+  --briefing-panel: #22192b;
+  --briefing-border: #46635f;
+  --briefing-copy: #e0d4e6;
+  background-color: var(--briefing-bg);
+  background-image:
+    linear-gradient(rgb(72 222 204 / .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(72 222 204 / .045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  padding-block: clamp(24px, 5vw, 66px);
+}
+.briefing .briefing-frame {
+  width: min(1040px, calc(100% - 44px));
+  background: var(--briefing-panel);
+  border: 1px solid var(--briefing-border);
+  box-shadow: 6px 6px 0 #100c15;
+}
+.briefing-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  padding: 8px clamp(14px, 4vw, 38px);
+  border-block-end: 1px solid var(--briefing-border);
+  background: var(--briefing-bg);
+  font: 550 .78rem/1.4 var(--mono);
+}
+.briefing-index a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 5px 2px;
+  color: var(--briefing-copy);
+}
+.briefing-index a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }
+.briefing-index .briefing-book-link {
+  margin-left: auto;
+  padding-inline: 11px;
+  color: var(--action-text);
+  background: var(--action-bg);
+}
+.briefing-index .briefing-book-link:hover { color: var(--action-text); background: var(--accent); }
+.briefing-section {
+  padding: clamp(24px, 4.5vw, 52px) clamp(14px, 4vw, 38px);
+  border-block-end: 1px solid var(--briefing-border);
+}
+.briefing-section:last-child { border-block-end: 0; }
+.briefing-label {
+  margin-bottom: 12px;
+  color: var(--accent);
+  font: 650 .84rem/1.4 var(--mono);
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.briefing-section > h1,
+.briefing-section > h2 {
+  max-width: 25ch;
+  color: var(--ivory);
+  font-family: var(--mono);
+  text-wrap: balance;
+}
+.briefing-section > h1 { font-size: clamp(2rem, 5.7vw, 4.45rem); line-height: 1.06; }
+.briefing-section > h2 { font-size: clamp(1.35rem, 3.2vw, 2.35rem); line-height: 1.2; }
+.briefing-section > h1 + p,
+.briefing-section > h2 + p {
+  max-width: 65ch;
+  margin-top: 16px;
+  color: var(--briefing-copy);
+  font-size: clamp(.98rem, 1.75vw, 1.13rem);
+}
+.briefing-flow,
+.briefing-advantages {
+  display: grid;
+  margin: 22px 0 0;
+  padding: 0;
+  border: 1px solid var(--briefing-border);
+  background: var(--briefing-bg);
+}
+.briefing-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; }
+.briefing-flow li, .briefing-advantages div { padding: 13px 15px; }
+.briefing-flow li + li { border-inline-start: 1px solid var(--briefing-border); }
+.briefing-flow strong, .briefing-advantages dt { color: var(--accent); font: 650 .9rem/1.5 var(--mono); }
+.briefing-flow span, .briefing-advantages dd {
+  display: block; margin-top: 5px; color: var(--briefing-copy); font-size: .94rem; line-height: 1.55;
+}
+.briefing-advantages div {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  gap: 10px 16px;
+  align-items: baseline;
+}
+.briefing-advantages div + div { border-block-start: 1px solid var(--briefing-border); }
+.briefing-advantages dd { margin-top: 0; }
+.briefing .briefing-calendar { margin-top: 20px; padding: 0; min-height: 0; }
+.briefing .booking-shell { border-color: var(--briefing-border); border-radius: 0; background: var(--briefing-bg); }
+.briefing .booking-host { background: var(--briefing-panel); }
+.briefing .booking-host h3 { color: var(--ivory); font-size: 1.3rem; font-family: var(--mono); }
+.briefing .calendar-day,
+.briefing .time-slot,
+.briefing .booking-main .btn { border-radius: 0; }
+.briefing .calendar-day[aria-pressed=true] { color: var(--action-text); background: var(--action-bg); }
+.briefing .time-slot[aria-pressed=true] { border-color: var(--action-bg); color: var(--accent); }
+@media (max-width: 640px) {
+  .briefing .briefing-frame { width: calc(100% - 24px); box-shadow: 3px 3px 0 #100c15; }
+  .briefing-index { gap: 3px 11px; }
+  .briefing-index .briefing-book-link { margin-left: 0; }
+  .briefing-flow, .briefing-advantages div { grid-template-columns: minmax(0, 1fr); }
+  .briefing-flow li + li { border-inline-start: 0; border-block-start: 1px solid var(--briefing-border); }
+}

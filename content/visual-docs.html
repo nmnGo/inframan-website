@@ -1,0 +1,150 @@
+<main id="main" class="docs-layout">
+  <aside class="docs-sidebar">
+    <nav aria-label="In this guide">
+      <p>On this page</p>
+      <a href="#cloud-boundary">The cloud boundary</a>
+      <a href="#push-to-revision">From push to revision</a>
+      <a href="#traffic-routing">How traffic moves</a>
+      <a href="#failed-release">When a release fails</a>
+      <a class="docs-sidebar-reference" href="https://www.inframan.cloud/docs">Product reference</a>
+    </nav>
+  </aside>
+
+  <article class="docs-chapter">
+    <header class="docs-intro">
+      <p class="docs-kicker">Inframan documentation</p>
+      <h1>How Inframan <em>works.</em></h1>
+      <p>Follow a change from GitHub to a running service in your AWS account or Google Cloud project. See where Inframan acts, when users reach a new version, and what to check if it stops along the way.</p>
+    </header>
+
+    <section id="cloud-boundary" class="docs-section" aria-labelledby="cloud-heading">
+      <h2 id="cloud-heading">What runs in your cloud?</h2>
+      <p>The Inframan control plane takes requests and coordinates work. Your cloud account holds the Kubernetes cluster, registry and monitoring stack. Cloud workers cross that boundary using an identity you create in your account.</p>
+
+      <figure class="docs-figure boundary-figure" data-doc-demo data-state="changes">
+        <div class="docs-figure-toolbar">
+          <strong>Where work happens</strong>
+          <div class="docs-controls" aria-label="Choose a direction" role="group" hidden>
+            <button type="button" data-doc-mode="changes" aria-pressed="true">A deploy goes in</button>
+            <button type="button" data-doc-mode="alerts" aria-pressed="false">An alert comes out</button>
+          </div>
+        </div>
+        <div class="boundary-board">
+          <div class="boundary-room control-room">
+            <span class="room-name">Inframan control plane</span>
+            <div class="room-block room-request"><strong>Console, CLI, GitHub</strong><small>Request a change</small></div>
+            <div class="room-block room-worker"><strong>API and workers</strong><small>Check access and run workflows</small></div>
+          </div>
+          <div class="boundary-bridge"><span class="bridge-changes">Scoped access</span><span class="bridge-alerts">Alert</span><i aria-hidden="true"></i></div>
+          <div class="boundary-room cloud-room">
+            <span class="room-name">Your AWS or Google Cloud</span>
+            <div class="room-block room-runtime"><strong>Kubernetes and registry</strong><small>Build, store and run your app</small></div>
+            <div class="room-block room-monitor"><strong>Monitoring stack</strong><small>Store logs, metrics and traces</small></div>
+          </div>
+        </div>
+        <figcaption aria-live="polite" aria-atomic="true">
+          <span data-doc-copy="changes"><strong>Into your cloud.</strong> A worker uses scoped access to deploy to the cluster in your account.</span>
+          <span data-doc-copy="alerts" hidden><strong>Back to Inframan.</strong> Cluster monitoring sends an alert to the control plane. The monitoring data is stored in your cloud.</span>
+        </figcaption>
+      </figure>
+
+      <p>On AWS, the worker assumes an IAM role in your account. On Google Cloud, it impersonates a service account in your project. An alert can travel back to the control plane while the logs and metrics it describes stay in the cluster’s monitoring stack.</p>
+      <p class="docs-deep-link"><a href="/architecture/">See the full architecture</a> · <a href="/security/">Review cloud access and permissions</a></p>
+    </section>
+
+    <section id="push-to-revision" class="docs-section" aria-labelledby="push-heading">
+      <h2 id="push-heading">What does a Git push create?</h2>
+      <p>Say you merge a change to the checkout API. GitHub notifies Inframan, which finds the pipeline for that repository and branch. The build runs inside your infrastructure and pushes the image for the changed service to your registry.</p>
+
+      <figure class="docs-figure release-figure" data-doc-demo data-state="source">
+        <div class="docs-figure-toolbar"><strong>Follow a change through the pipeline</strong></div>
+        <ol class="release-board" aria-label="Git to revision">
+          <li data-release-step="source"><span class="step-symbol symbol-source" aria-hidden="true"></span><strong>Git push</strong><small>Match a pipeline</small></li>
+          <li data-release-step="build"><span class="step-symbol symbol-build" aria-hidden="true"></span><strong>Image build</strong><small>Push to your registry</small></li>
+          <li data-release-step="checks"><span class="step-symbol symbol-checks" aria-hidden="true"></span><strong>Pre-deploy steps</strong><small>Run in the cluster</small></li>
+          <li data-release-step="revision"><span class="step-symbol symbol-revision" aria-hidden="true"></span><strong>New revision</strong><small>Pin service versions</small></li>
+        </ol>
+        <div class="docs-controls release-controls" aria-label="Inspect a pipeline stage" role="group" hidden>
+          <button type="button" data-doc-mode="source" aria-pressed="true">Git push</button>
+          <button type="button" data-doc-mode="build" aria-pressed="false">Image build</button>
+          <button type="button" data-doc-mode="checks" aria-pressed="false">Pre-deploy</button>
+          <button type="button" data-doc-mode="revision" aria-pressed="false">Revision</button>
+        </div>
+        <figcaption aria-live="polite" aria-atomic="true">
+          <span data-doc-copy="source"><strong>The event.</strong> GitHub sends a webhook. Inframan matches the repository and branch to the application’s pipeline.</span>
+          <span data-doc-copy="build" hidden><strong>The artifact.</strong> Build the changed service from its Dockerfile in your infrastructure, then push its image to your registry.</span>
+          <span data-doc-copy="checks" hidden><strong>Before launch.</strong> The configured pre-deploy steps run inside the cluster.</span>
+          <span data-doc-copy="revision" hidden><strong>The release record.</strong> A revision records the exact versions and images for every service in the app, including the ones that stayed the same.</span>
+        </figcaption>
+      </figure>
+
+      <p>After the pre-deploy steps, Inframan creates a <dfn>revision</dfn>, a numbered snapshot of the whole application. If checkout changed and the worker did not, the new revision still records both versions. That gives routing and rollback one consistent release to point to.</p>
+    </section>
+
+    <section id="traffic-routing" class="docs-section" aria-labelledby="routing-heading">
+      <h2 id="routing-heading">When do users reach the new version?</h2>
+      <p>That depends on the traffic mode. In <strong>Latest</strong>, the new revision takes all traffic only after every service is healthy. <strong>Fixed</strong> keeps traffic on a revision you choose. <strong>Split</strong> assigns percentages to the revisions you select.</p>
+
+      <figure class="docs-figure routing-figure" data-doc-demo data-state="waiting">
+        <div class="docs-figure-toolbar">
+          <strong>Change the routing decision</strong>
+          <div class="docs-controls" aria-label="Traffic routing examples" role="group" hidden>
+            <button type="button" data-doc-mode="waiting" aria-pressed="true">Waiting for health</button>
+            <button type="button" data-doc-mode="split" aria-pressed="false">90/10 split</button>
+            <button type="button" data-doc-mode="latest" aria-pressed="false">Send to latest</button>
+            <button type="button" data-doc-mode="rollback" aria-pressed="false">Roll back</button>
+          </div>
+        </div>
+        <div class="routing-board">
+          <div class="route-entry"><span class="route-dot" aria-hidden="true"></span><strong>Incoming requests</strong><small>Gateway</small></div>
+          <div class="route-map">
+            <div class="route-lane current-lane"><div class="route-lane-label"><strong>Revision 41</strong><span data-current-share>100%</span></div><div class="route-track" aria-hidden="true"><i></i></div><small>Earlier revision</small></div>
+            <div class="route-lane next-lane"><div class="route-lane-label"><strong>Revision 42</strong><span data-new-share>0%</span></div><div class="route-track" aria-hidden="true"><i></i></div><small>New revision</small></div>
+          </div>
+        </div>
+        <figcaption aria-live="polite" aria-atomic="true">
+          <span data-doc-copy="waiting"><strong>100% earlier · 0% new.</strong> In Latest mode, the gateway keeps serving revision 41 while revision 42 becomes healthy.</span>
+          <span data-doc-copy="split" hidden><strong>90% earlier · 10% new.</strong> After building the new revision while pinned to the old one, set this split in the console. The share stays at 10% until you change it.</span>
+          <span data-doc-copy="latest" hidden><strong>0% earlier · 100% new.</strong> With the new revision healthy, all requests go to revision 42.</span>
+          <span data-doc-copy="rollback" hidden><strong>100% earlier · 0% new.</strong> Route all traffic to the last good revision. If its workloads have been retired, Inframan redeploys the stored revision.</span>
+        </figcaption>
+      </figure>
+
+      <p>For a canary, pin traffic to the existing revision before you push. Once the new revision is ready, move a small share to it and check how it behaves. Raise the share manually when you have enough evidence.</p>
+      <p class="docs-deep-link"><a href="https://inframan.mintlify.app/deploy/revisions">Revisions and traffic reference</a></p>
+    </section>
+
+    <section id="failed-release" class="docs-section" aria-labelledby="failure-heading">
+      <h2 id="failure-heading">Where do you look when a release stalls?</h2>
+      <p>Start with the last stage that completed. If the image never reached the registry, read the build output. If the build passed and the revision is still waiting, inspect the service’s readiness and startup logs. The two cases need different fixes.</p>
+
+      <figure class="docs-figure failure-figure" data-doc-demo data-state="build">
+        <div class="docs-figure-toolbar">
+          <strong>Follow the failure signal</strong>
+          <div class="docs-controls" aria-label="Failure examples" role="group" hidden>
+            <button type="button" data-doc-mode="build" aria-pressed="true">Build stops</button>
+            <button type="button" data-doc-mode="readiness" aria-pressed="false">Readiness fails</button>
+          </div>
+        </div>
+        <div class="failure-board">
+          <div class="failure-stage"><small>Build</small><strong data-doc-copy="build">Build failed</strong><strong data-doc-copy="readiness" hidden>Image published</strong></div>
+          <div class="failure-stage"><small>Revision</small><strong data-doc-copy="build">Build must pass first</strong><strong data-doc-copy="readiness" hidden>Service is unready</strong></div>
+          <div class="failure-stage"><small>Inspect first</small><strong data-doc-copy="build">Build logs</strong><strong data-doc-copy="readiness" hidden>Startup logs and readiness</strong></div>
+        </div>
+        <figcaption aria-live="polite" aria-atomic="true">
+          <span data-doc-copy="build"><strong>Find the first failing command.</strong> The application never reached the new revision’s health check.</span>
+          <span data-doc-copy="readiness" hidden><strong>Find the service that cannot start or become ready.</strong> In Latest mode, traffic stays on the previous revision when the new one fails its health gate.</span>
+        </figcaption>
+      </figure>
+
+      <p>Compare the failing service with the last healthy revision. Check what changed in its image, configuration or dependencies before trying another release.</p>
+      <p class="docs-deep-link"><a href="/observability/">See logs and metrics in Inframan</a></p>
+    </section>
+
+    <section class="docs-next" aria-labelledby="docs-next-title">
+      <h2 id="docs-next-title">Deploy your first service</h2>
+      <p>The quickstart walks through connecting your cloud and GitHub repository, then following the release in the console.</p>
+      <a class="btn primary" href="/how-to-connect/">Open the deployment quickstart</a>
+    </section>
+  </article>
+</main>

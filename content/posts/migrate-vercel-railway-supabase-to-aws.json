@@ -1,0 +1,49 @@
+{
+  "slug": "migrate-vercel-railway-supabase-to-aws",
+  "category": "Cloud migration",
+  "title": "Moving off Vercel? Move the database last.",
+  "seoTitle": "Migrate Vercel, Railway and Supabase to AWS | Inframan",
+  "description": "Plan a move from Vercel, Railway and Supabase to AWS. Rehearse the data cutover, test real user journeys and decide when rollback is still safe.",
+  "dek": "You can redeploy a web app in an afternoon and still be weeks away from leaving its old host. If your stack spans Vercel, Railway and Supabase, rehearse the database move first and switch production writes last.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/migration-cutover.webp",
+  "socialImage": "/assets/blog/migration-cutover.jpg",
+  "socialAlt": "A database crosses a bridge between two islands of servers.",
+  "sections": [
+    {
+      "id": "inventory",
+      "title": "What actually has to move?",
+      "html": "<p>Follow one signup from the browser to the welcome email. You may find a Vercel frontend, a Railway worker, Supabase Auth, a table in Postgres and an uploaded profile photo in object storage. A database dump covers only part of that journey.</p><p>Write down who owns each piece, where it keeps state and which other service calls it. Pay attention to the quiet dependencies: OAuth redirects, scheduled jobs, webhook retries and the connection string a worker reads at startup.</p>"
+    },
+    {
+      "id": "rehearse",
+      "title": "Rehearse with a real user journey",
+      "html": "<p>Restore a recent backup into an isolated AWS environment and time it. Test a returning user signing in, opening an old upload and creating a new order. Verify that the worker processes that order exactly once. A matching row count is useful, but it cannot tell you whether someone can still see their files.</p><p>Give the API and workers a separate deployment rehearsal. Keep scheduled tasks disabled on the new side until you mean to hand them over. Two healthy workers running the same nightly invoice job can make for a bad morning.</p>"
+    },
+    {
+      "id": "cutover",
+      "title": "When is it safe to switch traffic?",
+      "html": "<p>For a small database, a short, announced write pause may be enough. For a busier service, rehearse replication, check lag and agree on the longest acceptable pause. Stop writers on the old system, apply the final changes and verify an end-to-end write on the new one.</p><p>Pick a rollback owner before the switch. Once the new database accepts customer writes, redirecting traffic back can strand those records. Agree how you will reconcile them and when you will retire the old store.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "AWS migration cutover guidance",
+      "https://docs.aws.amazon.com/prescriptive-guidance/latest/best-practices-migration-cutover/cutover-stage.html"
+    ],
+    [
+      "Supabase backup and restore scope",
+      "https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Map your first AWS migration step",
+  "related": [
+    "when-to-leave-vercel-hosting-costs",
+    "when-to-outgrow-single-vps-paas"
+  ],
+  "seriesDate": "2026-11-05",
+  "productCopy": "Moving a frontend, a worker and Supabase together? Bring one signup or checkout flow. Inframan can help you plan how the containerized services will deploy on AWS while your team rehearses auth, file storage and the database cutover separately."
+}

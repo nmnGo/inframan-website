@@ -1,0 +1,49 @@
+{
+  "slug": "when-to-leave-vercel-hosting-costs",
+  "category": "Cloud costs",
+  "title": "Is a $100 hosting bill worth migrating for?",
+  "seoTitle": "When Is Leaving Vercel Worth the Migration Cost? | Inframan",
+  "description": "Use a simple break-even calculation to compare a managed hosting bill with a cheaper server, migration time and ongoing maintenance.",
+  "dek": "A cheaper server can be the right move. Put a price on the migration and the extra work each month, then work out how long the savings take to pay you back.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/hosting-break-even.webp",
+  "socialImage": "/assets/blog/hosting-break-even.jpg",
+  "socialAlt": "A balance scale weighs a server against a clock.",
+  "sections": [
+    {
+      "id": "math",
+      "title": "How many months until the move pays back?",
+      "html": "<p>Take a hypothetical app that costs $100 a month on a managed platform and would cost $20 on a VPS. The headline saving is $80 a month. If the move takes eight hours and you value engineering time at $60 an hour, the upfront cost is $480. Break-even is six months.</p><p>Now give that server one extra hour of maintenance a month. Your monthly saving falls to $20, and payback moves to 24 months. The numbers are illustrative. The useful part is how much one recurring hour changes the answer.</p>"
+    },
+    {
+      "id": "parity",
+      "title": "What does the cheaper quote leave out?",
+      "html": "<p>Walk through your last deploy. Who issued the certificate, connected the domain, stored the logs and kept the previous version available? Price any replacements you need. Count only the maintenance that changes between the two options, so you don't charge the VPS for work you would do either way.</p><p>Look beyond the current invoice, too. A predictable background worker and a site with one viral weekend a year will produce very different forecasts. Run the comparison for an ordinary month and a busy one.</p>"
+    },
+    {
+      "id": "decision",
+      "title": "When should you go ahead?",
+      "html": "<p>Write down a threshold in advance. A bootstrapped side project with spare engineering time can justify a different payback period from a small team racing to ship a paid feature. If the choice hinges on a guess, move one low-risk workload first and measure the hours it takes to operate.</p><p>Keep reliability alongside price. If losing the only server would stop checkout, include the time and infrastructure required to restore it. That's the cost of running the business you actually have.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Vercel plan and usage pricing",
+      "https://vercel.com/docs/pricing"
+    ],
+    [
+      "AWS Pricing Calculator",
+      "https://calculator.aws/"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Build a break-even estimate for one app",
+  "related": [
+    "why-vercel-bill-went-up",
+    "when-to-outgrow-single-vps-paas"
+  ],
+  "seriesDate": "2026-10-30",
+  "productCopy": "If your hosting bill is starting to justify a move, bring one project’s spend and the hours you put into releases today. We’ll use Inframan to scope a small AWS or Google Cloud pilot and compare its ongoing costs and the work your team would pick up."
+}

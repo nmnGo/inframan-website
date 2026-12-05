@@ -1,0 +1,25 @@
+<h2 id="a-release-step-by-step">A release, step by step</h2>
+<p>Every release has its own page. It lists each stage and step with its status, duration and output, and updates live while the release runs:</p>
+<ol>
+<li><strong>Clone</strong> the commit.</li>
+<li><strong>Pre-build</strong> steps from the pipeline, such as tests.</li>
+<li><strong>Build</strong> the image, or reuse one if nothing changed.</li>
+<li><strong>Pre-deploy</strong> jobs, such as migrations.</li>
+<li><strong>Apply</strong> the new version to the cluster.</li>
+<li><strong>Post-deploy</strong> jobs.</li>
+</ol>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/monitor-releases-and-activity-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/monitor-releases-and-activity-1.webp" alt="A release of the backend service with its pipeline open: every step with its status, output and duration, boxed" loading="lazy" decoding="async"></a><figcaption>A release of the backend service with its pipeline open: every step with its status, output and duration, boxed</figcaption></figure>
+<p>When a step fails, the steps after it are marked as skipped, so you can see exactly where the release stopped and read the failing step's output. A <a href="/docs/deploy/pipelines/#notify-people">notify step</a> after it whose <code>when</code> is <code>failure</code> or <code>always</code> still sends its message, and a notify step that sends nothing says why. Any line of a step's output, or of the release's <strong>System Logs</strong>, can be <a href="/docs/monitor/investigations/#investigate-a-log-line">investigated</a>: point at it and click <strong>Start investigation</strong>, or open the line's details.</p>
+<p>Open a release from:</p>
+<ul>
+<li>The deployment's <strong>Releases</strong> tab, whose <strong>Runs</strong> list every service's part of every release, with its status. A service's <strong>Runs</strong> tab lists its own.</li>
+<li>The <code>inframan/&lt;service&gt;</code> status check on the commit in GitHub, which links straight to the release's page.</li>
+</ul>
+<h2 id="activity">Activity</h2>
+<p>A deployment's <strong>Activity</strong> tab is its history: every build, deploy, job, configuration change, traffic change and lifecycle change, with who or what made it, a person, CI or the platform itself. It also records a release stopped because its file no longer declares something the deployment runs, each <a href="/docs/deploy/deleting-resources/">deletion</a> as it's opened, approved, cancelled and applied, and the PostgreSQL and Redis a release installs or uninstalls for its file's <a href="/docs/deploy/app-store-items/"><code>appstore:</code></a>. It also records each <a href="/docs/agents/runs-and-triggers/">agent</a> run as it ends, the pull requests agents open, and each approval asked of a person and its answer. Filter it by <strong>Builds</strong>, <strong>Deploys</strong>, <strong>Jobs</strong>, <strong>Config</strong>, <strong>Traffic</strong>, <strong>Auto-remediation</strong> or <strong>Lifecycle</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/activity.webp"><img src="https://www.inframan.cloud/shots/docs/activity.webp" alt="Activity: every application's builds, releases, investigations and changes, filterable by kind" loading="lazy" decoding="async"></a><figcaption>Activity: every application's builds, releases, investigations and changes, filterable by kind</figcaption></figure>
+<h2 id="release-statuses">Release statuses</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>PENDING</strong></td><td>Waiting to start</td></tr><tr><td><strong>BUILDING</strong></td><td>The image is being built</td></tr><tr><td><strong>QUEUED</strong></td><td>Built, and waiting for its turn to deploy</td></tr><tr><td><strong>DEPLOYING</strong></td><td>Pre-deploy jobs and the apply are running</td></tr><tr><td><strong>READY</strong>, <strong>DEPLOYED</strong></td><td>The new version is running</td></tr><tr><td><strong>FAILED</strong></td><td>A step failed. Traffic stays on the previous revision.</td></tr><tr><td><strong>SKIPPED</strong></td><td>Not released, and its log says why: nothing changed, a newer release replaced it, a service it depends on didn't deploy, or another service of the release failed</td></tr></tbody></table></div>
+<h2 id="with-an-ai-assistant">With an AI assistant</h2>
+<p>A connected assistant can list releases, open one with its per-step timings and output, read its build log while it's still running, and read a deployment's activity. It's a quick way to ask why a release failed.</p>
+

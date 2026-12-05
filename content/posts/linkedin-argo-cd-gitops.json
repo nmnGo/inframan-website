@@ -1,0 +1,48 @@
+{
+  "slug": "linkedin-argo-cd-gitops",
+  "category": "Kubernetes",
+  "title": "Why LinkedIn changed how it deploys to Kubernetes",
+  "seoTitle": "LinkedIn’s Argo CD Lessons for Kubernetes GitOps Teams",
+  "description": "Why LinkedIn built a custom GitOps engine for app deployments, what 925 to 63 measures, and what smaller Kubernetes teams can check.",
+  "dek": "At LinkedIn’s scale, a release could slow down because of activity elsewhere in the same Kubernetes cluster. Here’s what the team changed.",
+  "published": "2026-11-13",
+  "modified": "2026-11-30",
+  "cover": "/assets/blog/linkedin-argo-cd-gitops.webp",
+  "socialImage": "/assets/blog/linkedin-argo-cd-gitops.jpg",
+  "socialAlt": "Two violet server racks with matching sets of cables leading to one central patch panel.",
+  "sections": [
+    {
+      "id": "shared-watch",
+      "title": "Why one release could slow another",
+      "html": "<p>In one test, LinkedIn reported Argo CD syncs under three minutes at around 60,000 pods and over ten minutes past 80,000. Applications in the same Argo CD instance shared resource watches. The team moved each application deployment into a short-lived pod with its own watch and kept Argo CD for cluster add-ons and system services.</p><p>The engine compared what was running with the previous and proposed manifests to spot drift.</p>"
+    },
+    {
+      "id": "what-changed",
+      "title": "What fell from 925 to 63",
+      "html": "<p>LinkedIn reported 925 deployment-infrastructure failures in May 2025 and 63 in May 2026, while deploying 3.7 times as often. The comparison excluded drift failures. The team also changed its orchestration and error reporting, so read the numbers as the result of that wider work.</p>"
+    },
+    {
+      "id": "measure-first",
+      "title": "Check where your own releases slow down",
+      "html": "<p>Compare a slow and fast release of the same service. Split the time into waiting to start, applying changes, and waiting to get healthy. Then see whether the delays track with cluster activity or a service that starts slowly. That gives you a place to investigate before you pick a new GitOps tool.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "LinkedIn Engineering: How we scale deployments with a custom GitOps engine",
+      "https://www.linkedin.com/blog/engineering/infrastructure/how-we-scale-deployments-with-a-custom-gitops-engine"
+    ],
+    [
+      "InfoQ: LinkedIn’s migration in detail",
+      "https://www.infoq.com/news/2026/11/kubernetes-argocd-linkedin/"
+    ]
+  ],
+  "related": [
+    "devops-automation-after-the-merge",
+    "kubernetes-without-a-platform-team"
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Measure one slow Kubernetes deployment",
+  "seriesDate": "2026-10-15",
+  "productCopy": "If your GitOps releases slow down on busy days, bring a slow release and a fast one from the same app. We’ll show how Inframan surfaces build, rollout and readiness, so you can compare the steps where your team actually waits."
+}

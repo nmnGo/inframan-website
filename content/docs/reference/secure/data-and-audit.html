@@ -1,0 +1,28 @@
+<h2 id="what-stays-in-your-cloud-account">What stays in your cloud account</h2>
+<ul>
+<li>Your clusters and everything running on them.</li>
+<li>Add-on databases, caches and buckets, and PostgreSQL backups.</li>
+<li>Your container images, in your registry.</li>
+<li>Secrets, in your secret manager.</li>
+<li>Metrics, logs and traces, in the infrastructure's monitoring stack.</li>
+<li>The Terraform state for each infrastructure, in a bucket in your account.</li>
+<li>Each infrastructure's monitoring certificate authority, where it has one, in your secret manager.</li>
+</ul>
+<h2 id="what-inframan-keeps">What Inframan keeps</h2>
+<p>Inframan's control plane stores what it needs to run the platform for you:</p>
+<ul>
+<li>Your applications, services, pipelines and their settings.</li>
+<li>Build and release logs, and each application's activity.</li>
+<li>Your agents' conversations, for 30 days, and their runs, for 90. See <a href="/docs/agents/security-and-budgets/#whats-stored">What's stored</a>.</li>
+<li>Plain environment variables and env group values, encrypted with AES-256-GCM.</li>
+<li>The credentials of your GitHub App.</li>
+</ul>
+<p>With a hosted control plane, this lives in Inframan's infrastructure. If your control plane runs in your own Google Cloud project, it lives on a virtual machine there, and its database is backed up continuously to a bucket in your project: changes are archived at least every 60 seconds, with daily base backups kept for 7 days.</p>
+<h3 id="in-inframan">In Inframan</h3>
+<p>Each deployment's <strong>Activity</strong> tab records builds, deploys, pre- and post-deploy jobs, configuration changes, traffic changes, domains, incidents and lifecycle changes such as deactivation. Each entry names who made it: a person, by email, CI, the platform, or an agent.</p>
+<p>The instance's <strong>Activity</strong> tab shows every application's entries together, with each infrastructure's own, such as domains, an export or import of its environment, and the changes Karpenter and the optimizer made. Sign-ins, member and role changes, cloud account changes, edits to infrastructure secrets and env groups, and kubectl sessions aren't recorded.</p>
+<h3 id="in-your-cloud">In your cloud</h3>
+<p>Every action Inframan takes in your cloud runs as an identity in your account, so it appears in your own <strong>Cloud Audit Logs</strong> or <strong>CloudTrail</strong>, with nothing to configure. On AWS, each session is named <code>inframan-&lt;inst8&gt;-&lt;purpose&gt;</code>, so you can filter for Inframan's activity and see what it did and why.</p>
+<h3 id="in-github">In GitHub</h3>
+<p>Configuration changes from the console arrive as pull requests, and every release is recorded as a commit status and a GitHub deployment. Your repository's history shows what changed in <code>inframan.yaml</code> and who merged it.</p>
+

@@ -1,0 +1,82 @@
+<div class="booking-shell">
+  <aside class="booking-host">
+    <p class="kicker mono">INFRAMAN / BOOK A WALKTHROUGH</p>
+    <h1>Let’s talk about<br><em>your cloud.</em></h1>
+    <p>Bring your setup. We’ll explore how Inframan fits your team.</p>
+    <div class="meeting-meta"><span>◷ &nbsp; 30 minutes</span><span>◎ &nbsp; Video call</span></div>
+    <ol class="booking-agenda">
+      <li>Your current setup</li>
+      <li>A platform walkthrough</li>
+      <li>A practical first rollout</li>
+    </ol>
+    <a class="host-email" href="mailto:naman@inframan.cloud">naman@inframan.cloud</a>
+    <p class="booking-note">Choose a preferred time. Naman will confirm the meeting and share a call link.</p>
+  </aside>
+  <div class="booking-main">
+    <noscript><p class="booking-alternate"><a href="mailto:naman@inframan.cloud?subject=Inframan%20demo%20request">Email Naman to request a demo</a></p></noscript>
+    <div id="booking-picker" hidden>
+      <h2 class="booking-step mono">Choose your preferred time</h2>
+      <div class="calendar-and-times">
+        <div class="calendar-panel">
+          <div class="month-controls">
+            <h3 id="calendar-month" aria-live="polite"></h3>
+            <div>
+              <button type="button" id="prev-month" aria-label="Previous month">‹</button>
+              <button type="button" id="next-month" aria-label="Next month">›</button>
+            </div>
+          </div>
+          <div class="calendar-week" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+          <div class="calendar-grid" id="calendar-grid" role="group" aria-label="Choose a preferred date"></div>
+          <p class="calendar-caption">Calendar dates are in India Standard Time.</p>
+          <label class="zone-label" for="booking-zone">Show times in</label>
+          <select id="booking-zone">
+            <option value="Asia/Kolkata">India · IST (UTC +05:30)</option>
+            <option value="UTC">UTC</option>
+            <option value="America/New_York">New York</option>
+            <option value="America/Los_Angeles">Los Angeles</option>
+            <option value="Europe/London">London</option>
+            <option value="Asia/Dubai">Dubai</option>
+            <option value="Asia/Singapore">Singapore</option>
+          </select>
+        </div>
+        <div class="time-panel">
+          <h3 id="selected-date-label" aria-live="polite"></h3>
+          <p>Suggested times · subject to confirmation</p>
+          <div class="time-options" id="time-options" role="group" aria-labelledby="selected-date-label"></div>
+          <button type="button" class="btn primary continue-booking" id="continue-booking" disabled>Continue</button>
+        </div>
+      </div>
+      <p class="booking-alternate"><a href="mailto:naman@inframan.cloud?subject=Inframan%20demo%20request">Email Naman to request a demo</a></p>
+    </div>
+    <div id="booking-details" hidden>
+      <button type="button" id="booking-back" class="booking-back">Choose another time</button>
+      <h2>Tell us about your team</h2>
+      <div id="meeting-summary" class="meeting-summary"></div>
+      <form id="meeting-form">
+        <div class="form-pair">
+          <label>Your name<input name="name" id="booking-name" autocomplete="name" required maxlength="80" placeholder="Your name"></label>
+          <label>Work email<input name="email" type="email" autocomplete="email" required maxlength="160" placeholder="you@company.com"></label>
+        </div>
+        <div class="form-pair">
+          <label>Company<input name="company" autocomplete="organization" required maxlength="100" placeholder="Company name"></label>
+          <label>Current cloud
+            <select name="cloud">
+              <option value="Not specified">Select (optional)</option>
+              <option value="AWS">AWS</option>
+              <option value="Google Cloud">Google Cloud</option>
+              <option value="Multiple clouds">Multiple clouds</option>
+              <option value="Still exploring">Still exploring</option>
+            </select>
+          </label>
+        </div>
+        <label>What would you like to automate? <span class="optional">(optional)</span>
+          <textarea name="notes" rows="3" maxlength="1200" placeholder="Deployments, infrastructure setup, scaling…"></textarea>
+        </label>
+        <button type="submit" class="btn primary booking-submit">Continue in Google Calendar</button>
+        <button type="button" id="email-request" class="email-request">Prepare an email request</button>
+        <p class="handoff-note">Review and send the invitation in Google Calendar or your email app. The meeting is confirmed once Naman accepts.</p>
+        <p id="booking-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</div>

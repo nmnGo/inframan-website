@@ -1,0 +1,238 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><!-- Google Tag Manager -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KHB7TK94"></script>
+<!-- End Google Tag Manager --><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inframan | BYOC Platform for AWS and Google Cloud</title><meta name="description" content="Provision and run Kubernetes, CI/CD, scaling and observability in your own AWS or Google Cloud account. Start with a staging service."><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#211632"><link rel="canonical" href="https://getinframan.online/"><link rel="icon" type="image/png" sizes="193x193" href="/assets/inframan-logo.png"><link rel="preload" href="/assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="alternate" type="application/rss+xml" title="Inframan engineering blog" href="/blog/feed.xml"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/content.css"><script src="/site.js" defer></script><meta property="og:site_name" content="Inframan"><meta property="og:type" content="website"><meta property="og:url" content="https://getinframan.online/"><meta property="og:title" content="Inframan | BYOC Platform for AWS and Google Cloud"><meta property="og:description" content="Provision and run Kubernetes, CI/CD, scaling and observability in your own AWS or Google Cloud account. Start with a staging service."><meta property="og:image" content="https://getinframan.online/assets/inframan-social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Inframan: managed cloud and cloud automation in your own account"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Inframan | BYOC Platform for AWS and Google Cloud"><meta name="twitter:description" content="Provision and run Kubernetes, CI/CD, scaling and observability in your own AWS or Google Cloud account. Start with a staging service."><meta name="twitter:image" content="https://getinframan.online/assets/inframan-social.png"><meta name="twitter:image:alt" content="Inframan: managed cloud and cloud automation in your own account"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://getinframan.online/#organization","name":"Inframan","url":"https://getinframan.online/","sameAs":["https://www.inframan.cloud/"],"logo":{"@type":"ImageObject","url":"https://getinframan.online/assets/inframan-logo.png","width":193,"height":193},"email":"naman@inframan.cloud"},{"@type":"WebSite","@id":"https://getinframan.online/#website","name":"Inframan","url":"https://getinframan.online/","publisher":{"@id":"https://getinframan.online/#organization"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://getinframan.online/#webpage","url":"https://getinframan.online/","name":"Inframan | BYOC Platform for AWS and Google Cloud","description":"Provision and run Kubernetes, CI/CD, scaling and observability in your own AWS or Google Cloud account. Start with a staging service.","isPartOf":{"@id":"https://getinframan.online/#website"},"publisher":{"@id":"https://getinframan.online/#organization"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://getinframan.online/assets/inframan-social.png","width":1200,"height":630}}]}</script><link rel="stylesheet" href="/home.css"><script src="/ask-ai.js" defer></script><script src="/tours.js" defer></script><link rel="stylesheet" href="/brand.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header"><nav class="frame nav" aria-label="Main navigation"><a class="brand" href="/" aria-label="Inframan home"><img class="brand-logo" src="/assets/inframan-mark.webp" alt="" width="48" height="48" loading="eager" decoding="async"><span class="brand-wordmark">inframan</span></a><div class="navlinks" id="navlinks"><a href="/platform/">Platform</a><a href="/features/">Features</a><a href="/compare/">Compare</a><a href="/blog/">Blog</a><a href="/pricing/">Pricing</a><a href="/docs/">Docs</a><a class="mobile-nav-cta" href="/book-a-demo/">Book a walkthrough</a></div><a class="nav-signin" href="https://dashboard.inframan.cloud/login">Sign in</a><a class="btn primary nav-cta" href="/how-to-connect/#staging">Start staging</a><button class="menu-toggle" type="button" aria-controls="navlinks" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true">☰</span></button></nav></header><main class="home-landing" id="main">
+  <section class="home-hero" aria-labelledby="hero-title">
+    <div class="frame hero-shell">
+      <div class="hero-copy">
+        <p class="eyebrow">BYOC platform · AWS EKS & Google Cloud GKE</p>
+        <h1 id="hero-title">Less DevOps. <em>More product.</em></h1>
+        <p class="home-lead">Inframan provisions and runs Kubernetes, CI/CD, scaling, and observability inside your AWS or Google Cloud account. Deploy through Git, operate from the console, and connect Claude or Cursor over MCP.</p>
+        <div class="home-actions">
+          <a class="btn primary" href="/how-to-connect/#staging">Start with staging</a>
+          <a class="btn outline" href="/book-a-demo/">Book a walkthrough</a>
+        </div>
+        <a class="hero-boundary-link" href="/architecture/">Inspect the cloud and IAM boundary</a>
+      </div>
+      <section class="release-workbench" id="inspect-pipeline" aria-label="Cloud provisioning and deployment walkthrough">
+        <div class="release-example">
+          <header class="release-bar">
+            <span class="release-bar-title"><span class="release-terminal-mark" aria-hidden="true">&gt;_</span> Your deployment workflow</span>
+            <span class="release-meta">Explore the steps</span>
+          </header>
+          <div class="release-example-body">
+            <h2>From cloud account to running service</h2>
+            <details name="hero-investigation" open>
+              <summary><span class="release-step">01</span> Provision your platform</summary>
+              <div class="release-response">
+                <p>Connect AWS or Google Cloud. Inframan provisions the cluster, network, registry, gateway, and monitoring in your account.</p>
+                <p><code>EKS / GKE · CI/CD · Observability</code></p>
+              </div>
+            </details>
+            <details name="hero-investigation">
+              <summary><span class="release-step">02</span> Release from Git</summary>
+              <div class="release-response">
+                <p>Review the <code>inframan.yaml</code> configuration in a pull request. A Git push builds, scans, and deploys the revision in your cloud.</p>
+                <p>Readiness checks decide when it receives traffic.</p>
+              </div>
+            </details>
+            <details name="hero-investigation">
+              <summary><span class="release-step">03</span> Keep the platform running</summary>
+              <div class="release-response">
+                <p>Inframan scales capacity and repairs supported platform failures. Your application resources follow <code>inframan.yaml</code>.</p>
+                <p>Use Claude or Cursor to read logs and inspect releases with your role’s permissions.</p>
+              </div>
+            </details>
+          </div>
+          <a class="release-guide" href="/docs/get-started/how-it-works/">How Inframan works</a>
+        </div>
+        <figure class="release-capture">
+          <header class="release-bar">
+            <span class="release-bar-title"><span class="release-console-mark" aria-hidden="true"></span> Inframan console</span>
+            <span class="release-meta">Product screenshot</span>
+          </header>
+          <div class="release-image">
+            <img src="/assets/console/infra-apps.webp" sizes="(max-width: 800px) 92vw, 670px" width="1600" height="1000" fetchpriority="high" decoding="async" alt="Inframan console showing installed CI/CD, gateway and monitoring components, with open-source apps on the same infrastructure.">
+          </div>
+          <figcaption class="release-caption">
+            <span><span class="release-state-dot" aria-hidden="true"></span> Installed platform components</span>
+            <a href="/assets/console/infra-apps.webp">View full screenshot</a>
+          </figcaption>
+        </figure>
+      </section>
+      <div class="hero-access">
+        <p>Start with one service in a non-production AWS account or Google Cloud project. Review the generated permissions before connecting your cloud.</p>
+        <a href="/docs/provision/permissions/">Review cloud permissions</a>
+      </div>
+    </div>
+  </section>
+  <section class="home-platform" id="platform" aria-labelledby="platform-title">
+    <div class="frame">
+      <div class="home-section-title">
+        <h2 id="platform-title">Set up, ship, and <em>scale.</em></h2>
+        <p>Give developers a self-service path to production in your AWS or Google Cloud account.</p>
+      </div>
+      <div class="platform-workflow">
+        <ol class="platform-flow" role="list" aria-label="Workflow from cloud setup to scaling">
+          <li>
+            <a class="platform-step" href="/kubernetes-management/" aria-labelledby="platform-connect">
+              <span class="platform-symbol" aria-hidden="true"><span class="platform-cluster"></span></span>
+              <div>
+                <h3 id="platform-connect">Connect your cloud</h3>
+                <p>Provision Kubernetes, networking, and a gateway in your own account.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="platform-step" href="/application-deployment/" aria-labelledby="platform-deploy">
+              <span class="platform-symbol" aria-hidden="true"><span class="platform-release"></span></span>
+              <div>
+                <h3 id="platform-deploy">Deploy from Git</h3>
+                <p>Build, scan, and sign images with CI/CD. Roll out gradually or roll back.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="platform-step" href="/observability/" aria-labelledby="platform-observe">
+              <span class="platform-symbol" aria-hidden="true"><span class="platform-chart"><i></i><i></i><i></i></span></span>
+              <div>
+                <h3 id="platform-observe">Investigate releases</h3>
+                <p>See logs, metrics, and traces alongside release history to find what changed.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="platform-step" href="/cloud-cost-optimization/" aria-labelledby="platform-scale">
+              <span class="platform-symbol" aria-hidden="true"><span class="platform-replicas"><i></i><i></i><i></i></span></span>
+              <div>
+                <h3 id="platform-scale">Scale with traffic</h3>
+                <p>Right-size resources as traffic changes and scale eligible services to zero.</p>
+              </div>
+            </a>
+          </li>
+        </ol>
+        <div class="platform-controls">
+          <a class="platform-control" href="/security/" aria-labelledby="platform-access">
+            <span class="platform-control-mark platform-lock" aria-hidden="true"></span>
+            <div>
+              <h3 id="platform-access">Scope cloud access</h3>
+              <p>Set team permissions and keep secrets in your cloud account.</p>
+            </div>
+          </a>
+          <a class="platform-control" href="/ai-devops/" aria-labelledby="platform-mcp">
+            <span class="platform-control-mark platform-braces" aria-hidden="true">{ }</span>
+            <div>
+              <h3 id="platform-mcp">Connect AI tools through MCP</h3>
+              <p>Use Claude or Cursor to inspect logs and request a rollback with your role’s permissions.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="home-console" aria-labelledby="console-title">
+    <div class="frame home-console-grid">
+      <div class="home-console-copy">
+        <h2 id="console-title">See what runs. <em>See what changed.</em></h2>
+        <p>Review the cluster and network, inspect installed platform apps, and follow remediation and right-sizing actions in the Inframan console.</p>
+        <div class="product-controls" role="tablist" aria-orientation="vertical" aria-label="Product screenshots">
+          <button id="screen-infrastructure" type="button" role="tab" aria-selected="false" aria-controls="product-panel" tabindex="-1" data-screen="infrastructure">Review infrastructure</button>
+          <button id="screen-apps" type="button" role="tab" aria-selected="true" aria-controls="product-panel" tabindex="0" data-screen="apps">Inspect platform apps</button>
+          <button id="screen-incidents" type="button" role="tab" aria-selected="false" aria-controls="product-panel" tabindex="-1" data-screen="incidents">Follow incidents and actions</button>
+        </div>
+      </div>
+      <figure class="product-frame">
+        <div class="product-viewport" id="product-panel" role="tabpanel" aria-labelledby="screen-apps">
+          <img id="product-image" src="/assets/console/infra-apps.webp" sizes="(max-width: 850px) 92vw, 52vw" alt="Installed CI/CD, gateway and monitoring in the Inframan console" width="1600" height="1000" loading="lazy" decoding="async">
+        </div>
+        <figcaption class="product-caption">
+          <span id="product-caption">Platform apps</span>
+          <a id="product-full-image" href="/assets/console/infra-apps.webp">View full screenshot</a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="home-ownership" id="workflow" aria-labelledby="ownership-title">
+    <div class="frame ownership-grid">
+      <div>
+        <h2 id="ownership-title">Bring <em>your own cloud.</em></h2>
+        <p>With bring your own cloud (BYOC), your workloads and data stay in your AWS or Google Cloud account. Your provider bills you directly, so your existing cloud credits and pricing still apply.</p>
+        <a class="btn outline" href="/security/">Review security and access</a>
+        <a class="home-link ownership-architecture" href="/architecture/">Explore the full architecture</a>
+      </div>
+      <div class="home-quickstart" aria-labelledby="quickstart-title">
+        <h3 id="quickstart-title">Deploy your first service</h3>
+        <ol>
+          <li>Connect your <a href="/aws/">AWS account</a> or <a href="/google-cloud/">Google Cloud project</a>.</li>
+          <li>Connect GitHub and choose the repository and branch.</li>
+          <li>Deploy and follow the build, rollout, and readiness checks.</li>
+        </ol>
+        <a class="home-link" href="/how-to-connect/">Read the deployment quickstart</a>
+      </div>
+    </div>
+  </section>
+  <section class="home-boundary" aria-labelledby="boundary-title">
+  <div class="frame">
+    <div class="home-section-title">
+      <h2 id="boundary-title">Your cloud. <em>A clear boundary.</em></h2>
+      <p>Platform operations use cloud identities you create and can revoke. Your workloads and monitoring stores live in your account.</p>
+    </div>
+    <div class="cloud-boundary-board" role="group" aria-label="Control plane and customer cloud architecture">
+      <div class="boundary-column">
+        <p class="boundary-label">Inframan control plane</p>
+        <h3>Console, API, CLI and MCP</h3>
+        <p>Role checks apply to each request. Durable workflows coordinate provisioning, releases and platform operations.</p>
+        <ul>
+          <li>Hosted by Inframan, or on a VM in your Google Cloud project</li>
+          <li>Cloud workers use your scoped AWS role or Google service account</li>
+        </ul>
+      </div>
+      <div class="boundary-channel" aria-label="Connection">
+        <span aria-hidden="true">→</span><p>Scoped operations</p>
+        <span aria-hidden="true">←</span><p>Alerts and requested monitoring data</p>
+      </div>
+      <div class="boundary-column boundary-customer">
+        <p class="boundary-label">Your AWS account or Google Cloud project</p>
+        <h3>Workloads, network and data</h3>
+        <p>EKS or GKE runs your services beside the gateway, CI/CD and monitoring stack.</p>
+        <ul>
+          <li>VPC, container registry and storage</li>
+          <li>Secret manager and signing keys</li>
+          <li>Prometheus, Loki and Tempo</li>
+        </ul>
+      </div>
+    </div>
+    <div class="boundary-notes">
+      <p>Platform self-healing changes supported platform components. Application resources follow your <code>inframan.yaml</code>.</p>
+      <a href="/docs/monitor/self-healing/">Read the self-healing boundaries</a>
+      <a href="/architecture/">Inspect the architecture</a>
+    </div>
+  </div>
+</section>
+
+  <section class="home-journal" aria-labelledby="home-journal-title">
+    <div class="frame">
+      <div class="home-section-title">
+        <h2 id="home-journal-title">Engineering guides</h2>
+        <a class="home-link" href="/blog/">Browse the blog</a>
+      </div>
+      <div class="blog-grid"><article class="blog-card" data-article data-category="AI infrastructure" data-search="How to Deploy an AI API to Production | Inframan Deploy an AI or ML inference API with a staging service, health checks, a load test, and a rollback plan."><a href="/blog/deploy-ai-api-to-production/"><div class="blog-card-image"><img src="/assets/blog/deploy-ai-api-to-production.webp" srcset="/assets/blog/deploy-ai-api-to-production-640.webp 640w, /assets/blog/deploy-ai-api-to-production.webp 1200w" sizes="(max-width: 700px) 92vw, (max-width: 1000px) 44vw, 380px" width="1200" height="630" alt="" decoding="async" loading="lazy"></div><div class="blog-card-top"><span class="mono">AI infrastructure</span><time datetime="2026-10-09" data-series-date>9 Oct 2026</time></div><h3>How to deploy your first AI API to production</h3><p>Pick one request your model handles well in the notebook. Follow it through staging, load testing, and a rollback before it reaches customers.</p><div class="blog-card-bottom"><span class="mono">2 MIN READ</span></div></a></article><article class="blog-card" data-article data-category="Cloud automation" data-search="First DevOps Hire or Automation? A Startup Checklist A one-week checklist for deciding which DevOps tasks to automate and when a startup needs dedicated infrastructure ownership."><a href="/blog/first-devops-hire-or-automation/"><div class="blog-card-image"><img src="/assets/blog/first-devops-hire-or-automation.webp" srcset="/assets/blog/first-devops-hire-or-automation-640.webp 640w, /assets/blog/first-devops-hire-or-automation.webp 1200w" sizes="(max-width: 700px) 92vw, (max-width: 1000px) 44vw, 380px" width="1200" height="630" alt="" decoding="async" loading="lazy"></div><div class="blog-card-top"><span class="mono">Cloud automation</span><time datetime="2026-10-06" data-series-date>6 Oct 2026</time></div><h3>Before your first DevOps hire, track one week of cloud work</h3><p>Before you write a DevOps job description, look at what pulled people away from product work last week.</p><div class="blog-card-bottom"><span class="mono">1 MIN READ</span></div></a></article><article class="blog-card" data-article data-category="FinOps" data-search="AWS vs Google Cloud Startup Credits: A Workload Cost Test Compare AWS Activate and Google Cloud startup credits for one workload, then calculate migration effort and the post-credit bill."><a href="/blog/aws-gcp-startup-credits/"><div class="blog-card-image"><img src="/assets/blog/aws-gcp-startup-credits.webp" srcset="/assets/blog/aws-gcp-startup-credits-640.webp 640w, /assets/blog/aws-gcp-startup-credits.webp 1200w" sizes="(max-width: 700px) 92vw, (max-width: 1000px) 44vw, 380px" width="1200" height="630" alt="" decoding="async" loading="lazy"></div><div class="blog-card-top"><span class="mono">FinOps</span><time datetime="2026-09-30" data-series-date>30 Sep 2026</time></div><h3>AWS or Google Cloud credits? Price the workload before you move</h3><p>Get the last full cloud invoice and highlight the charges your credit offer actually covers. That tells you more than the headline amount.</p><div class="blog-card-bottom"><span class="mono">1 MIN READ</span></div></a></article></div>
+    </div>
+  </section>
+  <section class="home-faq" aria-labelledby="home-faq-title">
+    <div class="frame site-faq-layout">
+      <h2 id="home-faq-title">Frequently asked questions</h2>
+      <div class="site-faq-list"><div class="site-faq-item" id="what-is-inframan"><a class="site-faq-question" href="/blog/how-inframan-works/">How does Inframan work?</a><div class="site-faq-answer"><p>Inframan sets up Kubernetes in your AWS or Google Cloud account, builds changes from GitHub and routes traffic to healthy releases.</p></div></div><details class="site-faq-item" name="inframan-faq" id="what-can-i-deploy"><summary>What can I deploy with Inframan?</summary><div class="site-faq-answer"><p>You can deploy containerized web apps, APIs, background workers, and supported AI workloads. Deploy from a Git repository, use a published container image, or install an application from a Helm chart. Inframan also supports PostgreSQL for eligible non-production clusters.</p><a href="/application-deployment/" class="">Explore application deployment</a></div></details><details class="site-faq-item" name="inframan-faq" id="pricing"><summary>How does Inframan pricing work?</summary><div class="site-faq-answer"><p>Inframan charges $0.001187 per vCPU-minute and $0.000548 per GB-minute of RAM requested by your apps, add-ons, and Inframan-managed services. AWS or Google Cloud bills you separately for infrastructure.</p><a href="/pricing/#calculator" class="">Estimate your monthly platform fee</a></div></details><details class="site-faq-item" name="inframan-faq" id="coding-experience"><summary>Do I need coding experience to use Inframan?</summary><div class="site-faq-answer"><p>An engineering team usually connects the cloud account and configures the first service. After setup, developers can use the console for routine deployments, rollbacks, and monitoring. Teams still own the application code and should understand its dependencies and production requirements.</p><a href="/how-to-connect/" class="">Read the deployment quickstart</a></div></details><details class="site-faq-item" name="inframan-faq" id="how-is-inframan-different"><summary>How is Inframan different from other deployment platforms?</summary><div class="site-faq-answer"><p>With Inframan, workloads run in your AWS account or Google Cloud project. Inframan runs the Kubernetes platform services in that account, including CI/CD, the gateway, and monitoring. Your team keeps control of cloud permissions, application releases, and traffic routing.</p><a href="/features/" class="">Browse platform features</a></div></details><details class="site-faq-item" name="inframan-faq" id="code-and-data-ownership"><summary>What happens to my code and data when I deploy with Inframan?</summary><div class="site-faq-answer"><p>You retain ownership of your source code and keep it in your Git repository. Inframan uses the access you grant to build and deploy your applications. Your workloads, container registry, secrets, and monitoring stores run in your AWS or Google Cloud account, where you control access.</p><a href="/security/" class="">Review security and access</a></div></details></div>
+    </div>
+  </section>
+  <section class="home-contact" id="contact">
+    <div class="frame home-contact-inner">
+      <div><h2>See how Inframan <em>fits your cloud.</em></h2><p>Walk through the Kubernetes setup and deployment path for one of your services.</p></div>
+      <a class="btn primary" href="/book-a-demo/">Book a demo</a>
+    </div>
+  </section>
+</main>
+<footer class="frame footer"><div class="footer-top"><div class="footer-identity"><a class="brand" href="/" aria-label="Inframan home"><img class="brand-logo" src="/assets/inframan-mark.webp" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="brand-wordmark">inframan</span></a><p>Cloud operations, connected.<br>Engineering time, protected.</p></div><div class="footer-groups"><div><span class="mono">PLATFORM</span><a href="/platform/" class="">Overview</a><a href="/features/" class="">Features</a><a href="/architecture/" class="">Architecture</a><a href="/application-deployment/" class="">Application deployment</a><a href="/kubernetes-management/" class="">Kubernetes management</a><a href="/observability/" class="">Observability</a><a href="/cloud-cost-optimization/" class="">Cloud cost optimization</a><a href="/ai-devops/" class="">AI assistant workflows</a></div><div><span class="mono">SOLUTIONS</span><a href="/managed-cloud/" class="">Managed cloud</a><a href="/cloud-automation/" class="">Cloud automation</a><a href="/google-cloud/" class="">Google Cloud</a><a href="/aws/" class="">AWS</a><a href="/for-engineering-leaders/" class="">For engineering leaders</a><a href="/compare/" class="">Compare your options</a></div><div><span class="mono">RESOURCES</span><a href="/faq/" class="">FAQ</a><a href="/roadmap/" class="">Roadmap</a><a href="/blog/" class="">Engineering blog</a><a href="/how-to-connect/" class="">Deployment quickstart</a><a href="/docs/" class="">Visual documentation</a><a href="/blog/feed.xml" class="">RSS feed ↗</a></div><div><span class="mono">COMPANY</span><a href="/about/" class="">About Inframan</a><a href="/pricing/" class="">Pricing</a><a href="/security/" class="">Security &amp; access</a><a href="/book-a-demo/" class="">Book a demo</a><a href="mailto:naman@inframan.cloud" class="">naman@inframan.cloud</a><a href="https://www.linkedin.com/company/inframan-hq/" class="" target="_blank" rel="noopener">LinkedIn ↗</a><a href="/no-marketing/" class="">Plaintext briefing</a></div></div></div><details class="footer-assistants"><summary>Ask AI about Inframan</summary><div class="assistant-links"><a href="https://chatgpt.com/?q=I%E2%80%99m+evaluating+Inframan+for+my+engineering+team.+Read+https%3A%2F%2Fgetinframan.online%2F+and+https%3A%2F%2Fgetinframan.online%2Fblog%2Fhow-inframan-works%2F.+Give+me+a+60-second+overview+in+plain+English.+Explain+what+Inframan+does+in+a+team%E2%80%99s+own+AWS+or+Google+Cloud+account%2C+what+it+handles+from+cloud+setup+through+deployment+and+monitoring%2C+and+who+would+benefit+most.+End+with+one+practical+first+step.+Link+to+the+pages+you+used.+If+you+can%E2%80%99t+open+them%2C+say+so+and+use+only+this+summary%3A+Inframan+provisions+and+operates+Kubernetes+in+a+customer%E2%80%99s+AWS+or+Google+Cloud+account%2C+with+Git-based+deployments%2C+autoscaling+and+observability." target="_blank" rel="noopener noreferrer" aria-label="Ask ChatGPT about Inframan (opens in a new tab)"><span class="assistant-mark"><img src="/assets/assistants/openai.svg" width="20" height="20" alt="" loading="lazy" decoding="async"></span><span>ChatGPT</span></a><a href="https://claude.ai/new?q=Help+me+review+Inframan+as+an+engineering+lead.+Start+with+https%3A%2F%2Fgetinframan.online%2Fblog%2Fhow-inframan-works%2F+and+https%3A%2F%2Fgetinframan.online%2Farchitecture%2F.+Walk+me+through+what+happens+from+a+Git+push+to+a+healthy+production+revision.+Then+show+in+a+short+table+which+components+run+in+my+AWS+or+Google+Cloud+account%2C+which+actions+the+control+plane+performs%2C+and+what+my+team+still+owns.+Cover+how+to+check+a+release%2C+route+traffic+and+roll+back.+End+with+three+questions+to+verify+before+granting+cloud+access.+Cite+the+docs+and+flag+any+detail+you+can%E2%80%99t+verify." target="_blank" rel="noopener noreferrer" aria-label="Ask Claude about Inframan (opens in a new tab)"><span class="assistant-mark"><img src="/assets/assistants/claude-color.svg" width="20" height="20" alt="" loading="lazy" decoding="async"></span><span>Claude</span></a><button class="assistant-copy" type="button" data-copy-prompt><span class="assistant-mark" aria-hidden="true"><span class="assistant-copy-icon"></span></span><span data-copy-label aria-live="polite">Copy prompt</span></button></div><div class="assistant-fallback" hidden><label for="assistant-prompt">Copy the selected prompt</label><textarea id="assistant-prompt" rows="5" readonly>I’m deciding whether to try Inframan for a small engineering team on AWS or Google Cloud. Use https://getinframan.online/ and https://getinframan.online/blog/prove-a-byoc-cloud-migration/. Compare keeping our current deployment setup with trying Inframan for one representative service. Give me a short pilot plan with a baseline for deployment time, reliability at peak load, rollback time and cost per successful request or job. End with the checks we should pass before moving the service to production. Cite the pages you use and avoid assuming savings, pricing or cloud support you can’t verify.</textarea></div></details><div class="footer-bottom mono"><span>INFRAMAN · MANAGED CLOUD OPERATIONS IN YOUR ACCOUNT</span><span>© <span id="year">2026</span> INFRAMAN</span></div></footer></body></html>

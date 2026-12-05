@@ -1,0 +1,44 @@
+<p>The monitoring stack is one of the three platform apps every infrastructure has. It's installed with the infrastructure, can't be uninstalled, and is deleted with it.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/monitoring-app.webp"><img src="https://www.inframan.cloud/shots/docs/monitoring-app.webp" alt="The Monitoring app: Prometheus, Loki and Tempo in the cluster, metrics retention, and each component's state" loading="lazy" decoding="async"></a><figcaption>The Monitoring app: Prometheus, Loki and Tempo in the cluster, metrics retention, and each component's state</figcaption></figure>
+<h2 id="components">Components</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Component</th><th>Role</th><th>Replicas</th></tr></thead><tbody><tr><td>Prometheus, with the Prometheus operator</td><td>Stores metrics, scraped every 30 seconds, and evaluates alert rules. Each replica has a Thanos sidecar.</td><td>2</td></tr><tr><td>Thanos Querier</td><td>Reads both Prometheus replicas as one, for every chart and query</td><td>2</td></tr><tr><td>AlertManager</td><td>Receives the alerts Prometheus and Loki fire, and sends them to Inframan</td><td>3, as a cluster</td></tr><tr><td>node-exporter</td><td>Node metrics</td><td>One per node</td></tr><tr><td>kube-state-metrics</td><td>The state of Kubernetes objects, such as replica counts</td><td>1</td></tr><tr><td>Loki</td><td>Stores logs and Kubernetes events</td><td>1</td></tr><tr><td>Tempo</td><td>Stores traces</td><td>1</td></tr><tr><td>Alloy</td><td>Collects container logs and Kubernetes events, and receives OpenTelemetry traces</td><td>One per node</td></tr></tbody></table></div>
+<h2 id="availability">Availability</h2>
+<p>Every infrastructure, production and non-production, runs the stack the same way. There's nothing to turn on.</p>
+<ul>
+<li><strong>Prometheus</strong> runs two replicas, and both scrape everything. The Thanos Querier merges what they hold and drops the duplicates, so the console's charts, an assistant's queries, Grafana and billing keep reading metrics while one replica restarts or its node goes. Both replicas evaluate the alert rules, and an alert they both fire reaches you once.</li>
+<li><strong>AlertManager</strong> runs three replicas that share what they've sent, so an alert is still sent while one is down.</li>
+<li>The replicas of Prometheus, the querier and AlertManager are each spread over different nodes, and on production over different zones too, each with a disruption budget, so a node that's drained or reclaimed takes at most one of them.</li>
+<li><strong>Loki, Tempo and kube-state-metrics</strong> run one replica each. Logs and traces can't be read while Loki or Tempo restarts. On non-production Google Cloud they run on on-demand nodes, which a Spot reclaim never takes. See <a href="#where-it-runs">Where it runs</a>.</li>
+<li>Inframan doesn't move a node that holds Prometheus, Loki, Tempo or AlertManager just to save money. See <a href="/docs/provision/node-pools/#how-inframan-places-the-platform">How Inframan places the platform</a>.</li>
+</ul>
+<p>The ingress gateway in front of your services is highly available too. See <a href="/docs/provision/landing-zone/#high-availability">The landing zone</a>.</p>
+<h2 id="where-it-runs">Where it runs</h2>
+<ul>
+<li><strong>Google Cloud, non-production:</strong> on the system pool, with the platform's other components. Inframan chooses the system pool's machines as Karpenter would: see <a href="/docs/provision/node-pools/#how-inframan-places-the-platform">How Inframan places the platform</a>. Loki, Tempo and kube-state-metrics run on its on-demand nodes, so a Spot reclaim never takes them, and so do at least one replica of Prometheus, one of AlertManager, and one each of the ingress gateway and <code>istiod</code>, their others on Spot. There's no monitoring pool.</li>
+<li><strong>Google Cloud, production:</strong> on its own <code>monitoring-pool</code> of on-demand <code>n2d-standard-2</code> nodes, tainted so your services don't land there.</li>
+<li><strong>AWS:</strong> on the system pool, with <code>gp3</code> volumes.</li>
+</ul>
+<p>Google Cloud's and AWS's own monitoring services aren't used for your workloads. On GKE, only Google's system components report to Cloud Logging and Cloud Monitoring.</p>
+<h2 id="retention-and-storage">Retention and storage</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Store</th><th>Non-production</th><th>Production</th></tr></thead><tbody><tr><td>Metrics</td><td>3 days, 5 GiB</td><td>15 days, 10 GiB</td></tr><tr><td>Logs</td><td>72 hours, 5 GiB</td><td>360 hours, 10 GiB</td></tr><tr><td>Traces</td><td>24 hours, 5 GiB</td><td>72 hours, 10 GiB</td></tr></tbody></table></div>
+<h2 id="change-retention">Change retention</h2>
+<ol>
+<li>
+<p>Open the infrastructure's <strong>Apps</strong> tab and select <strong>Monitoring</strong> under <strong>Platform components</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/monitor-monitoring-stack-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/monitor-monitoring-stack-1.webp" alt="The infrastructure's Apps tab with the Monitoring card under Platform components boxed" loading="lazy" decoding="async"></a><figcaption>The infrastructure's Apps tab with the Monitoring card under Platform components boxed</figcaption></figure>
+</li>
+<li>
+<p>Select the <strong>Configuration</strong> tab.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/monitor-monitoring-stack-2.webp"><img src="https://www.inframan.cloud/shots/docs/steps/monitor-monitoring-stack-2.webp" alt="The Monitoring app's page with its Configuration tab boxed" loading="lazy" decoding="async"></a><figcaption>The Monitoring app's page with its Configuration tab boxed</figcaption></figure>
+</li>
+<li>
+<p>Under <strong>Retention</strong>, set <strong>Logs</strong>, <strong>Traces</strong> and <strong>Metrics</strong> in days, then click <strong>Apply retention</strong>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/monitor-monitoring-stack-3.webp"><img src="https://www.inframan.cloud/shots/docs/steps/monitor-monitoring-stack-3.webp" alt="The Retention card with Logs at 7, Traces at 3 and Metrics at 7 days and Apply retention, boxed" loading="lazy" decoding="async"></a><figcaption>The Retention card with Logs at 7, Traces at 3 and Metrics at 7 days and Apply retention, boxed</figcaption></figure>
+</li>
+</ol>
+<p>Each is from 1 to 90 days, and no longer than its disk holds at the rate it fills today: Inframan reads each store's disk, each Prometheus replica's, and refuses a retention that wouldn't fit, saying why. Where a disk can't be read, a retention can be lowered but not raised. Prometheus also keeps to 85% of its disk, so if traffic grows later, metrics are kept for less time rather than filling the disk.</p>
+<p>Only the stores you changed are redeployed. A shorter retention deletes older data at the store's next compaction.</p>
+<p>The <strong>Overview</strong> tab of the Monitoring app shows where metrics, logs and traces are stored.</p>
+<h2 id="footprint">Footprint</h2>
+<p>The stack is sized small for non-production. Inframan raises a component's memory or CPU when it runs short, and lowers what it reserves toward what it uses. See <a href="/docs/monitor/self-healing/">Self-healing</a>, <a href="/docs/optimize/right-sizing/#the-platforms-own-components">Right-sizing</a> and <a href="/docs/optimize/lean-infrastructure/">A lean infrastructure</a>.</p>
+

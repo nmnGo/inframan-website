@@ -1,0 +1,23 @@
+<p>You rarely need direct cluster access, because Inframan deploys and scales your services and keeps its own components healthy. When you do want to look inside, <code>inframan tunnel</code> connects your machine to the infrastructure's Kubernetes API through Inframan. kubectl, Helm, k9s and Lens then work as usual.</p>
+<p>The tunnel carries raw TCP, so kubectl's own TLS connection runs end to end to the cluster and is checked against the cluster's certificate authority. kubectl gets a short-lived token from the CLI each time it needs one, and that token is never written into your kubeconfig.</p>
+<h2 id="before-you-begin">Before you begin</h2>
+<ul>
+<li>The <strong>Admin</strong> role on the instance. A tunnel has full administrator rights on the cluster, so only admins can open one.</li>
+<li>The Inframan CLI.</li>
+</ul>
+<div class="manual-component"><pre><code class="language-bash">curl -fsSL https://inframan.cloud/install.sh | sh
+</code></pre><pre><code class="language-powershell"><span>irm</span> https://inframan.cloud/install.ps1 | <span>iex</span>
+</code></pre></div>
+<h2 id="open-a-tunnel">Open a tunnel</h2>
+<div class="manual-component"><div class="manual-component"><strong>Sign in</strong><p>Sign in with the console address you use in your browser:</p><pre><code class="language-bash">inframan login --url https://central.inframan.cloud
+</code></pre><p>A browser window opens for you to sign in. On a machine without a browser, the CLI prints a link and asks you to paste back a code.</p><p>If your instance's console runs in your own Google Cloud project, run <code>inframan login</code> without <code>--url</code>.</p></div><div class="manual-component"><strong>Choose the instance</strong><p>If you have access to more than one instance, pick one:</p><pre><code class="language-bash">inframan instance list
+inframan instance use &lt;instance-id&gt;
+</code></pre></div><div class="manual-component"><strong>Start the tunnel</strong><p>Pass the infrastructure's name or ID. If the instance has only one infrastructure, you can leave it out.</p><pre><code class="language-bash">inframan tunnel my-staging-infra
+</code></pre><p>The CLI adds a context named <code>inframan-&lt;infrastructure-name&gt;</code> to your kubeconfig and makes it the current context. Leave the command running.</p></div><div class="manual-component"><strong>Use kubectl</strong><p>In another terminal:</p><pre><code class="language-bash">kubectl get nodes
+kubectl get pods -n &lt;application-namespace&gt;
+</code></pre></div><div class="manual-component"><strong>Close the tunnel</strong><p>Press <strong>Ctrl+C</strong> in the tunnel's terminal. The CLI removes the context it added.</p></div></div>
+<h2 id="options">Options</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>--port</code></td><td>Chosen automatically</td><td>The local port the tunnel listens on</td></tr><tr><td><code>--kubeconfig</code></td><td><code>~/.kube/config</code></td><td>The kubeconfig file to add the context to</td></tr></tbody></table></div>
+<aside class="manual-callout"><strong>Warning</strong><p>Changes you make with kubectl aren't recorded in your <code>inframan.yaml</code>. Inframan treats a hand-made change to anything it manages as drift and puts it back on the next deploy or reconcile. Change your configuration in <code>inframan.yaml</code> instead.</p></aside>
+<p>The tunnel works for infrastructures on both Google Cloud and AWS.</p>
+

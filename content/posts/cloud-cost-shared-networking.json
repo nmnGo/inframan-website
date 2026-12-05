@@ -1,0 +1,57 @@
+{
+  "slug": "cloud-cost-shared-networking",
+  "category": "Cloud costs",
+  "title": "Who owns the cloud bill for traffic that crosses the network?",
+  "seoTitle": "Cloud Cost Optimization: Find Shared AWS Network Costs",
+  "description": "Trace shared AWS network spend to the applications generating it. Split usage-based NAT charges by bytes and give fixed costs an explicit owner.",
+  "dek": "When AWS compute spend looks steady and the cloud bill still rises, trace shared network charges to the services generating the traffic. Start with paid bytes and follow the path they actually took.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/cloud-cost-shared-networking.webp",
+  "socialImage": "/assets/blog/cloud-cost-shared-networking.jpg",
+  "socialAlt": "Lavender and orange cables meet at a common network hub.",
+  "sections": [
+    {
+      "id": "find-the-meter",
+      "title": "Which network charges should you look for?",
+      "html": "<p>Start with one week and one line item, such as NAT gateway data processing, cross-zone data transfer or internet egress. Check the account, region and service behind that charge. Draw the path one request or job takes and mark the hops that generate costs. A service pulling the same large object every minute can generate plenty of billed bytes even if its request count looks modest.</p><p>PayU’s engineering team started by examining network traffic patterns. Upstart describes prioritizing its largest opportunities and includes network costs alongside compute and storage. Give yourself one bill line to explain before trying to optimize all three.</p>"
+    },
+    {
+      "id": "assign-shared-costs",
+      "title": "How do you allocate a shared NAT gateway bill?",
+      "html": "<p>Separate the gateway’s time-based capacity charge from its data-processing charge. Suppose the gateway’s processing line is $400 for the month. If exports account for 75% of the measured bytes and an API accounts for 25%, an illustrative split is $300 and $100. Give the time-based charge an explicit owner or use an agreed allocation rule.</p><p>AWS now documents NAT gateway cost allocation for supported attribution cases. When you need your own proxy, use a measure that fits the bill, such as attributable bytes. Keep unknown traffic visible. Otherwise the largest unexplained line quietly turns into everybody’s bill.</p>"
+    },
+    {
+      "id": "measure-the-change",
+      "title": "How do you know whether a network change saves money?",
+      "html": "<p>Pick one route with a plausible fix. Could the exports worker fetch the object once, compress it, or reach the service over a shorter supported path? Estimate charges for the new path too. Private endpoints, for example, can have their own fees depending on the endpoint type.</p><p>Compare billed bytes and all relevant charges before and after, using a similar job mix. Also check failures and latency. A smaller line item means little if the cost moved to a different service or export jobs started missing their deadline.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "PayU Engineering on AWS data transfer costs",
+      "https://medium.com/payu-engineering/cost-saving-in-aws-our-journey-to-reduce-data-transfer-expenses-41db7b6d9aa2"
+    ],
+    [
+      "Upstart Tech on prioritizing AWS cloud cost reductions",
+      "https://medium.com/upstart-tech/how-upstart-cut-near-10m-in-aws-cloud-costs-using-the-80-20-rule-2cc634c59324"
+    ],
+    [
+      "FinOps Foundation on allocating shared costs",
+      "https://www.finops.org/wg/identifying-shared-costs/"
+    ],
+    [
+      "AWS documentation for NAT gateway cost allocation",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/networking-flex-cost-allocation-natgw.html"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productCopy": "If cloud costs rose after a service started scaling, bring one bill line, the service’s usual traffic pattern and its network path. Inframan can help you review what the workload consumes in your own AWS or Google Cloud account and pick one infrastructure change to measure.",
+  "productLabel": "Review a cloud cost driver with Inframan",
+  "related": [
+    "why-vercel-bill-went-up",
+    "cloud-cost-after-startup-credits"
+  ],
+  "seriesDate": "2026-12-02"
+}

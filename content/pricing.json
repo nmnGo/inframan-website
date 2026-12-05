@@ -1,0 +1,42 @@
+{
+  "rates": [
+    {"id": "vcpu", "label": "Compute", "unit": "vCPU", "monthly": 52, "perMinute": "0.001187", "default": 2, "scale": 32},
+    {"id": "ram", "label": "Memory", "unit": "GB RAM", "monthly": 24, "perMinute": "0.000548", "default": 4, "scale": 128}
+  ],
+  "features": [
+    "No fees per cluster, environment, or seat",
+    "One-click app marketplace",
+    "Optional zero-trust networking",
+    "Knative scale-to-zero for non-production",
+    "Karpenter and resource rightsizing",
+    "Managed Prometheus, Loki, and Tempo",
+    "Vulnerability scanning and fix pull requests"
+  ],
+  "faq": [
+    {
+      "id": "cloud-provider-costs",
+      "question": "Are AWS and Google Cloud costs included?",
+      "answer": "AWS or Google Cloud bills you directly for compute instances, storage, networking, and other infrastructure in your account. Inframan’s platform fee is a separate charge."
+    },
+    {
+      "id": "metered-billing",
+      "question": "How does metered billing work?",
+      "answer": "The meter follows the CPU and memory requests for your apps, installed add-ons, and Inframan-managed services inside your clusters. Inframan measures those requests by the minute, so a temporary increase in capacity is billed only for the time it was requested."
+    },
+    {
+      "id": "scale-to-zero-billing",
+      "question": "What happens to billing when an app scales to zero?",
+      "answer": "When an eligible Knative service scales to zero pods, that app stops accruing Inframan usage until it scales back up. Other running services and cloud provider resources are billed separately."
+    },
+    {
+      "id": "cluster-and-seat-fees",
+      "question": "Are there fees for clusters, environments, or seats?",
+      "answer": "You can add clusters and environments and invite your team without a separate charge for each one. The platform fee is based on the CPU and memory those Inframan-managed workloads request."
+    },
+    {
+      "id": "platform-service-billing",
+      "question": "Which platform services count toward the meter?",
+      "answer": "Inframan meters in-cluster services it runs for you, including the ingress gateway, CI/CD, and monitoring. The Inframan control plane, its workers, builder machines, and services run by your cloud provider such as Kubernetes DNS are excluded."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "slug": "why-vercel-bill-went-up",
+  "category": "Cloud costs",
+  "title": "Why did our Vercel bill go up?",
+  "seoTitle": "Why Your Vercel Bill Went Up and How to Read It | Inframan",
+  "description": "Trace a Vercel bill increase to a project, route or release. Compare function usage, data transfer and edge alternatives on equal terms.",
+  "dek": "Start with the line item that grew. An extra seat, a busy function and a large file served thousands of times can all raise the same invoice. Each one calls for a different fix.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/vercel-invoice.webp",
+  "socialImage": "/assets/blog/vercel-invoice.jpg",
+  "socialAlt": "A paper receipt rolls out of a calculator beside a network cable.",
+  "sections": [
+    {
+      "id": "invoice",
+      "title": "Which line item changed?",
+      "html": "<p>Put two invoices with the same billing-period length side by side. Separate plan and seat charges from metered usage, and check which allowances applied. Then open the usage dashboard for the project responsible. If transfer rose while requests stayed flat, look for larger responses before spending an afternoon rewriting functions.</p><p>Use the unit on the bill. Requests, bytes transferred and compute time measure different things. A single endpoint can be inexpensive on one meter and expensive on another.</p>"
+    },
+    {
+      "id": "route",
+      "title": "Follow the meter to a release",
+      "html": "<p>Suppose a product gallery starts returning original photos in place of thumbnails. Page views barely move, but each visit sends far more data. Compare response size and caching headers before and after that release. A smaller image or corrected cache policy is a much simpler experiment than moving the entire app.</p><p>For a compute increase, look instead for a slow route, a longer-running background task or a burst of retries. Make one change and compare the same usage unit over a similar traffic window.</p>"
+    },
+    {
+      "id": "comparison",
+      "title": "Would the same app be cheaper on Workers or AWS?",
+      "html": "<p>Price the workload you would actually run. Check execution limits, database location, networking, background jobs and any services the replacement needs. A quote for an edge function alone tells you little about the monthly cost of a whole application.</p><p>A handy comparison is cost per thousand successful user actions alongside the monthly total. If you're considering Inframan, count both the AWS or Google Cloud bill and the separate Inframan platform fee.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Vercel pricing and billing dimensions",
+      "https://vercel.com/docs/pricing"
+    ],
+    [
+      "Cloudflare Workers pricing",
+      "https://developers.cloudflare.com/workers/platform/pricing/"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Compare the cost of your busiest route",
+  "related": [
+    "when-to-leave-vercel-hosting-costs",
+    "byoc-cloud-credits-data-ownership"
+  ],
+  "seriesDate": "2026-10-24",
+  "productCopy": "Bring the Vercel line item that changed and the route or job behind it. An Inframan walkthrough can help you model that workload on AWS or Google Cloud, including the separate platform fee, before you decide if it’s worth a move."
+}

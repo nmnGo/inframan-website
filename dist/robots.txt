@@ -1,0 +1,7 @@
+# Inframan public marketing website
+# Crawlable pages, styles, scripts, and images are allowed.
+# robots.txt controls crawling; it is not access control.
+User-agent: *
+Allow: /
+
+Sitemap: https://getinframan.online/sitemap.xml

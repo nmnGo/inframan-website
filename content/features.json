@@ -1,0 +1,57 @@
+{
+  "groups": [
+    {"id":"provision","name":"Provision","summary":"Set up the cloud foundation and keep its platform services healthy.","route":"/kubernetes-management/","link":"Kubernetes management"},
+    {"id":"deploy","name":"Deploy","summary":"Build and deliver releases to production in your own cloud.","route":"/application-deployment/","link":"Application deployment"},
+    {"id":"observe","name":"Observe","summary":"Read application and platform signals inside your cluster.","route":"/observability/","link":"Observability"},
+    {"id":"optimize","name":"Optimize","summary":"Match compute to demand and find where resources are overallocated.","route":"/cloud-cost-optimization/","link":"Cloud cost optimization"},
+    {"id":"secure","name":"Secure","summary":"Control cloud access, protect secrets, and verify what you ship.","route":"/security/","link":"Security and access"},
+    {"id":"agents","name":"Agents","summary":"Connect AI tools to releases, investigations, and supported platform actions.","route":"/ai-devops/","link":"AI and DevOps workflows"}
+  ],
+  "features": {
+    "provision": [
+      ["Kubernetes in your account","Provision Amazon EKS or Google Kubernetes Engine alongside the network, gateway, registry, and monitoring.","kubernetes-in-your-cloud","available","aws gcp",""],
+      ["Managed platform services","Inframan operates the gateway, CI/CD, and monitoring, including upgrades and recovery for supported platform failures.","managed-platform-services","available","aws gcp",""],
+      ["Cloud permission checks","See which permissions are present and which are missing when connecting an account.","cloud-account-checks","available","aws gcp",""],
+      ["Managed PostgreSQL","Run PostgreSQL inside a supported non-production cluster.","managed-postgres","available","aws gcp","Non-production"],
+      ["Continuous backups and restore","Archive database backups to object storage in your account and restore into a new database.","postgres-backups","available","aws gcp","Non-production"]
+    ],
+    "deploy": [
+      ["Release visibility","Follow individual build, scan, and deploy steps and open their logs in the release view.","run-view","available","aws gcp",""],
+      ["Immutable revisions","Record the versions of all application services in a revision so a known release can be restored.","immutable-revisions","available","aws gcp",""],
+      ["Canary traffic splits","Route a percentage of live traffic to a new revision while an earlier revision continues serving.","traffic-splits","available","aws gcp",""],
+      ["Rollback to an earlier revision","Switch back to a previous revision using the same image digests it originally ran.","instant-rollback","available","aws gcp",""],
+      ["Automatic HTTPS","Give a service its own HTTPS endpoint under the infrastructure’s wildcard certificate.","automatic-https-addresses","available","aws gcp",""],
+      ["Event-driven autoscaling","Use supported KEDA scalers to adjust replicas using queues, metrics, or schedules.","event-driven-autoscaling","available","aws gcp",""],
+      ["Scale to zero","Stop replicas for compatible idle services and start them again when requested.","scale-to-zero","available","aws gcp","Non-production"]
+    ],
+    "observe": [
+      ["Metrics, logs, and traces","Collect pod metrics and logs in the cluster, along with traces your services emit.","metrics-logs-traces","available","aws gcp",""],
+      ["Request metrics by service","Monitor request volume, error rates, and latency per service.","request-metrics","available","aws gcp",""],
+      ["Built-in alerts","Track workload and node health using alert rules that evaluate inside the cluster.","alerts","available","aws gcp",""],
+      ["Notifications to your team","Send alerts through channels including Slack, Teams, email, or a webhook.","notifications","available","aws gcp",""],
+      ["Data retention","Choose how long to retain metrics, logs, and traces.","monitoring-retention","available","aws gcp",""],
+      ["Custom alert rules","Define application-specific alerts in inframan.yaml using signals such as latency or error rate.","custom-alerts","beta","aws gcp",""]
+    ],
+    "optimize": [
+      ["Native cloud billing","Your provider charges you for the infrastructure in your account at your own rates and discounts.","native-cloud-pricing","available","aws gcp",""],
+      ["Business-hour schedules","Set eligible infrastructure to sleep on a schedule and wake when needed.","business-hours","available","aws gcp",""],
+      ["Karpenter on Google Kubernetes Engine","Pack eligible workloads onto lower-cost Spot nodes that fit their resource requirements.","karpenter-on-gke","beta","gcp","Non-production"],
+      ["Right-sizing pull requests","Review recommended CPU and memory requests for your applications through pull requests.","right-sizing-pull-requests","beta","gcp",""]
+    ],
+    "secure": [
+      ["Release image scanning","Scan images for vulnerabilities and embedded secrets with Trivy running in the cluster.","image-scanning","available","aws gcp",""],
+      ["Daily image rescans","Check running images again as the vulnerability database changes.","daily-rescans","available","aws gcp",""],
+      ["Image signing","Sign images built by Inframan with a key in your cloud KMS.","signed-images","available","aws gcp",""],
+      ["Cloud identities for services","Give services their own cloud identities without distributing key files.","service-cloud-identities","available","aws gcp",""],
+      ["Secrets by reference","Read secret values from your cloud secret manager without writing them into workflow history.","secrets-never-in-history","available","aws gcp",""],
+      ["Zero-trust cluster setup","Enable network policy and service-to-service mutual TLS when creating an eligible Google Cloud infrastructure.","zero-trust","available","gcp",""]
+    ],
+    "agents": [
+      ["Built-in MCP server","Connect Claude, Cursor, or another MCP client to your instance and authenticate with OAuth.","mcp-server","available","aws gcp",""],
+      ["Permission-scoped agent actions","Agent requests inherit the permissions of the signed-in user. Destructive actions stay with people.","agent-permissions","available","aws gcp",""],
+      ["Agent playbook","Give agents platform guidance and access to relevant instance state before actions.","agent-playbook","available","aws gcp",""],
+      ["Investigations from logs","Start an investigation from a failed release, alert, or log line to gather likely causes and next steps.","investigations","beta","aws gcp",""],
+      ["Agent templates","Add a starting point for tasks such as incident analysis or documentation questions.","agent-templates","beta","aws gcp",""]
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+<p>A new infrastructure installs only what every application needs: ingress with TLS, builds and monitoring. Everything else, from Knative to databases, is an <a href="/docs/provision/add-ons/overview/">add-on</a> you install when you need it, so an infrastructure that doesn't use a feature doesn't pay for it.</p>
+<h2 id="what-a-new-non-production-infrastructure-runs">What a new non-production infrastructure runs</h2>
+<p>On Google Cloud:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Pool</th><th>Nodes</th><th>Runs</th></tr></thead><tbody><tr><td>System</td><td>One <code>e2-medium</code> Spot node, growing to 5 if needed</td><td>Istio ingress and <code>istiod</code>, cert-manager, the monitoring stack, and Kubernetes system components</td></tr><tr><td>Build</td><td>One warm node by default, Spot</td><td>Your builds. See <a href="/docs/optimize/builds/">Builds</a> to scale it to zero.</td></tr><tr><td>Your application pools</td><td>None until a service needs one</td><td>Your services</td></tr></tbody></table></div>
+<p>The system pool starts as <code>system-pool</code>, which runs up to 110 pods per node. From there Inframan chooses the system pool's machines the way Karpenter does: it adds GKE node pools of other Spot e2 or n2d machines to it, moves the platform's components to whichever costs least wherever that saves enough to be worth a restart, and removes <code>system-pool</code> once nothing needs it. See <a href="/docs/provision/node-pools/#how-inframan-places-the-platform">How Inframan places the platform</a>.</p>
+<p>On AWS, the system pool also holds the monitoring stack, and Karpenter launches only the nodes your pods need.</p>
+<h2 id="the-monitoring-stack-is-small">The monitoring stack is small</h2>
+<p>What the monitoring stack requests on a new non-production infrastructure:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Component</th><th>CPU</th><th>Memory</th></tr></thead><tbody><tr><td>Prometheus</td><td>35m</td><td>576Mi</td></tr><tr><td>Prometheus operator</td><td>10m</td><td>32Mi</td></tr><tr><td>AlertManager</td><td>10m</td><td>24Mi</td></tr><tr><td>Loki</td><td>15m</td><td>256Mi</td></tr><tr><td>Tempo</td><td>10m</td><td>48Mi</td></tr><tr><td>kube-state-metrics</td><td>10m</td><td>40Mi</td></tr><tr><td><strong>Total</strong></td><td><strong>about 90m</strong></td><td><strong>about 980Mi</strong></td></tr><tr><td>Alloy, on each node</td><td>15m</td><td>144Mi</td></tr><tr><td>node-exporter, on each node</td><td>10m</td><td>24Mi</td></tr></tbody></table></div>
+<p>Small sidecars come on top: a config reloader beside Prometheus and AlertManager (10m and 16Mi each), and a rules sidecar beside Loki (10m and 88Mi).</p>
+<p>These are a starting point taken from what the stack uses. From there Inframan sizes each component itself: <a href="/docs/monitor/self-healing/">self-healing</a> raises one that runs short, and the optimizer lowers what one reserves toward what it uses. See <a href="/docs/optimize/right-sizing/#the-platforms-own-components">Right-sizing</a>.</p>
+<h2 id="other-savings-built-in">Other savings built in</h2>
+<ul>
+<li><strong>One zone.</strong> Non-production clusters on Google Cloud run in a single zone.</li>
+<li><strong>No cloud monitoring bill.</strong> Google Cloud's managed collection is switched off for your workloads, and nothing is sent to CloudWatch. Telemetry stays in the cluster.</li>
+<li><strong>Nodes can be removed.</strong> Inframan adds disruption budgets for <code>kube-system</code> components on Google Cloud, so the autoscaler can drain and remove nodes you no longer need.</li>
+<li><strong>No idle revisions.</strong> A revision's workloads are removed as soon as it has no traffic.</li>
+<li><strong>No orphaned disks.</strong> Destroying an infrastructure deletes every volume's disk. Deleting a GKE cluster on its own leaves them behind. See <a href="/docs/provision/destroy-infrastructure/">Destroy an infrastructure</a>.</li>
+</ul>
+<h2 id="zero-trust-has-a-cost">Zero trust has a cost</h2>
+<p><a href="/docs/secure/network/#zero-trust-security">Zero-trust security</a> adds an Istio sidecar to every application pod, about 100m of CPU each, and roughly one more system node. Choose it when you need it, at creation.</p>
+

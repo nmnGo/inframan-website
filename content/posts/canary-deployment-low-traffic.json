@@ -1,0 +1,57 @@
+{
+  "slug": "canary-deployment-low-traffic",
+  "category": "Platform engineering",
+  "title": "A green canary means little if it barely saw traffic",
+  "seoTitle": "Canary Deployment With Low Traffic: What to Measure",
+  "description": "Evaluate low-traffic canary deployments with a comparable baseline, minimum exposure and a rollback rule for the customer path that changed.",
+  "dek": "A canary needs enough traffic on the exact customer path you changed. Set minimum exposure, compare the new release with the stable version, and decide when to hold or roll back before the first request arrives.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/canary-deployment-low-traffic.webp",
+  "socialImage": "/assets/blog/canary-deployment-low-traffic.jpg",
+  "socialAlt": "A violet railway signal beside a short stretch of track.",
+  "sections": [
+    {
+      "id": "pick-the-signal",
+      "title": "Which metric tells you whether the release worked?",
+      "html": "<p>Suppose the release changes CSV export. The service-wide error chart can stay green while exports fail. Compare the export completion rate and time to download for the canary and stable versions. Segment by relevant factors such as account size or export format if those change how the code runs.</p><p>Adobe’s engineering team describes comparing canary and baseline metrics. Cindy Sridharan puts canarying in the context of deliberately controlling real production exposure. Both ideas help you choose a signal tied to the customer action that changed.</p>"
+    },
+    {
+      "id": "enough-exposure",
+      "title": "How much traffic is enough for a low-traffic canary?",
+      "html": "<p>At 20 exports per hour and a 10% traffic split, you expect two export attempts on the canary in an hour. If both succeed, you’ve learned very little about how the release will handle larger files. A rollback threshold on its own won’t help you decide whether those two attempts justify promotion.</p><p>Before rollout, specify a minimum of relevant attempts, required cases and a maximum time to wait. Set those based on the acceptable risk and normal failure rate. If the service stays quiet, hold the release. Use safe production probes or a controlled cohort to exercise the target path where the operation allows it.</p>"
+    },
+    {
+      "id": "hold-promote-rollback",
+      "title": "What are your hold, promote and rollback rules?",
+      "html": "<p>Write the rules in the release notes. Promote when the canary has enough relevant exposure and its results meet the agreed bar against stable. Hold while you lack evidence. Roll back when a critical business operation fails or the canary crosses the failure threshold you chose.</p><p>Google’s SRE Workbook recommends evaluating a canary against a control. Keep the two cohorts comparable and give whoever is on call a clear way to return traffic to the stable revision. Test that path in advance.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Adobe Tech Blog on automated canary analysis",
+      "https://medium.com/adobetech/how-we-automated-canary-analysis-for-deployments-6a7ff88e4b7e"
+    ],
+    [
+      "Cindy Sridharan on safe testing in production",
+      "https://copyconstruct.medium.com/testing-in-production-the-safe-way-18ca102d0ef1"
+    ],
+    [
+      "Google SRE Workbook on canarying releases",
+      "https://sre.google/workbook/canarying-releases/"
+    ],
+    [
+      "Inframan revisions, traffic splits and rollback",
+      "https://inframan.mintlify.site/deploy/revisions"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productCopy": "If your releases go out to a quiet API or an app with a rarely used feature, bring one recent change and the customer action it affected. Inframan gives you weighted traffic splits and revision rollback in your own cloud. We’ll walk through where to hold, what to watch and how to route back to the stable revision.",
+  "productLabel": "Plan one canary with Inframan",
+  "related": [
+    "eks-pod-running-but-not-ready",
+    "devops-automation-after-the-merge"
+  ],
+  "seriesDate": "2026-12-05"
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "sqs-autoscaling-queue-age",
+  "category": "Cloud automation",
+  "title": "How to scale SQS workers before jobs miss their deadline",
+  "seoTitle": "SQS Worker Autoscaling: Backlog per Worker and Queue Age | Inframan",
+  "description": "Use backlog per worker to scale SQS consumers, monitor oldest message age and set capacity using processing time and a queue wait target.",
+  "dek": "Scale SQS consumers using backlog per ready worker, with a target based on job duration and the time a job can wait. Alert on queue age to catch delays when more workers will take time to start or hit a shared bottleneck.",
+  "published": "2026-12-02",
+  "modified": "2026-12-02",
+  "seriesDate": "2026-12-20",
+  "variant": "field-guide",
+  "cover": "/assets/blog/sqs-autoscaling-queue-age.webp",
+  "socialImage": "/assets/blog/sqs-autoscaling-queue-age.jpg",
+  "socialAlt": "A small conveyor holding a queue of packages beside an analog timer.",
+  "sections": [
+    {
+      "id": "start-with-wait",
+      "title": "Why can two queues of the same size need different capacity?",
+      "html": "<p>Two queues both have 500 messages. One sends a notification in half a second. The other creates a report that ties up a worker for three minutes. Queue depth is identical. The work waiting behind that number is very different, and a CPU chart can look quiet while a worker is stuck waiting on a downstream service.</p><p>Meetup’s engineering team describes scaling SQS consumers that deliver notifications. Yan Cui’s write-up of the Amazon Builders’ Library explains how retries and bursts can leave a queue with more work than it can drain. Pick the wait a customer can tolerate before choosing the number of workers to start. <a href=\"https://medium.com/making-meetup/how-meetup-scales-notification-queue-consumers-ed98b0ecec0a\">Meetup Engineering on scaling notification workers</a> · <a href=\"https://medium.com/lumigo/amazon-builders-library-in-focus-4-avoiding-insurmountable-queue-backlogs-6d66891013c3\">Yan Cui on avoiding queue backlogs</a></p>"
+    },
+    {
+      "id": "set-the-target",
+      "title": "How do you calculate a backlog target?",
+      "html": "<p>Use a simple starting estimate. If one worker takes 5 seconds per message and the maximum queue wait you want is 60 seconds, aim for about 12 waiting messages per ready worker. With 240 messages waiting, that works out to about 20 workers. This assumes steady throughput, roughly similar jobs and one job at a time per worker. Time the whole path if workers run concurrently or jobs vary widely. <a href=\"https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html\">AWS guidance on scaling from an SQS queue</a></p><p>Budget for cold starts and incoming traffic. If scaling out takes 45 seconds, a customer already waiting may run out of time before the new workers pick up anything. Measure time until a replacement worker actually completes a job, then test a minimum worker count or a shorter metric reaction time against the burst.</p>"
+    },
+    {
+      "id": "pair-age-with-outcomes",
+      "title": "What should the queue age alarm tell you?",
+      "html": "<p>Track <code>ApproximateAgeOfOldestMessage</code> alongside completions, retries and dead-letter volume. An age spike with rising completions can mean the workers are clearing a burst. Rising age and falling completions call for a check of dependencies, throttling and repeated failures before adding capacity.</p><p>SQS age is an approximate queue metric and can omit repeatedly failing messages in some standard-queue cases. When you need an end-to-end deadline, record the enqueue time with each job and measure how long successful jobs actually take. Give failed jobs a separate alert so the deadline graph cannot hide them. <a href=\"https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html\">Amazon SQS documentation on queue age metrics</a></p>"
+    }
+  ],
+  "sources": [
+    [
+      "Meetup Engineering on scaling notification workers",
+      "https://medium.com/making-meetup/how-meetup-scales-notification-queue-consumers-ed98b0ecec0a"
+    ],
+    [
+      "Yan Cui on avoiding queue backlogs",
+      "https://medium.com/lumigo/amazon-builders-library-in-focus-4-avoiding-insurmountable-queue-backlogs-6d66891013c3"
+    ],
+    [
+      "AWS guidance on scaling from an SQS queue",
+      "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html"
+    ],
+    [
+      "Amazon SQS documentation on queue age metrics",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productCopy": "Bring a queue-backed worker, a busy-period graph and the time customers expect a job to finish. Inframan can show how you’d deploy the worker in your AWS or Google Cloud account and which release and health signals to watch as you test your scaling policy.",
+  "productLabel": "Walk through a queue worker deployment",
+  "related": [
+    "kubernetes-cpu-requests-autoscaling",
+    "kubernetes-spot-jobs-retries-checkpoints"
+  ]
+}

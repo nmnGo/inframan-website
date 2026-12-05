@@ -1,0 +1,17 @@
+<p>The <code>inframan</code> CLI signs you in from your terminal and opens <a href="/docs/provision/cluster-access/">kubectl tunnels</a> to your infrastructures. Most day-to-day work happens through <code>git push</code>, the console or an <a href="/docs/get-started/ai-assistants/">AI assistant</a>, so the CLI is deliberately small.</p>
+<h2 id="install">Install</h2>
+<div class="manual-component"><pre><code class="language-bash">curl -fsSL https://inframan.cloud/install.sh | sh
+</code></pre><pre><code class="language-powershell"><span>irm</span> https://inframan.cloud/install.ps1 | <span>iex</span>
+</code></pre></div>
+<p>Check it worked with <code>inframan version</code>. The CLI tells you after any command when a newer version is available.</p>
+<h2 id="sign-in">Sign in</h2>
+<pre><code class="language-bash">inframan login --url https://central.inframan.cloud
+</code></pre>
+<p>Use the address of the console you sign in to. A browser window opens. On a machine without a browser, the CLI prints a link and asks you to paste back a code. Your credentials are saved in <code>~/.inframan/credentials.json</code>, readable only by you.</p>
+<p>If your instance's console runs in your own Google Cloud project, run <code>inframan login</code> without <code>--url</code>.</p>
+<h2 id="commands">Commands</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>inframan login [--url &lt;console&gt;]</code></td><td>Sign in</td></tr><tr><td><code>inframan logout</code></td><td>Sign out</td></tr><tr><td><code>inframan version</code></td><td>Show the CLI's version</td></tr><tr><td><code>inframan instance list</code></td><td>List the instances you can use</td></tr><tr><td><code>inframan instance use &lt;instance-id&gt;</code></td><td>Choose the instance later commands act on</td></tr><tr><td><code>inframan cloud list</code></td><td>List the instance's cloud accounts</td></tr><tr><td><code>inframan tunnel [infrastructure] [--port N] [--kubeconfig PATH]</code></td><td>Open a kubectl tunnel to an infrastructure. Admins only.</td></tr></tbody></table></div>
+<p>For an instance whose control plane runs in your own Google Cloud project, these also apply:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>inframan init</code></td><td>Create a control plane in your Google Cloud project</td></tr><tr><td><code>inframan instances</code></td><td>List your instances</td></tr><tr><td><code>inframan use [instance-id]</code></td><td>Choose an instance</td></tr><tr><td><code>inframan connect</code></td><td>Open an SSH session to the control plane's virtual machine, through Identity-Aware Proxy</td></tr></tbody></table></div>
+<aside class="manual-callout"><strong>Note</strong><p>Cloud accounts are connected in the console, under <strong>Settings</strong> → <strong>Cloud accounts</strong>. See <a href="/docs/provision/cloud-accounts/">Connect a cloud account</a>.</p></aside>
+

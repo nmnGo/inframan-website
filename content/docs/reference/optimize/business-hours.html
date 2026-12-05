@@ -1,0 +1,45 @@
+<p>A non-production infrastructure is often idle at night and at weekends, but its nodes bill around the clock. <strong>Business hours</strong> puts an infrastructure to sleep when it isn't needed: your services and add-ons scale down, and its node pools shrink.</p>
+<p>Business hours is off until you set it up.</p>
+<h2 id="set-it-up">Set it up</h2>
+<ol>
+<li>
+<p>Open the infrastructure's <strong>Settings</strong>. <strong>Business hours</strong> is under <strong>General</strong>. The card reads as one line: <strong>Runs around the clock.</strong>, or the schedule, such as <em>Up Mon–Fri, 9:00 AM–7:00 PM, Europe/Berlin; asleep otherwise.</em></p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/optimize-business-hours-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/optimize-business-hours-1.webp" alt="An infrastructure's Settings tab boxed, its General section showing the Business hours card" loading="lazy" decoding="async"></a><figcaption>An infrastructure's Settings tab boxed, its General section showing the Business hours card</figcaption></figure>
+</li>
+<li>
+<p>Select <strong>Edit business hours</strong>, then choose the days the infrastructure is up.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/optimize-business-hours-2.webp"><img src="https://www.inframan.cloud/shots/docs/steps/optimize-business-hours-2.webp" alt="The infrastructure's Settings with the Business hours card boxed" loading="lazy" decoding="async"></a><figcaption>The infrastructure's Settings with the Business hours card boxed</figcaption></figure>
+</li>
+<li>
+<p>Set <strong>Wakes at</strong>, <strong>Sleeps at</strong> and the <strong>Timezone</strong>, then select <strong>Save schedule</strong>. <strong>Cancel</strong> puts back what was saved.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/optimize-business-hours-3.webp"><img src="https://www.inframan.cloud/shots/docs/steps/optimize-business-hours-3.webp" alt="The Business hours card set to Monday to Friday, 9:00 to 19:00 in Europe/Berlin, with the days, the hours and timezone, and Save schedule boxed" loading="lazy" decoding="async"></a><figcaption>The Business hours card set to Monday to Friday, 9:00 to 19:00 in Europe/Berlin, with the days, the hours and timezone, and Save schedule boxed</figcaption></figure>
+</li>
+</ol>
+<h3 id="when-it-sleeps">When it sleeps</h3>
+<p>The infrastructure is up during the days and hours you set, from <strong>Wakes at</strong> to <strong>Sleeps at</strong>, and sleeps outside them whether anyone is using it or not. A build or deploy that's running, or finished within the last hour, keeps it up past its stop time.</p>
+<p>A window can't cross midnight. To cover a night shift, pick the days you mean instead.</p>
+<p>A <a href="/docs/optimize/maintenance-window/">maintenance window</a> that falls while the infrastructure sleeps wakes it for the window's length, and puts it back to sleep after.</p>
+<h2 id="wake-it-or-put-it-to-sleep-now">Wake it, or put it to sleep, now</h2>
+<ul>
+<li><strong>Wake now</strong> brings a sleeping infrastructure back straight away. Outside business hours it stays up for 4 hours, then the schedule takes over again.</li>
+<li><strong>Sleep now</strong> puts it to sleep straight away, maintenance window or not.</li>
+</ul>
+<p>The card shows the current state, and when the next change is due.</p>
+<h2 id="what-sleeping-does">What sleeping does</h2>
+<ul>
+<li>Everything in the cluster stops: your services and add-ons, the monitoring stack, CI/CD and the ingress gateway.</li>
+<li>Every node is released, the system pool's included.</li>
+<li>The ingress load balancer is deleted, and on AWS the NAT gateways too. Their addresses are kept, so DNS records and allow-lists still hold when it wakes.</li>
+<li>Alerts are ignored while the infrastructure sleeps, so self-healing doesn't fight the sleep.</li>
+</ul>
+<h2 id="what-keeps-running">What keeps running</h2>
+<p>Sleep removes the nodes your workloads use, but not everything an infrastructure is:</p>
+<ul>
+<li>The Kubernetes control plane.</li>
+<li>The reserved addresses of the load balancer and the NAT gateway, and on Google Cloud the Cloud NAT gateway itself.</li>
+<li>Disks, including your databases' volumes.</li>
+</ul>
+<p>A sleeping infrastructure costs much less than an awake one, but not nothing.</p>
+<h2 id="with-an-ai-assistant">With an AI assistant</h2>
+<p>A connected assistant can set business hours and wake an infrastructure, but can't put one to sleep straight away.</p>
+

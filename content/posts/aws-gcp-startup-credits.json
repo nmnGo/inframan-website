@@ -1,0 +1,49 @@
+{
+  "slug": "aws-gcp-startup-credits",
+  "category": "FinOps",
+  "title": "AWS or Google Cloud credits? Price the workload before you move",
+  "seoTitle": "AWS vs Google Cloud Startup Credits: A Workload Cost Test",
+  "description": "Compare AWS Activate and Google Cloud startup credits for one workload, then calculate migration effort and the post-credit bill.",
+  "dek": "Get the last full cloud invoice and highlight the charges your credit offer actually covers. That tells you more than the headline amount.",
+  "published": "2026-11-08",
+  "modified": "2026-11-30",
+  "editorial": true,
+  "cover": "/assets/blog/aws-gcp-startup-credits.webp",
+  "socialImage": "/assets/blog/aws-gcp-startup-credits.jpg",
+  "socialAlt": "Violet and mint architectural blocks beside a paper cost worksheet",
+  "sections": [
+    {
+      "id": "check-the-offer",
+      "title": "Read the offer with your bill open",
+      "html": "<p>Pick one workload and trace its compute, database, storage, network, and logging charges. Check each line against the terms of the credit offer, including its expiry. Mark the costs that would still land on your bill.</p><p>Look closely at the managed database, queue, and identity setup. Even if the app ships as a container, those dependencies can take the most effort to move.</p>"
+    },
+    {
+      "id": "price-both",
+      "title": "Price the same workload in both clouds",
+      "html": "<p>Use the same availability, latency, and usage assumptions for AWS and Google Cloud. Compare a normal month and a quieter one. For each, record what’s covered, what you pay today, and what you’ll pay after the credits run out.</p><p>If $650 of a $900 bill qualifies, the credit can cover up to $650 as long as the terms and balance allow. Budget $250 now and $900 after expiry if usage and pricing stay the same.</p>"
+    },
+    {
+      "id": "run-a-pilot",
+      "title": "Time the migration as well as the workload",
+      "html": "<p>Deploy a stateless service or a worker with test data. Set up identity, networking, and logs. Time the work, including a rollback rehearsal, and put that alongside the bill estimate. Then ask whether you’d still choose that cloud if the credits ended tomorrow.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "AWS Activate Credits",
+      "https://aws.amazon.com/startups/credits/"
+    ],
+    [
+      "Google for Startups Cloud Program",
+      "https://cloud.google.com/startup"
+    ]
+  ],
+  "related": [
+    "cloud-cost-after-startup-credits",
+    "aws-disaster-recovery-account-access"
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Compare the same workload on AWS and Google Cloud",
+  "seriesDate": "2026-09-30",
+  "productCopy": "If credits are driving the move, bring one workload, the offer terms and your current bill. We’ll walk through how Inframan deploys that workload in either cloud and what to include in the forecast once the credits end."
+}

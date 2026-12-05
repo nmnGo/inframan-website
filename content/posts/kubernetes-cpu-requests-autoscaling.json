@@ -1,0 +1,57 @@
+{
+  "slug": "kubernetes-cpu-requests-autoscaling",
+  "category": "Kubernetes",
+  "title": "Why Kubernetes scales after you change a CPU request",
+  "seoTitle": "Kubernetes CPU Requests and HPA: Why Scaling Changes",
+  "description": "Learn how Kubernetes CPU requests affect pod scheduling and Horizontal Pod Autoscaler decisions. Use a worked example to avoid a scaling surprise.",
+  "dek": "A Kubernetes CPU request affects where a pod fits and, for a CPU utilization-based Horizontal Pod Autoscaler (HPA), when the app scales. Changing the request can trigger more replicas at the same CPU usage.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/kubernetes-cpu-requests-autoscaling.webp",
+  "socialImage": "/assets/blog/kubernetes-cpu-requests-autoscaling.jpg",
+  "socialAlt": "Violet server drawers with a mechanical measuring dial.",
+  "sections": [
+    {
+      "id": "cpu-denominator",
+      "title": "Does the HPA use CPU requests or limits?",
+      "html": "<p>When the HPA targets CPU utilization, it compares observed CPU use with the CPU request. The scheduler uses the request to decide whether a pod fits on a node. A CPU limit controls how much CPU the container can use under enforced quota. Katarzyna Dusza explains what each setting does, and Paul Dally traces the effect on HPA targets.</p><p>Imagine six identical pods averaging 200 millicores each, with a 60% CPU utilization target. Use the same traffic and the same observed CPU before and after the change.</p>"
+    },
+    {
+      "id": "worked-example",
+      "title": "What happens when you halve the request?",
+      "html": "<div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Illustrative CPU request and scaling calculation\"><table class=\"scope-table\"><caption>Same 200m average CPU use per pod</caption><thead><tr><th scope=\"col\">CPU request</th><th scope=\"col\">Observed utilization</th><th scope=\"col\">Calculated replicas</th></tr></thead><tbody><tr><td>400m</td><td>50%</td><td>5</td></tr><tr><td>200m</td><td>100%</td><td>10</td></tr></tbody></table></div><p>Kubernetes estimates desired replicas by multiplying the current count by observed utilization divided by the target, then rounding up. At a 400m request, that’s 6 × 50 ÷ 60. At 200m, it’s 6 × 100 ÷ 60. These are simplified recommendations before tolerance, stabilization, replica bounds and missing metrics come into play.</p><p>The smaller request makes an individual pod easier to place. It can still create more pods under the same load. That’s how a change meant to lower compute use can leave you with more replicas than expected.</p>"
+    },
+    {
+      "id": "test-rightsizing",
+      "title": "What should you watch during a rightsizing test?",
+      "html": "<p>Change one workload at a time. Compare tail latency, CPU throttling, desired versus ready replicas and node count through a normal period and a burst. If the HPA calls for ten pods but six become ready, check scheduling and node capacity before lowering requests again.</p><p>For a worker, verify that CPU tracks the customer outcome you care about. A worker waiting on a slow service may use little CPU while queue age climbs. Track queue age alongside CPU when evaluating the scaling policy.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Katarzyna Dusza on Kubernetes Pod resource requests",
+      "https://medium.com/swlh/kubernetes-pod-specification-probes-requested-and-limited-resources-ff893f3a4cf6"
+    ],
+    [
+      "Paul Dally on which CPU value the HPA uses",
+      "https://pauldally.medium.com/horizontalpodautoscaler-uses-request-not-limit-to-determine-when-to-scale-97643d808997"
+    ],
+    [
+      "Kubernetes documentation for the Horizontal Pod Autoscaler",
+      "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"
+    ],
+    [
+      "Kubernetes resource management for Pods and containers",
+      "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productCopy": "If your team is tuning EKS or GKE, bring one service’s requests, HPA target and a peak-traffic chart. Inframan can help you walk through how that service scales and which metrics to watch before you change the rest of the cluster.",
+  "productLabel": "Review one workload’s scaling",
+  "related": [
+    "eks-pod-running-but-not-ready",
+    "does-a-small-team-need-kubernetes"
+  ],
+  "seriesDate": "2026-11-11"
+}

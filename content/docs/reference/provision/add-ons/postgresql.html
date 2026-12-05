@@ -1,0 +1,86 @@
+<p>The PostgreSQL add-on runs a PostgreSQL database inside your infrastructure, managed by <a href="https://cloudnative-pg.io">CloudNativePG</a>. It's backed up continuously to your own cloud account, and you can restore it to any point inside the retention window.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/postgres.webp"><img src="https://www.inframan.cloud/shots/docs/postgres.webp" alt="A PostgreSQL instance: how a service connects to it, its engine, tier and namespace, daily backups, and the switches for external access and the database client" loading="lazy" decoding="async"></a><figcaption>A PostgreSQL instance: how a service connects to it, its engine, tier and namespace, daily backups, and the switches for external access and the database client</figcaption></figure>
+<h2 id="install">Install</h2>
+<p>On the infrastructure's <strong>Apps</strong> tab, select <strong>Add app</strong>, choose <strong>PostgreSQL</strong> and fill in:</p>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Field</th><th>Notes</th></tr></thead><tbody><tr><td><strong>Infrastructure</strong></td><td>Where the database runs</td></tr><tr><td><strong>Instance name</strong></td><td>How services refer to it, for example <code>main</code>. Can't be changed later.</td></tr><tr><td><strong>Postgres version</strong></td><td>16, 17 or 18. The default is 18.</td></tr><tr><td><strong>Backup hour (UTC)</strong></td><td>When the daily base backup runs. The default is 03:00.</td></tr><tr><td><strong>Memory</strong> and <strong>Storage</strong></td><td>The database's size</td></tr></tbody></table></div>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-1.webp" alt="The create PostgreSQL instance form with Postgres version and Backup hour (UTC) boxed" loading="lazy" decoding="async"></a><figcaption>The create PostgreSQL instance form with Postgres version and Backup hour (UTC) boxed</figcaption></figure>
+<p>The first install asks you to run a short script that creates the identity PostgreSQL writes its backups with. Until you run it and click <strong>Verify</strong>, nothing is created.</p>
+<h2 id="declare-it-in-inframanyaml">Declare it in inframan.yaml</h2>
+<p>A deployment can declare a PostgreSQL of its own in its <code>appstore:</code> section instead. Its release installs it, waits until it's ready, then deploys the services that connect to it:</p>
+<pre><code class="language-yaml"><span>appstore:</span>
+  <span>main:</span>
+    <span>app:</span> <span>postgres</span>
+    <span>version:</span> <span>"18"</span>
+    <span>instance_type:</span> <span>basic-1gb</span>
+    <span>storage_gi:</span> <span>20</span>
+    <span>backup_hour_utc:</span> <span>2</span>
+<span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>connections:</span>
+      <span>DATABASE_URL:</span> <span>postgres/main</span>
+</code></pre>
+<p>It belongs to that deployment. It's deleted from the deployment, with <strong>Delete…</strong>, never uninstalled from the app store, and deleting it can keep its backups and its password: its database goes either way, and each backup still expires 90 days after it was taken. While they're kept, no new PostgreSQL of that name can be made on the infrastructure. See <a href="/docs/deploy/app-store-items/#removing-an-item">App store items in inframan.yaml</a>.</p>
+<h2 id="connect-a-service">Connect a service</h2>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>connections:</span>
+      <span>DATABASE_URL:</span> <span>postgres/main</span>
+</code></pre>
+<p><code>DATABASE_URL</code> receives a URL of the form:</p>
+<pre><code class="language-text">postgresql://&lt;user&gt;:&lt;password&gt;@&lt;host&gt;.svc.cluster.local:&lt;port&gt;/&lt;database&gt;?sslmode=require
+</code></pre>
+<p>The connection requires TLS. The database is reachable only from inside the cluster, unless you open its <strong>External access</strong> on the instance's <strong>Overview</strong> tab.</p>
+<h2 id="a-database-per-application">A database per application</h2>
+<p>Turn on <strong>A database per application</strong> when you install a basic PostgreSQL to share it between applications safely. Each application that connects to it gets a database and a login of its own when it's first released: it owns its own database only, can't connect to any other, and may hold a quarter of the database's connections. Its <code>DATABASE_URL</code> names its own database.</p>
+<ul>
+<li>Applications already connected when you turn this on keep using the shared database, and an application with a database of its own keeps it if you turn it off. A connected AI assistant switches it with <code>set_postgres_database_per_application</code>.</li>
+<li>Deleting an application forever drops its database unless you choose to keep it, which lists it under <a href="/docs/deploy/deleting-resources/#kept-data">kept data</a>.</li>
+<li>Backups cover every application's database.</li>
+</ul>
+<h2 id="backups">Backups</h2>
+<ul>
+<li><strong>Continuous:</strong> every change is archived as it's written, through PostgreSQL's write-ahead log.</li>
+<li><strong>Daily:</strong> a full base backup at the backup hour you chose.</li>
+<li><strong>Retention:</strong> 7 days.</li>
+<li><strong>On demand:</strong> click <strong>Back up now</strong> on the <strong>Backups</strong> tab.</li>
+</ul>
+<p>Backups are stored in your cloud account.</p>
+<h2 id="restore">Restore</h2>
+<p>A restore never overwrites your database. It creates a <strong>new</strong> PostgreSQL instance on the same infrastructure, so the original stays exactly as it was until you decide what to do with it.</p>
+<ol>
+<li>
+<p>Open the instance and select the <strong>Backups</strong> tab.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-2.webp"><img src="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-2.webp" alt="A PostgreSQL instance's page with the Backups tab boxed" loading="lazy" decoding="async"></a><figcaption>A PostgreSQL instance's page with the Backups tab boxed</figcaption></figure>
+</li>
+<li>
+<p>Choose to restore, then pick what to <strong>Recover to</strong>: a backup, or a <strong>Point in time</strong> within the retention window.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-3.webp"><img src="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-3.webp" alt="The Backups tab's history with the newest completed backup's Restore button boxed" loading="lazy" decoding="async"></a><figcaption>The Backups tab's history with the newest completed backup's Restore button boxed</figcaption></figure>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-3b.webp"><img src="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-3b.webp" alt="The restore form with Recover to, set to a specific moment, and Point in time boxed" loading="lazy" decoding="async"></a><figcaption>The restore form with Recover to, set to a specific moment, and Point in time boxed</figcaption></figure>
+</li>
+<li>
+<p>Name the new instance and create it.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-4.webp"><img src="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-4.webp" alt="The restore form with Instance name, filled in as main-restored, and Create instance boxed" loading="lazy" decoding="async"></a><figcaption>The restore form with Instance name, filled in as main-restored, and Create instance boxed</figcaption></figure>
+</li>
+<li>
+<p>Point your services at the new instance by changing their connection, for example <code>DATABASE_URL: postgres/main-restored</code>, and deploy.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-5.webp"><img src="https://www.inframan.cloud/shots/docs/steps/addons-postgresql-5.webp" alt="A service's Variables tab with its DATABASE_URL connection to a PostgreSQL instance boxed" loading="lazy" decoding="async"></a><figcaption>A service's Variables tab with its DATABASE_URL connection to a PostgreSQL instance boxed</figcaption></figure>
+</li>
+</ol>
+<h2 id="monitoring">Monitoring</h2>
+<p>The instance's <strong>Monitoring</strong> tab charts capacity, throughput, connections and resources. The <strong>Overview</strong> tab runs health checks for:</p>
+<ul>
+<li>The database being down.</li>
+<li>Connections close to the limit.</li>
+<li>Transaction ID wraparound risk.</li>
+</ul>
+<p>A connected AI assistant can read 16 PostgreSQL metrics by name, including <code>connections</code>, <code>cache_hit_rate</code>, <code>database_size</code>, <code>deadlocks</code>, <code>replication_lag</code> and <code>longest_transaction</code>.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>PostgreSQL is for non-production infrastructures.</li>
+<li>One tier, <strong>Basic</strong>: a single PostgreSQL instance.</li>
+<li>On Google Cloud, a new database is placed on the system pool, beside the platform's other components, and gets a Spot node pool of its own only when the system pool can't hold it. See <a href="/docs/provision/node-pools/#how-inframan-places-the-platform">How Inframan places the platform</a>. When a node is reclaimed, the database restarts on a new one from its persistent volume.</li>
+<li>Importing an existing database from a dump isn't available on AWS.</li>
+</ul>
+

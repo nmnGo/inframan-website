@@ -1,0 +1,54 @@
+<p>What you run on an infrastructure is a <strong>deployment</strong>: a repository, published images, a Helm chart or one agent. See <a href="/docs/deploy/deployments/">Deployments</a> for the four kinds. This section is mostly about the first.</p>
+<p>You describe a repository's deployment once, in an <code>inframan.yaml</code> at the root of the repository. From then on, a push to a matching branch is a release: Inframan builds each service that changed, runs your migrations, deploys everything as one new <strong>revision</strong>, and moves traffic to it only when every service is healthy.</p>
+<p>The whole pipeline runs on your infrastructure. Builds happen in your cluster or your project, images go to your registry, and there's no third-party CI service in the path.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/app-overview.webp"><img src="https://www.inframan.cloud/shots/docs/app-overview.webp" alt="A repository deployment: its last release (revision 198, 14 services), a right-sizing hint, and every service with the commit it serves" loading="lazy" decoding="async"></a><figcaption>A repository deployment: its last release (revision 198, 14 services), a right-sizing hint, and every service with the commit it serves</figcaption></figure>
+<p>A release adds whatever the file declares and the deployment lacks, a service, an agent, a PostgreSQL or a Redis, and never deletes anything: a file that drops one stops its release. Deleting is done in the console. See <a href="/docs/deploy/deleting-resources/">Deleting resources and kept data</a>.</p>
+<h2 id="what-a-push-does">What a push does</h2>
+<details class="manual-source-diagram"><summary>Diagram notation</summary><pre><code class="language-mermaid">flowchart LR
+  A[git push] --&gt; B[Match pipelines]
+  B --&gt; C[Build changed services]
+  C --&gt; D[Pre-deploy steps]
+  D --&gt; E[Deploy the new revision]
+  E --&gt; F[Post-deploy steps]
+  F --&gt; G{All services healthy?}
+  G -- Yes --&gt; H[Move traffic]
+  G -- No --&gt; I[Keep traffic on the last revision]
+</code></pre></details>
+<ol>
+<li>
+<p>GitHub tells Inframan about the push. Inframan finds the <a href="/docs/deploy/pipelines/">pipelines</a> whose event and branch pattern match.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-overview-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-overview-1.webp" alt="The infrastructure's Pipelines with a pipeline's name, event and branch, push on master, boxed" loading="lazy" decoding="async"></a><figcaption>The infrastructure's Pipelines with a pipeline's name, event and branch, push on master, boxed</figcaption></figure>
+</li>
+<li>
+<p>Each service's image is built from its <code>Dockerfile</code>. A service whose files didn't change reuses its last image. See <a href="/docs/deploy/builds/">Builds</a>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-overview-2.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-overview-2.webp" alt="A release's steps on a service's Deployments tab with Build image boxed" loading="lazy" decoding="async"></a><figcaption>A release's steps on a service's Deployments tab with Build image boxed</figcaption></figure>
+</li>
+<li>
+<p><strong>Pre-deploy steps</strong> run as Kubernetes Jobs inside the cluster, with the service's own environment, so database migrations can reach the database.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-overview-3.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-overview-3.webp" alt="The same release's steps with a pre-deploy step boxed" loading="lazy" decoding="async"></a><figcaption>The same release's steps with a pre-deploy step boxed</figcaption></figure>
+</li>
+<li>
+<p>Every service is deployed as part of a new, numbered revision, and Inframan waits for it to become ready.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-overview-4.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-overview-4.webp" alt="An application's Deployments with revision 198, its 14 services and duration, boxed" loading="lazy" decoding="async"></a><figcaption>An application's Deployments with revision 198, its 14 services and duration, boxed</figcaption></figure>
+</li>
+<li>
+<p><strong>Post-deploy steps</strong> run, for example to warm a cache or notify another system.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-overview-5.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-overview-5.webp" alt="The pipeline editor with the post_deploy phase and its Add button boxed" loading="lazy" decoding="async"></a><figcaption>The pipeline editor with the post_deploy phase and its Add button boxed</figcaption></figure>
+</li>
+<li>
+<p>When every service is up, traffic moves to the new revision. If any service fails, traffic stays where it was and you're alerted.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/deploy-overview-6.webp"><img src="https://www.inframan.cloud/shots/docs/steps/deploy-overview-6.webp" alt="An application's Revisions with Send all traffic to the latest revision and the active revision at 100% boxed" loading="lazy" decoding="async"></a><figcaption>An application's Revisions with Send all traffic to the latest revision and the active revision at 100% boxed</figcaption></figure>
+</li>
+</ol>
+<h2 id="why-its-built-this-way">Why it's built this way</h2>
+<div class="manual-component"><div class="manual-card"><strong><a href="/docs/deploy/revisions/">Releases are revisions</a></strong><p>Every release is an immutable snapshot of all your services. Send traffic to the latest, pin an older one, or split traffic between them. Rollback is one change.</p></div><div class="manual-card"><strong><a href="/docs/deploy/connections/">Services talk to their own release</a></strong><p>A service that calls another reaches the version that shipped with it, even while you split traffic at the edge.</p></div><div class="manual-card"><strong><a href="/docs/deploy/inframan-yaml/">Config lives in your repo</a></strong><p><code>inframan.yaml</code> is the source of truth. Changes you make in the console become a pull request, so nothing drifts from Git.</p></div><div class="manual-card"><strong><a href="/docs/deploy/domains/">Free TLS for every domain</a></strong><p>Attach a domain and it gets a Let's Encrypt certificate that renews itself, with HTTP redirected to HTTPS.</p></div></div>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A <strong>Ready</strong> infrastructure. See <a href="/docs/provision/create-infrastructure/">Create an infrastructure</a>.</li>
+<li><strong>GitHub</strong> connected to Inframan, for a repository. See <a href="/docs/deploy/connect-github/">Connect GitHub</a>.</li>
+<li>A <strong>Dockerfile</strong> for each service Inframan builds. A published image and an <a href="/docs/agents/overview/">agent</a> need none.</li>
+<li>A <strong>domain</strong>, if the deployment should be reachable from the internet at a name of your own. Services have no public address until you give them a domain or an <a href="/docs/deploy/domains/#automatic-addresses">automatic address</a>. See <a href="/docs/deploy/domains/">Custom domains</a>.</li>
+</ul>
+<h2 id="start-here">Start here</h2>
+<div class="manual-component"><div class="manual-card"><strong><a href="/docs/deploy/deployments/">Deployments</a></strong><p>The four kinds you can deploy, and which to choose.</p></div><div class="manual-card"><strong><a href="/docs/deploy/create-application/">Deploy a repository</a></strong><p>Pick a repository and Inframan opens a pull request with your <code>inframan.yaml</code>.</p></div><div class="manual-card"><strong><a href="/docs/deploy/inframan-yaml/">inframan.yaml reference</a></strong><p>Every field, its default and how it's validated.</p></div><div class="manual-card"><strong><a href="/docs/deploy/app-store-items/">App store items</a></strong><p>Declare the PostgreSQL and Redis a deployment runs with, and its release installs them.</p></div></div>
+

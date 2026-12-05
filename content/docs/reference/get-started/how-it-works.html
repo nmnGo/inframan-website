@@ -1,0 +1,54 @@
+<p>Inframan has two halves: a <strong>control plane</strong>, which is the console, the API and the engine that runs every long-running operation, and <strong>your infrastructures</strong>, which live in your own cloud accounts.</p>
+<details class="manual-source-diagram"><summary>Diagram notation</summary><pre><code class="language-mermaid">flowchart TB
+  subgraph cp [Inframan control plane]
+    UI[Console, CLI and AI assistants] --&gt; API[API with role checks]
+    API --&gt; WF[Durable workflows]
+    WF --&gt; W[Cloud workers]
+  end
+  subgraph acct [Your cloud account]
+    ID[Identities you created]
+    subgraph infra [Infrastructure]
+      K8s[Kubernetes cluster]
+      Reg[Registry]
+      Mon[Monitoring stack]
+    end
+  end
+  GH[GitHub] -- push webhook --&gt; API
+  W -- act as --&gt; ID
+  ID --&gt; infra
+  Mon -- alerts --&gt; API
+</code></pre></details>
+<h2 id="the-control-plane">The control plane</h2>
+<p>The control plane is where you work: the console, the CLI and the MCP server that AI assistants connect to all go through the same API, and the API checks your role on every request.</p>
+<p>Everything that takes longer than a request, such as provisioning a cluster, building an image, deploying a revision or tearing an infrastructure down, runs as a <strong>durable workflow</strong>. A workflow survives restarts and picks up where it was, so a long provisioning run isn't lost if a server restarts halfway through.</p>
+<p>The control plane runs in one of two places:</p>
+<ul>
+<li><strong>Hosted by Inframan.</strong> We run the console and API for you. Your infrastructures are still created in your own cloud accounts.</li>
+<li><strong>In your own Google Cloud project.</strong> The control plane runs on a virtual machine in your project, with its own console address, and its database is backed up continuously to a bucket in your project.</li>
+</ul>
+<h2 id="how-inframan-acts-in-your-cloud">How Inframan acts in your cloud</h2>
+<p>Inframan never stores a key to your cloud. When you <a href="/docs/provision/cloud-accounts/">connect a cloud account</a>, you run a script that creates an identity in your account and allows only your instance to use it:</p>
+<ul>
+<li>On <strong>Google Cloud</strong>, your instance's controller may impersonate a service account in your project.</li>
+<li>On <strong>AWS</strong>, a role in your account trusts only an identity token signed for your instance.</li>
+</ul>
+<p>Only the cloud workers ever act as that identity. Everything they do is recorded in your own Cloud Audit Logs or CloudTrail. Delete the identity and Inframan's access ends. See the <a href="/docs/provision/permissions/">permissions reference</a>.</p>
+<h2 id="your-infrastructures">Your infrastructures</h2>
+<p>An infrastructure is a Kubernetes cluster, GKE or EKS, with its network, registry and platform apps. It runs your applications and stores their metrics, logs and traces. See <a href="/docs/provision/landing-zone/">What every infrastructure includes</a>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/infra-apps.webp"><img src="https://www.inframan.cloud/shots/docs/infra-apps.webp" alt="The Apps tab: the platform components every infrastructure has (CI/CD, Gateway, Monitoring) and the open-source apps installed beside them" loading="lazy" decoding="async"></a><figcaption>The Apps tab: the platform components every infrastructure has (CI/CD, Gateway, Monitoring) and the open-source apps installed beside them</figcaption></figure>
+<p>Information flows in both directions:</p>
+<ul>
+<li><strong>Into the cluster:</strong> deploys, through the cluster's API, as the identity you created.</li>
+<li><strong>Watching the cluster:</strong> a watcher in Inframan's workers follows the platform's own components through the cluster's API, and Inframan decides whether to fix a failure or hand it to a person. See <a href="/docs/monitor/self-healing/">Self-healing</a>.</li>
+<li><strong>Out of the cluster:</strong> alerts, from the cluster's AlertManager to Inframan, which sends your services' own alerts to the <a href="/docs/monitor/notifications/">notification channels</a> of the alert groups your <code>inframan.yaml</code> names.</li>
+<li><strong>Reads on demand:</strong> when you open a chart, Inframan reads the cluster's monitoring stack for you, over a private network or mutual TLS. See <a href="/docs/secure/network/#how-inframan-reads-your-monitoring-data">Network security</a>.</li>
+</ul>
+<h2 id="from-push-to-production">From push to production</h2>
+<ol>
+<li>You push to GitHub. GitHub notifies Inframan.</li>
+<li>Inframan matches the push to your application's <a href="/docs/deploy/pipelines/">pipelines</a>.</li>
+<li>Each changed service is built in your own cloud account, from its <code>Dockerfile</code>, and pushed to your registry. Its image is scanned for vulnerabilities.</li>
+<li>Pre-deploy steps run inside the cluster, then the services are deployed as one new <a href="/docs/deploy/revisions/">revision</a>.</li>
+<li>When every service is healthy, traffic moves to the new revision. If one isn't, traffic stays where it was.</li>
+</ol>
+

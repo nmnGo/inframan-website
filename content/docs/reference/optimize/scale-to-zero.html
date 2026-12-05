@@ -1,0 +1,24 @@
+<p>A web service that scales to zero runs no replicas at all while it gets no requests, and starts one when a request arrives. For staging environments, internal tools and anything used in bursts, that's most of the day at no compute cost.</p>
+<h2 id="turn-it-on">Turn it on</h2>
+<div class="manual-component"><div class="manual-component"><strong>Install Knative</strong><p>Scale to zero runs on <a href="/docs/provision/add-ons/knative/">Knative</a>. An Admin installs it once per infrastructure from its <strong>Apps</strong> tab, under <strong>Add app</strong>.</p><figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/optimize-scale-to-zero-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/optimize-scale-to-zero-1.webp" alt="The infrastructure's Knative app page with Install on this infrastructure boxed" loading="lazy" decoding="async"></a><figcaption>The infrastructure's Knative app page with Install on this infrastructure boxed</figcaption></figure></div><div class="manual-component"><strong>Set the service's scaling</strong><p>In <code>inframan.yaml</code>, use the <code>concurrency</code> scaling type with a minimum of zero:</p><pre><code class="language-yaml"><span>services:</span>
+  <span>web:</span>
+    <span>port:</span> <span>3000</span>
+    <span>scaling:</span>
+      <span>type:</span> <span>concurrency</span>
+      <span>min_replicas:</span> <span>0</span>
+      <span>max_replicas:</span> <span>5</span>
+      <span>target:</span> <span>100</span>
+</code></pre></div><div class="manual-component"><strong>Deploy</strong><p>Push the change. Once the service has had no requests for a while, its replicas stop.</p></div></div>
+<p><code>min_replicas</code> defaults to <code>1</code>, so a service only scales to zero when you ask for it.</p>
+<h2 id="what-a-cold-start-looks-like">What a cold start looks like</h2>
+<p>While a service is at zero, Knative's activator holds an incoming request, starts a replica, and passes the request on once the replica is ready. Nothing is dropped, but that first request waits for your container to start.</p>
+<p>Keep cold starts short with a small image and a fast start-up. The <strong>Cold Start Latency</strong> chart in <a href="/docs/monitor/metrics/">Metrics</a> shows how long requests waited, at the 50th, 95th and 99th percentiles.</p>
+<h2 id="where-it-applies">Where it applies</h2>
+<ul>
+<li><strong>Web services</strong> on non-production infrastructures. Production infrastructures keep at least one replica of every Knative service, so production traffic never waits for a cold start.</li>
+<li><strong>Not workers.</strong> No request wakes a worker. With <code>event</code> scaling a worker can scale to zero on its queue, with <code>off</code> a <code>min_replicas: 0</code> stops it, and otherwise it runs at least one replica.</li>
+<li><strong>Not <code>hpa</code> services.</strong> An HPA always keeps at least one replica.</li>
+</ul>
+<h2 id="scale-to-zero-then-shrink-the-nodes">Scale to zero, then shrink the nodes</h2>
+<p>When services stop, their nodes empty. Application pools whose minimum is zero, the default on Google Cloud, then give the empty nodes back. See <a href="/docs/optimize/autoscaling/#nodes">Autoscaling</a>.</p>
+

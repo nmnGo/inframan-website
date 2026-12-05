@@ -1,0 +1,222 @@
+<p><code>inframan.yaml</code> sits at the root of your repository and describes your deployment: its services, how each one is built, how it scales, what it's connected to, the PostgreSQL and Redis it declares, and how any of that differs between environments. It's the source of truth. Inframan reads it on every release, and settings you change in the console are written back to it through a pull request. An images, chart or agent deployment's manifest is written in the same schema. See <a href="/docs/deploy/deployments/">Deployments</a>.</p>
+<p>A release adds what the file declares and never deletes what it no longer declares: a file that drops a service, an agent or an app store item stops its release. See <a href="/docs/deploy/deleting-resources/">Deleting resources and kept data</a>.</p>
+<figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/inframan-yaml.webp"><img src="https://www.inframan.cloud/shots/docs/inframan-yaml.webp" alt="A service's Settings → inframan.yaml: the file as the platform reads it, ready to copy into the repository" loading="lazy" decoding="async"></a><figcaption>A service's Settings → inframan.yaml: the file as the platform reads it, ready to copy into the repository</figcaption></figure>
+<h2 id="a-minimal-file">A minimal file</h2>
+<pre><code class="language-yaml"><span>version:</span> <span>v1</span>
+<span>application:</span> <span>my-app</span>
+<span>services:</span>
+  <span>web:</span>
+    <span>port:</span> <span>8080</span>
+</code></pre>
+<p>This declares one web service, built from <code>./Dockerfile</code> and listening on port 8080.</p>
+<h2 id="a-complete-example">A complete example</h2>
+<pre><code class="language-yaml"><span>version:</span> <span>v1</span>
+<span>application:</span> <span>shop</span>
+<span>namespace:</span> <span>shop</span>
+
+<span>pipeline_variables:</span>
+  <span>MIGRATE_CMD:</span> <span>"npm run migrate"</span>
+
+<span>services:</span>
+  <span>api:</span>
+    <span>type:</span> <span>web</span>
+    <span>port:</span> <span>8080</span>
+    <span>node_pool:</span> <span>app-pool</span>
+    <span>domain:</span> <span>api.example.com</span>
+    <span>path_prefix:</span> <span>/</span>
+    <span>scaling:</span>
+      <span>type:</span> <span>hpa</span>
+      <span>min_replicas:</span> <span>2</span>
+      <span>max_replicas:</span> <span>6</span>
+      <span>cpu:</span> <span>70</span>
+    <span>resources:</span>
+      <span>cpu_request:</span> <span>250m</span>
+      <span>memory_request:</span> <span>256Mi</span>
+      <span>cpu_limit:</span> <span>"1"</span>
+      <span>memory_limit:</span> <span>512Mi</span>
+    <span>network:</span>
+      <span>readiness_probe:</span>
+        <span>path:</span> <span>/healthz</span>
+        <span>timeout_seconds:</span> <span>3</span>
+        <span>period_seconds:</span> <span>10</span>
+        <span>initial_delay_seconds:</span> <span>0</span>
+        <span>failure_threshold:</span> <span>3</span>
+    <span>build:</span>
+      <span>dockerfile:</span> <span>services/api/Dockerfile</span>
+      <span>watch_paths:</span> [<span>services/api</span>, <span>packages/shared</span>]
+    <span>env:</span>
+      <span>LOG_LEVEL:</span> <span>info</span>
+    <span>envGroups:</span> [<span>shared-config</span>]
+    <span>secrets:</span>
+      <span>STRIPE_KEY:</span> <span>stripe-key</span>
+    <span>connections:</span>
+      <span>DATABASE_URL:</span> <span>postgres/main</span>
+      <span>CACHE_URL:</span> <span>redis/cache</span>
+    <span>environments:</span>
+      <span>nonprod:</span>
+        <span>service:</span>
+          <span>scaling:</span>
+            <span>min_replicas:</span> <span>1</span>
+            <span>max_replicas:</span> <span>2</span>
+        <span>env:</span>
+          <span>LOG_LEVEL:</span> <span>debug</span>
+
+  <span>worker:</span>
+    <span>type:</span> <span>worker</span>
+    <span>node_pool:</span> <span>app-pool</span>
+    <span>start_command:</span> <span>node</span> <span>dist/worker.js</span>
+    <span>termination_grace_seconds:</span> <span>120</span>
+    <span>scaling:</span>
+      <span>type:</span> <span>"off"</span>
+      <span>min_replicas:</span> <span>2</span>
+    <span>build:</span>
+      <span>dockerfile:</span> <span>services/api/Dockerfile</span>
+    <span>connections:</span>
+      <span>API_URL:</span> <span>service/shop/api</span>
+      <span>DATABASE_URL:</span> <span>postgres/main</span>
+</code></pre>
+<p>This example assumes the infrastructure has a node pool named <code>app-pool</code>, an active domain <code>api.example.com</code>, PostgreSQL and Redis add-ons named <code>main</code> and <code>cache</code>, an infrastructure secret <code>stripe-key</code> and an env group <code>shared-config</code>.</p>
+<h2 id="top-level-fields">Top-level fields</h2>
+<div class="manual-field"><strong>version · string</strong><p>Always <code>v1</code>.</p></div>
+<div class="manual-field"><strong>application · string</strong><p>The deployment's name. It must match the name the deployment was created with, and it can't change afterwards.</p></div>
+<div class="manual-field"><strong>namespace · string</strong><p>The Kubernetes namespace the deployment's services run in. Defaults to the application name. It can't change afterwards.</p></div>
+<div class="manual-field"><strong>services · map</strong><p>The deployment's services, keyed by service name. At least one is required. See <a href="#service-fields">Service fields</a>.</p></div>
+<div class="manual-field"><strong>appstore · map</strong><p>The PostgreSQL and Redis the deployment runs with, keyed by name, the name its services' connections use. Its release installs each one the infrastructure doesn't have yet, and waits for it to be ready before deploying the services that connect to it. They belong to the deployment. Each entry names its <code>app</code>, <code>postgres</code> or <code>redis</code>, and how it's made:</p><pre><code class="language-yaml"><span>appstore:</span>
+  <span>main:</span>
+    <span>app:</span> <span>postgres</span>
+    <span>version:</span> <span>"17"</span>
+    <span>storage_gi:</span> <span>20</span>
+  <span>cache:</span>
+    <span>app:</span> <span>redis</span>
+    <span>memory:</span> <span>1gb</span>
+</code></pre><p>See <a href="/docs/deploy/app-store-items/">App store items in inframan.yaml</a> for every field, who owns an item, and why a release can stop for one.</p></div>
+<div class="manual-field"><strong>pipeline_variables · map of strings</strong><p>Values substituted for <code>{{NAME}}</code> in your pipelines' steps, in every phase: pre-build, pre-deploy and post-deploy. Top level only: they can't be set per environment. See <a href="/docs/deploy/pipelines/">Pipelines</a>.</p></div>
+<div class="manual-field"><strong>rollout · object</strong><p>The default rollout for every service. See <code>rollout</code> under <a href="#release">Release</a>.</p></div>
+<div class="manual-field"><strong>notify · string</strong><p>The application's <a href="/docs/monitor/notifications/#alert-groups">alert group</a>: the default group of its services' <a href="#alerts">alerts</a>, sent each of them that names no group of its own, and nothing else. A group of the instance's, made by an admin under <strong>Settings</strong> → <strong>Notifications</strong>; a group the instance doesn't have refuses the release. Unset, its alerts that name no group notify no one; <code>none</code> is an alert's alone. An application of published images writes it in its manifest; a chart application, which has no alerts, can't. To hear of a release, its success or its failure, add a <a href="/docs/deploy/pipelines/#notify-people">notify step</a> to its pipeline.</p></div>
+<aside class="manual-callout"><strong>Warning</strong><p><code>application</code> and <code>namespace</code> are permanent. If a push changes either one, that release fails and Inframan opens a pull request titled <strong>auto-fix: immutable inframan.yaml fields drifted</strong> that puts them back.</p></aside>
+<h2 id="service-fields">Service fields</h2>
+<h3 id="basics">Basics</h3>
+<div class="manual-field"><strong>type · string</strong><ul>
+<li><code>web</code>: an HTTP service that receives traffic on <code>port</code>.</li>
+<li><code>worker</code>: a long-running process with no inbound HTTP, such as a queue consumer. With a <code>port</code>, it's a TCP server, such as a database or a queue run from its image.</li>
+<li><code>job</code>: runs to completion once per release.</li>
+<li><code>agent</code>: an AI agent, on the model and with the instructions, knowledge and tools of its <code>agent</code> block. Unless it names an image of its own, it runs Inframan's agent runtime and nothing is built for it.</li>
+</ul><p>See <a href="/docs/deploy/services/">Services and runtimes</a>.</p></div>
+<div class="manual-field"><strong>port · integer</strong><p>The port a web service listens on. Required for <code>web</code>. On a <code>worker</code> it makes a TCP server: health-checked on its port and reachable at a fixed address, <code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local:&lt;port&gt;</code>; port 80 or 8080 also needs <code>network.protocol: tcp</code>. An agent sets none. On a web service Inframan sets the <code>PORT</code> environment variable to it, so don't set <code>PORT</code> yourself. These ports are reserved by the platform: 8012, 8022, 8112, 9090, 9091, 15020, 15021 and 15090, and a worker's can't be in 15000–15090.</p></div>
+<div class="manual-field"><strong>node_pool · string</strong><p>The application node pool the service runs on. Required when the infrastructure has more than one application pool, and filled in for you when it has exactly one. See <a href="/docs/provision/node-pools/">Node pools</a>.</p></div>
+<div class="manual-field"><strong>start_command · string</strong><p>Overrides the image's command. It runs as <code>/bin/sh -c "&lt;start_command&gt;"</code>, so the image needs <code>/bin/sh</code>.</p></div>
+<div class="manual-field"><strong>agent · object</strong><p>What a service of <code>type: agent</code> is: its instructions, model, tools, knowledge, triggers and budgets. Only a service of that type has it. See <a href="/docs/agents/inframan-yaml/">Agents in inframan.yaml</a>.</p></div>
+<h3 id="build">Build</h3>
+<div class="manual-field"><strong>path · string</strong><p>The build context, relative to the repository root. Empty means the repository root. In a monorepo, set it to the service's directory, or leave it empty if the <code>Dockerfile</code> needs files from sibling directories.</p></div>
+<div class="manual-field"><strong>build · object</strong><details class="manual-disclosure"><summary>properties</summary><div class="manual-field"><strong>method · string</strong><p>How the image is built: <code>docker</code>, from a Dockerfile, or <code>buildpack</code>, with Cloud Native Buildpacks for a service that has no Dockerfile. Buildpacks need builder machines. See <a href="/docs/deploy/builds/#without-a-dockerfile">Builds</a>.</p></div><div class="manual-field"><strong>buildpack · string</strong><p>Required with <code>method: buildpack</code>, for example <code>google</code>. The build runs Google's buildpacks builder.</p></div><div class="manual-field"><strong>dockerfile · string</strong><p>The Dockerfile, relative to <code>path</code>.</p></div><div class="manual-field"><strong>watch_paths · list of strings</strong><p>Directories whose changes should rebuild this service. When none of them changed, the release reuses the service's last image. Paths are relative to the repository root, can't use globs, and must stay inside the repository. See <a href="/docs/deploy/builds/">Builds</a>.</p></div></details></div>
+<h3 id="routing">Routing</h3>
+<div class="manual-field"><strong>domain · string</strong><p>The public hostname for a web service, such as <code>api.example.com</code>. The domain must already be active on the same infrastructure. A web service with no domain and no automatic address is only reachable from inside the cluster. See <a href="/docs/deploy/domains/">Custom domains</a>.</p></div>
+<div class="manual-field"><strong>domains · list</strong><p>Every domain the service is served at, in place of <code>domain</code>. An entry is a domain name, which takes the service's <code>path_prefix</code> and <code>path_rewrite</code>, or <code>{domain, path_prefix, path_rewrite}</code> with a path of its own. A service sets <code>domain</code> or <code>domains</code>, not both. See <a href="/docs/deploy/domains/#several-domains-for-one-service">Several domains for one service</a>.</p></div>
+<div class="manual-field"><strong>path_prefix · string</strong><p>The path under the service's domains that routes to it, such as <code>/api</code>. Several services can share one domain on different prefixes, and the longest prefix that matches wins.</p></div>
+<div class="manual-field"><strong>path_rewrite · string</strong><p>What <code>path_prefix</code> is rewritten to before the request reaches the service, such as <code>/</code>.</p></div>
+<div class="manual-field"><strong>auto_domain · boolean</strong><p>Gives a web service an automatic HTTPS address, <code>https://&lt;service&gt;-&lt;application&gt;.&lt;infrastructure&gt;-&lt;id&gt;.&lt;domain&gt;</code>, with no DNS record or certificate to set up. See <a href="/docs/deploy/domains/#automatic-addresses">Automatic addresses</a>.</p></div>
+<h3 id="scaling">Scaling</h3>
+<div class="manual-field"><strong>scaling · object</strong><details class="manual-disclosure"><summary>properties</summary><div class="manual-field"><strong>type · string</strong><ul>
+<li><code>concurrency</code>: scale on requests in flight, down to zero on a non-production infrastructure. Needs <a href="/docs/provision/add-ons/knative/">Knative</a>.</li>
+<li><code>hpa</code>: scale on CPU, and optionally memory, utilization.</li>
+<li><code>event</code>: scale on KEDA triggers, such as a queue's length or a consumer's lag. Needs KEDA, added from the infrastructure's Apps tab. Web and worker services.</li>
+<li><code>"off"</code>: a fixed number of replicas. Quote it, because a bare <code>off</code> is a boolean in YAML.</li>
+</ul><p>When it isn't set, a web service uses <code>concurrency</code> if Knative is installed and <code>hpa</code> if not. Each type accepts only its own fields.</p></div><div class="manual-field"><strong>min_replicas · integer</strong><p>The fewest replicas. <code>0</code> lets a <code>concurrency</code> service on a non-production infrastructure, or a worker under <code>event</code>, scale to zero. Under <code>hpa</code>, <code>0</code> runs as one replica.</p></div><div class="manual-field"><strong>max_replicas · integer</strong><p>The most replicas. At least 1, and no lower than <code>min_replicas</code>.</p></div><div class="manual-field"><strong>target · integer</strong><p><code>concurrency</code> only. Concurrent requests per replica before Knative adds another.</p></div><div class="manual-field"><strong>cpu · integer</strong><p><code>hpa</code> only. Target CPU utilization, in percent of the request, from 1 to 100.</p></div><div class="manual-field"><strong>memory · integer</strong><p><code>hpa</code> only. Target memory utilization, in percent, from 1 to 100.</p></div><div class="manual-field"><strong>triggers · list of objects</strong><p><code>event</code> only. KEDA triggers, each written as KEDA writes it: <code>type</code> (the scaler, such as <code>kafka</code>, <code>rabbitmq</code>, <code>redis</code>, <code>postgresql</code>, <code>cron</code> or <code>prometheus</code>), <code>metadata</code> with the scaler's own threshold, and optionally <code>name</code>, <code>metric_type</code> and <code>auth.secrets</code>, which maps a KEDA parameter to one of the service's <code>secrets</code>. The cloud providers' scalers aren't available yet. See <a href="/docs/optimize/autoscaling/">Autoscaling</a>.</p></div></details></div>
+<h3 id="resources">Resources</h3>
+<div class="manual-field"><strong>resources · object</strong><p>Kubernetes quantities such as <code>250m</code> or <code>512Mi</code>.</p><details class="manual-disclosure"><summary>properties</summary><div class="manual-field"><strong>cpu_request · string</strong><p>CPU reserved for each replica.</p></div><div class="manual-field"><strong>memory_request · string</strong><p>Memory reserved for each replica.</p></div><div class="manual-field"><strong>cpu_limit · string</strong><p>The most CPU a replica may use. The default is for non-production infrastructures.</p></div><div class="manual-field"><strong>memory_limit · string</strong><p>The most memory a replica may use before it's restarted. The default is for non-production infrastructures.</p></div></details></div>
+<h3 id="network-and-health-checks">Network and health checks</h3>
+<div class="manual-field"><strong>network · object</strong><details class="manual-disclosure"><summary>properties</summary><div class="manual-field"><strong>timeout_seconds · integer</strong><p>Request timeout, from 1 to 600 seconds. On Knative (<code>concurrency</code> scaling), unset is 300. On a service that runs as a Deployment it's the timeout of the service's routes, and unset means none.</p></div><div class="manual-field"><strong>readiness_probe · object</strong><p>An HTTP GET on the service's port, unless <code>type</code> is <code>grpc</code> or <code>tcp</code>. Traffic only reaches a replica once it passes. Fields: <code>type</code>, <code>path</code>, <code>timeout_seconds</code>, <code>period_seconds</code>, <code>initial_delay_seconds</code>, <code>failure_threshold</code>.</p></div><div class="manual-field"><strong>liveness_probe · object</strong><p>The same kind of check, which restarts the replica when it keeps failing. Same fields.</p></div><div class="manual-field"><strong>startup_probe · object</strong><p>The same kind of check, which holds off the other probes until the service has started. Same fields.</p></div><div class="manual-field"><strong>vs_annotations · map of strings</strong><p>Annotations added to the service's Istio VirtualService.</p></div><div class="manual-field"><strong>private · boolean</strong><p><code>true</code> keeps the service inside the cluster: it never gets an automatic address, and a release that also gives it a domain is refused.</p></div><div class="manual-field"><strong>protocol · string</strong><p>What the service speaks on its port: <code>http</code>, <code>http2</code> or <code>grpc</code>. With <code>http2</code> or <code>grpc</code> the gateway speaks HTTP/2 to the service, and with <code>grpc</code> probes may use gRPC health checks. Services that run as Kubernetes Deployments only, not on Knative. A worker with a <code>port</code> speaks <code>tcp</code>, its only protocol.</p></div><div class="manual-field"><strong>retries · object</strong><p>How often the gateway tries a request again. <code>attempts</code> is the number of retries, <code>0</code> to turn them off for a service whose requests must not run twice. <code>per_try_timeout_seconds</code> bounds each try. <code>retry_on</code> lists Envoy's retry conditions or status codes, such as <code>[connect-failure, 5xx]</code>. Unset, Istio retries twice.</p></div><div class="manual-field"><strong>headers · object</strong><p>Headers the gateway changes on the <code>request</code> on its way to the service and on the <code>response</code> on its way back. Each takes <code>set</code> (replace), <code>add</code> (append) and <code>remove</code>.</p></div><div class="manual-field"><strong>cors · object</strong><p>CORS, answered by the gateway, so a preflight request never reaches the service: <code>allow_origins</code> (an origin, <code>*</code>, or <code>regex:&lt;expression&gt;</code>), <code>allow_methods</code>, <code>allow_headers</code>, <code>expose_headers</code>, <code>max_age_seconds</code> and <code>allow_credentials</code>.</p></div><div class="manual-field"><strong>redirects · list</strong><p>Paths the gateway redirects itself: <code>from</code> a public path, <code>to</code> a path or a URL, <code>code</code> (301, the default, 302, 303, 307 or 308), and <code>prefix: true</code> to redirect everything under <code>from</code> too.</p></div><div class="manual-field"><strong>iap · object</strong><p>Puts the service's routes on L7 domains behind Google sign-in: <code>members</code> who may reach it, and optionally <code>oauth_client_id</code> with <code>oauth_client_secret</code>, the name of an infrastructure secret. <code>enabled: false</code> turns it off where the domain or infrastructure has it on. Google Cloud only. See <a href="/docs/secure/identity-aware-proxy/">Identity-Aware Proxy</a>.</p></div></details><p>Probes apply to web services and to TCP servers, workers with a <code>port</code>. Route settings and <code>iap</code> apply to web services only. Route settings apply on every route the service has: each domain, its automatic address, and the name other applications call it by.</p><pre><code class="language-yaml"><span>network:</span>
+  <span>timeout_seconds:</span> <span>30</span>
+  <span>retries:</span>
+    <span>attempts:</span> <span>3</span>
+    <span>per_try_timeout_seconds:</span> <span>10</span>
+  <span>headers:</span>
+    <span>response:</span>
+      <span>set:</span> {<span>Strict-Transport-Security:</span> <span>"max-age=63072000"</span>}
+      <span>remove:</span> [<span>Server</span>]
+  <span>cors:</span>
+    <span>allow_origins:</span> [<span>"https://app.example.com"</span>]
+    <span>allow_methods:</span> [<span>GET</span>, <span>POST</span>]
+  <span>redirects:</span>
+    <span>-</span> {<span>from:</span> <span>/old-docs</span>, <span>to:</span> <span>/docs</span>, <span>code:</span> <span>301</span>}
+</code></pre></div>
+<h3 id="environment">Environment</h3>
+<div class="manual-field"><strong>env · map of strings</strong><p>Plain environment variables. They're also passed to the build as build arguments.</p></div>
+<div class="manual-field"><strong>envGroups · list of strings</strong><p><a href="/docs/deploy/environment-variables/#env-groups">Env groups</a> to attach, by name. A group listed later wins over one listed earlier.</p></div>
+<div class="manual-field"><strong>secrets · map of strings</strong><p>Environment variable name to infrastructure secret name, for example <code>STRIPE_KEY: stripe-key</code>. The value is read from your cloud's secret manager at deploy time.</p></div>
+<div class="manual-field"><strong>connections · map of strings</strong><p>Environment variable name to the thing it connects to. Inframan fills in the value:</p><ul>
+<li><code>postgres/&lt;instance&gt;</code>, <code>redis/&lt;instance&gt;</code>: the add-on's connection URL.</li>
+<li><code>storage/&lt;instance&gt;</code>: the bucket's name.</li>
+<li><code>service/&lt;application&gt;/&lt;service&gt;</code>: the internal URL of another web service, or a TCP server's <code>host:port</code>.</li>
+</ul><p>See <a href="/docs/deploy/connections/">Connections</a>.</p></div>
+<p>How these combine, and which wins when two set the same name, is covered in <a href="/docs/deploy/environment-variables/#precedence">Environment variables and secrets</a>.</p>
+<h3 id="metrics">Metrics</h3>
+<div class="manual-field"><strong>metrics · object</strong><p>Have the infrastructure's Prometheus scrape the metrics your web or worker service exposes, every 30 seconds. Each sample carries <code>inframan_service</code> and <code>inframan_version</code>. <code>metrics: {}</code> takes both defaults. On a zero-trust infrastructure the mesh lets Prometheus reach port 9464 alone.</p><details class="manual-disclosure"><summary>properties</summary><div class="manual-field"><strong>port · integer</strong><p>The port the metrics are served on.</p></div><div class="manual-field"><strong>path · string</strong><p>The path they're served at.</p></div></details></div>
+<h3 id="traces">Traces</h3>
+<div class="manual-field"><strong>traces · object</strong><p>Point the service's OpenTelemetry SDK at the infrastructure's collector. Each version gets the SDK's standard variables: <code>OTEL_SERVICE_NAME</code> (the service's name), the endpoint, the protocol, the sampler, and the namespace, version and environment as resource attributes. Only traces are exported. A variable of the same name that the service sets itself wins. <code>traces: {}</code> takes the defaults. Your code still has to be instrumented. See <a href="/docs/monitor/traces/">Traces</a>.</p><details class="manual-disclosure"><summary>properties</summary><div class="manual-field"><strong>sample_ratio · number</strong><p>The share of traces kept, more than 0 and at most 1. Every trace on non-production, one in ten on production, when unset.</p></div><div class="manual-field"><strong>protocol · string</strong><p><code>http</code>, OTLP over HTTP on port 4318, or <code>grpc</code>, on port 4317.</p></div></details></div>
+<h3 id="alerts">Alerts</h3>
+<div class="manual-field"><strong>alerts · list of objects</strong><p>The service's own alerts: each names a metric of the platform's catalogue, a PromQL query, or a LogQL filter over the service's own log lines, and one threshold. They're applied once a release serves, and a push that changes only alerts changes nothing else. An environment's <code>alerts:</code> replaces the service's list whole; <code>alerts: []</code> turns them off there. See <a href="/docs/monitor/custom-alerts/">Custom alerts</a>.</p><pre><code class="language-yaml"><span>alerts:</span>
+  <span>-</span> <span>name:</span> <span>high-error-rate</span>
+    <span>metric:</span> <span>error_rate</span>
+    <span>above:</span> <span>5</span>
+    <span>for:</span> <span>5m</span>
+    <span>severity:</span> <span>critical</span>
+  <span>-</span> <span>name:</span> <span>panics</span>
+    <span>logs:</span> <span>'|= "panic"'</span>
+    <span>above:</span> <span>0</span>
+    <span>window:</span> <span>5m</span>
+    <span>notify:</span> <span>payments-oncall</span>
+</code></pre><details class="manual-disclosure"><summary>properties</summary><div class="manual-field"><strong>name · string</strong><p>Lower-case letters, digits and hyphens, at most 40. Unique among the service's alerts.</p></div><div class="manual-field"><strong>metric · string</strong><p>A metric of the <a href="/docs/monitor/custom-alerts/#metrics">catalogue</a>. Set one of <code>metric</code>, <code>query</code> and <code>logs</code>.</p></div><div class="manual-field"><strong>query · string</strong><p>PromQL answering a number for each series, held to the application's namespace, at most 2 KiB.</p></div><div class="manual-field"><strong>logs · string</strong><p>A LogQL filter over the service's own lines — line filters, then optionally <code>| json</code>, <code>| logfmt</code> or <code>| regexp "…"</code> and label filters — at most 2 KiB. The alert counts the lines that pass it. See <a href="/docs/monitor/custom-alerts/#log-alerts">Log alerts</a>.</p></div><div class="manual-field"><strong>window · duration</strong><p>A log alert's: how far back its lines are counted, from <code>1m</code> to <code>1h</code>.</p></div><div class="manual-field"><strong>above · number</strong><p>Fires while the value is above this, in the metric's unit; a log alert's is a count of lines. Set <code>above</code> or <code>below</code>.</p></div><div class="manual-field"><strong>below · number</strong><p>Fires while the value is below this.</p></div><div class="manual-field"><strong>for · duration</strong><p>How long the condition holds before the alert fires, from <code>1m</code> to <code>24h</code>; a log alert's from <code>0</code> to <code>24h</code>.</p></div><div class="manual-field"><strong>severity · string</strong><p><code>critical</code>, <code>warning</code> or <code>info</code>.</p></div><div class="manual-field"><strong>summary · string</strong><p>What a person reads first, at most 300 characters.</p></div><div class="manual-field"><strong>notify · string</strong><p>The <a href="/docs/monitor/notifications/#alert-groups">alert group</a> it's sent to, or <code>none</code> for no one. Unset, the application's <code>notify</code>.</p></div></details></div>
+<h3 id="security">Security</h3>
+<div class="manual-field"><strong>security · object</strong><p>What the service's release refuses, from what its image scan finds: <code>fail_on</code> (<code>none</code>, <code>critical</code>, <code>high</code>, <code>medium</code> or <code>low</code>), <code>only_fixable</code>, <code>secrets</code> (<code>report</code> or <code>block</code>), <code>require_scan</code>, <code>repository</code> (<code>report</code> or <code>enforce</code>) and <code>ignore</code>, a list of findings accepted until a date, each with a reason. Every release is scanned whatever it says; without it, a scan only reports. See <a href="/docs/secure/vulnerabilities/#refuse-a-release">Vulnerability scanning</a>.</p></div>
+<h3 id="release">Release</h3>
+<div class="manual-field"><strong>rollout · object</strong><details class="manual-disclosure"><summary>properties</summary><div class="manual-field"><strong>strategy · string</strong><ul>
+<li><code>blue-green</code>: the new version starts next to the old one, and the old one stops once traffic has moved.</li>
+<li><code>recreate</code>: the old version stops before the new one starts, at the cost of a short gap. Use it for a worker that must never run twice at once, or when the node pool has no room for a second copy.</li>
+</ul><p>A service's <code>rollout</code> overrides the application's. For a gradual move of traffic, split it between revisions instead. See <a href="/docs/deploy/revisions/">Revisions and traffic</a>.</p></div></details></div>
+<div class="manual-field"><strong>termination_grace_seconds · integer</strong><p>How long a replica gets to finish its work after it's asked to stop, from 1 to 3600 seconds. On Knative (<code>concurrency</code> scaling) it has no effect: Knative sets it from the request timeout.</p></div>
+<h2 id="environment-overrides">Environment overrides</h2>
+<p>A service can change its settings per environment under <code>environments.prod</code> or <code>environments.nonprod</code>. The infrastructure's tag decides which one applies.</p>
+<pre><code class="language-yaml"><span>services:</span>
+  <span>api:</span>
+    <span>port:</span> <span>8080</span>
+    <span>scaling:</span>
+      <span>type:</span> <span>hpa</span>
+      <span>min_replicas:</span> <span>3</span>
+    <span>environments:</span>
+      <span>nonprod:</span>
+        <span>service:</span>
+          <span>domain:</span> <span>api.staging.example.com</span>
+          <span>scaling:</span>
+            <span>min_replicas:</span> <span>1</span>
+        <span>env:</span>
+          <span>LOG_LEVEL:</span> <span>debug</span>
+</code></pre>
+<div class="manual-table" tabindex="0"><table><thead><tr><th>Field</th><th>How the override combines</th></tr></thead><tbody><tr><td><code>service</code></td><td>Merged field by field. Runtime settings such as <code>scaling</code>, <code>resources</code>, <code>domain</code> and <code>network</code> must be inside <code>service:</code>.</td></tr><tr><td><code>env</code></td><td>Merged. The override wins for keys in both.</td></tr><tr><td><code>envGroups</code></td><td>Replaces the list. An empty list, <code>[]</code>, removes every group.</td></tr><tr><td><code>connections</code></td><td>Replaces the map.</td></tr><tr><td><code>secrets</code></td><td>Replaces the map.</td></tr></tbody></table></div>
+<p>Inside <code>service:</code>, an environment's <code>alerts:</code> replaces the service's list whole, and <code>alerts: []</code> turns them off there.</p>
+<aside class="manual-callout"><strong>Warning</strong><p>A runtime setting placed directly under the environment, such as <code>environments.nonprod.scaling</code>, is silently ignored. Put it under <code>environments.nonprod.service</code>. An override that sets <code>cpu</code> or <code>memory</code> must also repeat <code>type: hpa</code>.</p></aside>
+<h2 id="several-applications-in-one-file">Several applications in one file</h2>
+<p>A repository can hold more than one deployment. Instead of <code>application:</code> and <code>services:</code>, list each one under <code>applications:</code>, keyed by its name:</p>
+<pre><code class="language-yaml"><span>version:</span> <span>v1</span>
+<span>applications:</span>
+  <span>storefront:</span>
+    <span>services:</span>
+      <span>web:</span>
+        <span>port:</span> <span>3000</span>
+  <span>admin:</span>
+    <span>namespace:</span> <span>admin</span>
+    <span>services:</span>
+      <span>web:</span>
+        <span>port:</span> <span>3000</span>
+        <span>path:</span> <span>admin</span>
+</code></pre>
+<p>Each section is created as its own deployment, under its own name, with its own <code>services:</code>, <code>appstore:</code> and the rest. A file can't use both forms, and two sections can't share a namespace.</p>
+<h2 id="validation">Validation</h2>
+<ul>
+<li>When you create a deployment, an invalid file is refused, with the reason.</li>
+<li>When you push, an invalid file fails the release before anything is built, and the error is on the release's page.</li>
+<li>If a branch you push has no <code>inframan.yaml</code>, the release fails and Inframan opens a pull request that adds one.</li>
+<li>When you push a file that no longer declares a service, an agent or an app store item the deployment runs, the release stops before anything is built, with <code>RELEASE_WOULD_DELETE</code>. See <a href="/docs/deploy/deleting-resources/">Deleting resources and kept data</a>.</li>
+</ul>
+<aside class="manual-callout"><strong>Note</strong><p>Unknown keys are ignored rather than rejected, so a misspelt field has no effect. If a setting doesn't seem to apply, check its spelling against this page.</p></aside>
+

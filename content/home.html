@@ -1,0 +1,193 @@
+<main class="home-landing" id="main">
+  <section class="home-hero" aria-labelledby="hero-title">
+    <div class="frame hero-shell">
+      <div class="hero-copy">
+        <p class="eyebrow">BYOC platform · AWS EKS & Google Cloud GKE</p>
+        <h1 id="hero-title">Less DevOps. <em>More product.</em></h1>
+        <p class="home-lead">Inframan provisions and runs Kubernetes, CI/CD, scaling, and observability inside your AWS or Google Cloud account. Deploy through Git, operate from the console, and connect Claude or Cursor over MCP.</p>
+        <div class="home-actions">
+          <a class="btn primary" href="/how-to-connect/#staging">Start with staging</a>
+          <a class="btn outline" href="/book-a-demo/">Book a walkthrough</a>
+        </div>
+        <a class="hero-boundary-link" href="/architecture/">Inspect the cloud and IAM boundary</a>
+      </div>
+      <section class="release-workbench" id="inspect-pipeline" aria-label="Cloud provisioning and deployment walkthrough">
+        <div class="release-example">
+          <header class="release-bar">
+            <span class="release-bar-title"><span class="release-terminal-mark" aria-hidden="true">&gt;_</span> Your deployment workflow</span>
+            <span class="release-meta">Explore the steps</span>
+          </header>
+          <div class="release-example-body">
+            <h2>From cloud account to running service</h2>
+            <details name="hero-investigation" open>
+              <summary><span class="release-step">01</span> Provision your platform</summary>
+              <div class="release-response">
+                <p>Connect AWS or Google Cloud. Inframan provisions the cluster, network, registry, gateway, and monitoring in your account.</p>
+                <p><code>EKS / GKE · CI/CD · Observability</code></p>
+              </div>
+            </details>
+            <details name="hero-investigation">
+              <summary><span class="release-step">02</span> Release from Git</summary>
+              <div class="release-response">
+                <p>Review the <code>inframan.yaml</code> configuration in a pull request. A Git push builds, scans, and deploys the revision in your cloud.</p>
+                <p>Readiness checks decide when it receives traffic.</p>
+              </div>
+            </details>
+            <details name="hero-investigation">
+              <summary><span class="release-step">03</span> Keep the platform running</summary>
+              <div class="release-response">
+                <p>Inframan scales capacity and repairs supported platform failures. Your application resources follow <code>inframan.yaml</code>.</p>
+                <p>Use Claude or Cursor to read logs and inspect releases with your role’s permissions.</p>
+              </div>
+            </details>
+          </div>
+          <a class="release-guide" href="/docs/get-started/how-it-works/">How Inframan works</a>
+        </div>
+        <figure class="release-capture">
+          <header class="release-bar">
+            <span class="release-bar-title"><span class="release-console-mark" aria-hidden="true"></span> Inframan console</span>
+            <span class="release-meta">Product screenshot</span>
+          </header>
+          <div class="release-image">
+            <img src="/assets/console/infra-apps.webp" sizes="(max-width: 800px) 92vw, 670px" width="1600" height="1000" fetchpriority="high" decoding="async" alt="Inframan console showing installed CI/CD, gateway and monitoring components, with open-source apps on the same infrastructure.">
+          </div>
+          <figcaption class="release-caption">
+            <span><span class="release-state-dot" aria-hidden="true"></span> Installed platform components</span>
+            <a href="/assets/console/infra-apps.webp">View full screenshot</a>
+          </figcaption>
+        </figure>
+      </section>
+      <div class="hero-access">
+        <p>Start with one service in a non-production AWS account or Google Cloud project. Review the generated permissions before connecting your cloud.</p>
+        <a href="/docs/provision/permissions/">Review cloud permissions</a>
+      </div>
+    </div>
+  </section>
+  <section class="home-platform" id="platform" aria-labelledby="platform-title">
+    <div class="frame">
+      <div class="home-section-title">
+        <h2 id="platform-title">Set up, ship, and <em>scale.</em></h2>
+        <p>Give developers a self-service path to production in your AWS or Google Cloud account.</p>
+      </div>
+      <div class="platform-workflow">
+        <ol class="platform-flow" role="list" aria-label="Workflow from cloud setup to scaling">
+          <li>
+            <a class="platform-step" href="/kubernetes-management/" aria-labelledby="platform-connect">
+              <span class="platform-symbol" aria-hidden="true"><span class="platform-cluster"></span></span>
+              <div>
+                <h3 id="platform-connect">Connect your cloud</h3>
+                <p>Provision Kubernetes, networking, and a gateway in your own account.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="platform-step" href="/application-deployment/" aria-labelledby="platform-deploy">
+              <span class="platform-symbol" aria-hidden="true"><span class="platform-release"></span></span>
+              <div>
+                <h3 id="platform-deploy">Deploy from Git</h3>
+                <p>Build, scan, and sign images with CI/CD. Roll out gradually or roll back.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="platform-step" href="/observability/" aria-labelledby="platform-observe">
+              <span class="platform-symbol" aria-hidden="true"><span class="platform-chart"><i></i><i></i><i></i></span></span>
+              <div>
+                <h3 id="platform-observe">Investigate releases</h3>
+                <p>See logs, metrics, and traces alongside release history to find what changed.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a class="platform-step" href="/cloud-cost-optimization/" aria-labelledby="platform-scale">
+              <span class="platform-symbol" aria-hidden="true"><span class="platform-replicas"><i></i><i></i><i></i></span></span>
+              <div>
+                <h3 id="platform-scale">Scale with traffic</h3>
+                <p>Right-size resources as traffic changes and scale eligible services to zero.</p>
+              </div>
+            </a>
+          </li>
+        </ol>
+        <div class="platform-controls">
+          <a class="platform-control" href="/security/" aria-labelledby="platform-access">
+            <span class="platform-control-mark platform-lock" aria-hidden="true"></span>
+            <div>
+              <h3 id="platform-access">Scope cloud access</h3>
+              <p>Set team permissions and keep secrets in your cloud account.</p>
+            </div>
+          </a>
+          <a class="platform-control" href="/ai-devops/" aria-labelledby="platform-mcp">
+            <span class="platform-control-mark platform-braces" aria-hidden="true">{ }</span>
+            <div>
+              <h3 id="platform-mcp">Connect AI tools through MCP</h3>
+              <p>Use Claude or Cursor to inspect logs and request a rollback with your role’s permissions.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="home-console" aria-labelledby="console-title">
+    <div class="frame home-console-grid">
+      <div class="home-console-copy">
+        <h2 id="console-title">See what runs. <em>See what changed.</em></h2>
+        <p>Review the cluster and network, inspect installed platform apps, and follow remediation and right-sizing actions in the Inframan console.</p>
+        <div class="product-controls" role="tablist" aria-orientation="vertical" aria-label="Product screenshots">
+          <button id="screen-infrastructure" type="button" role="tab" aria-selected="false" aria-controls="product-panel" tabindex="-1" data-screen="infrastructure">Review infrastructure</button>
+          <button id="screen-apps" type="button" role="tab" aria-selected="true" aria-controls="product-panel" tabindex="0" data-screen="apps">Inspect platform apps</button>
+          <button id="screen-incidents" type="button" role="tab" aria-selected="false" aria-controls="product-panel" tabindex="-1" data-screen="incidents">Follow incidents and actions</button>
+        </div>
+      </div>
+      <figure class="product-frame">
+        <div class="product-viewport" id="product-panel" role="tabpanel" aria-labelledby="screen-apps">
+          <img id="product-image" src="/assets/console/infra-apps.webp" sizes="(max-width: 850px) 92vw, 52vw" alt="Installed CI/CD, gateway and monitoring in the Inframan console" width="1600" height="1000" loading="lazy" decoding="async">
+        </div>
+        <figcaption class="product-caption">
+          <span id="product-caption">Platform apps</span>
+          <a id="product-full-image" href="/assets/console/infra-apps.webp">View full screenshot</a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="home-ownership" id="workflow" aria-labelledby="ownership-title">
+    <div class="frame ownership-grid">
+      <div>
+        <h2 id="ownership-title">Bring <em>your own cloud.</em></h2>
+        <p>With bring your own cloud (BYOC), your workloads and data stay in your AWS or Google Cloud account. Your provider bills you directly, so your existing cloud credits and pricing still apply.</p>
+        <a class="btn outline" href="/security/">Review security and access</a>
+        <a class="home-link ownership-architecture" href="/architecture/">Explore the full architecture</a>
+      </div>
+      <div class="home-quickstart" aria-labelledby="quickstart-title">
+        <h3 id="quickstart-title">Deploy your first service</h3>
+        <ol>
+          <li>Connect your <a href="/aws/">AWS account</a> or <a href="/google-cloud/">Google Cloud project</a>.</li>
+          <li>Connect GitHub and choose the repository and branch.</li>
+          <li>Deploy and follow the build, rollout, and readiness checks.</li>
+        </ol>
+        <a class="home-link" href="/how-to-connect/">Read the deployment quickstart</a>
+      </div>
+    </div>
+  </section>
+  <!-- HOME_BOUNDARY -->
+  <section class="home-journal" aria-labelledby="home-journal-title">
+    <div class="frame">
+      <div class="home-section-title">
+        <h2 id="home-journal-title">Engineering guides</h2>
+        <a class="home-link" href="/blog/">Browse the blog</a>
+      </div>
+      <!-- FEATURED_GUIDES -->
+    </div>
+  </section>
+  <section class="home-faq" aria-labelledby="home-faq-title">
+    <div class="frame site-faq-layout">
+      <h2 id="home-faq-title">Frequently asked questions</h2>
+      <!-- FAQ_ACCORDION -->
+    </div>
+  </section>
+  <section class="home-contact" id="contact">
+    <div class="frame home-contact-inner">
+      <div><h2>See how Inframan <em>fits your cloud.</em></h2><p>Walk through the Kubernetes setup and deployment path for one of your services.</p></div>
+      <a class="btn primary" href="/book-a-demo/">Book a demo</a>
+    </div>
+  </section>
+</main>

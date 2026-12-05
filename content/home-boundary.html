@@ -1,0 +1,38 @@
+<section class="home-boundary" aria-labelledby="boundary-title">
+  <div class="frame">
+    <div class="home-section-title">
+      <h2 id="boundary-title">Your cloud. <em>A clear boundary.</em></h2>
+      <p>Platform operations use cloud identities you create and can revoke. Your workloads and monitoring stores live in your account.</p>
+    </div>
+    <div class="cloud-boundary-board" role="group" aria-label="Control plane and customer cloud architecture">
+      <div class="boundary-column">
+        <p class="boundary-label">Inframan control plane</p>
+        <h3>Console, API, CLI and MCP</h3>
+        <p>Role checks apply to each request. Durable workflows coordinate provisioning, releases and platform operations.</p>
+        <ul>
+          <li>Hosted by Inframan, or on a VM in your Google Cloud project</li>
+          <li>Cloud workers use your scoped AWS role or Google service account</li>
+        </ul>
+      </div>
+      <div class="boundary-channel" aria-label="Connection">
+        <span aria-hidden="true">→</span><p>Scoped operations</p>
+        <span aria-hidden="true">←</span><p>Alerts and requested monitoring data</p>
+      </div>
+      <div class="boundary-column boundary-customer">
+        <p class="boundary-label">Your AWS account or Google Cloud project</p>
+        <h3>Workloads, network and data</h3>
+        <p>EKS or GKE runs your services beside the gateway, CI/CD and monitoring stack.</p>
+        <ul>
+          <li>VPC, container registry and storage</li>
+          <li>Secret manager and signing keys</li>
+          <li>Prometheus, Loki and Tempo</li>
+        </ul>
+      </div>
+    </div>
+    <div class="boundary-notes">
+      <p>Platform self-healing changes supported platform components. Application resources follow your <code>inframan.yaml</code>.</p>
+      <a href="/docs/monitor/self-healing/">Read the self-healing boundaries</a>
+      <a href="/architecture/">Inspect the architecture</a>
+    </div>
+  </div>
+</section>

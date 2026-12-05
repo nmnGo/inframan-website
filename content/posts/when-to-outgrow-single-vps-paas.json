@@ -1,0 +1,49 @@
+{
+  "slug": "when-to-outgrow-single-vps-paas",
+  "category": "Platform engineering",
+  "title": "When does your app outgrow a single VPS?",
+  "seoTitle": "When to Move a Single-VPS PaaS to Multiple Servers | Inframan",
+  "description": "Decide when a Coolify or Dokploy deployment needs a second failure domain. Test recovery for FastAPI, Postgres, Redis and uploaded files.",
+  "dek": "A single VPS can be a good home for a production app. The point to reconsider it is when losing that machine would keep customers offline or lose more data than the business can tolerate.",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "variant": "field-guide",
+  "cover": "/assets/blog/outgrow-vps.webp",
+  "socialImage": "/assets/blog/outgrow-vps.jpg",
+  "socialAlt": "A single server beside a group of separate servers and a backup drive.",
+  "sections": [
+    {
+      "id": "failure",
+      "title": "What disappears with the host?",
+      "html": "<p>Picture a FastAPI app, a React frontend, Postgres and Redis on one machine. Adding a second application container can help with a process crash. If the host or its disk disappears, both containers still disappear together.</p><p>List what must survive. A Redis cache may be disposable. A Redis queue holding paid orders needs a recovery plan. Postgres needs recoverable backups, and user uploads need somewhere durable to go. Check where each copy lives and who has the credentials to restore it.</p>"
+    },
+    {
+      "id": "restore",
+      "title": "How long does a clean restore take?",
+      "html": "<p>Build a fresh host in staging and recover the app using only off-host backups and your runbook. Time it from an empty machine to a successful login and a test order. Check the newest record recovered. That tells you both how long users would wait and how much recent work you might lose.</p><p>Compare the result with a target the business can accept. If a two-hour recovery is fine and the restore works, keeping the current setup is a defensible choice. Schedule the next restore test.</p>"
+    },
+    {
+      "id": "sequence",
+      "title": "What should move first?",
+      "html": "<p>Start with the component driving the risk. Move uploads to durable storage if that is where data is exposed. Move the database to a fitting managed or replicated setup if recovery time is the problem. Once sessions and files are independent of the host, a second app instance on another machine can be useful.</p><p>Self-hosted tools such as Coolify can target multiple servers. Moving to Kubernetes is a separate decision. Draw the system after each change and check whether losing one host can still stop checkout.</p>"
+    }
+  ],
+  "sources": [
+    [
+      "Coolify multi-server deployments",
+      "https://coolify.io/docs/knowledge-base/server/multiple-servers"
+    ],
+    [
+      "PostgreSQL backup and restore methods",
+      "https://www.postgresql.org/docs/current/backup.html"
+    ]
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Plan the first service off your VPS",
+  "related": [
+    "migrate-vercel-railway-supabase-to-aws",
+    "does-a-small-team-need-kubernetes"
+  ],
+  "seriesDate": "2026-10-27",
+  "productCopy": "If one server still runs your API, queue and database, bring the dependency that would hurt most to lose. Inframan can show how the application would deploy across cloud infrastructure you control while your team works through the database and restore plan."
+}
