@@ -4,685 +4,552 @@
     "title": "Always-on agents",
     "description": "An agent kept running at an address: its instructions and knowledge, the conversation API a client calls, visitor limits, budgets, and what's kept of each conversation.",
     "short": "Always on",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/agents/always-on"
+    "source": "https://getinframan.online/docs/agents/always-on/"
   },
   {
     "slug": "agents/connect-a-model",
     "title": "Connect a model",
     "description": "Install the Agents app and connect an infrastructure to a model provider: Anthropic, OpenAI, Azure OpenAI, Google's Gemini API, Vertex AI and Amazon Bedrock in your own cloud account, or any endpoint that speaks OpenAI's API, a model server in your cluster among them. Keep several connections, choose one per agent, and price the models Inframan has no price for.",
     "short": "Connect a model",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/agents/connect-a-model"
+    "source": "https://getinframan.online/docs/agents/connect-a-model/"
   },
   {
     "slug": "agents/examples",
     "title": "Agent examples",
     "description": "Five agents to copy: a docs assistant, an incident analyser that posts a root cause and opens a fix, an agent that turns an issue into a pull request, a docs keeper a merged pull request asks for, and a support agent that calls your CRM's MCP server.",
     "short": "Examples",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/agents/examples"
+    "source": "https://getinframan.online/docs/agents/examples/"
   },
   {
     "slug": "agents/inframan-yaml",
     "title": "Agents in inframan.yaml",
     "description": "Every field of an agent's block in inframan.yaml: instructions, model, tools, knowledge, triggers, approvals, outputs, budgets and limits, with defaults and what's refused.",
     "short": "inframan.yaml reference",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/agents/inframan-yaml"
+    "source": "https://getinframan.online/docs/agents/inframan-yaml/"
   },
   {
     "slug": "agents/overview",
     "title": "Agents",
     "description": "Run AI agents in your own cluster, as a deployment of their own or beside your services. An agent's instructions, knowledge, tools and budgets are a few lines of inframan.yaml.",
     "short": "Overview",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/agents/overview"
+    "source": "https://getinframan.online/docs/agents/overview/"
   },
   {
     "slug": "agents/runs-and-triggers",
     "title": "Runs and triggers",
     "description": "On-demand agents: what a run is, the schedules, webhooks and events that start one, the repository in its workspace, where its messages go, and how it ends.",
     "short": "Runs and triggers",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/agents/runs-and-triggers"
+    "source": "https://getinframan.online/docs/agents/runs-and-triggers/"
   },
   {
     "slug": "agents/security-and-budgets",
     "title": "Security and budgets",
     "description": "Where an agent's credentials live, what a prompt injection can and can't do, how agents are isolated, what's stored and for how long, and how spend is capped.",
     "short": "Security and budgets",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/agents/security-and-budgets"
+    "source": "https://getinframan.online/docs/agents/security-and-budgets/"
   },
   {
     "slug": "agents/tools-and-approvals",
     "title": "Tools and approvals",
     "description": "What an agent may use: its built-in tools, Inframan's tools, your services' MCP servers, pull requests, messages, the tool calls that wait for a person, and the hosts it may reach.",
     "short": "Tools and approvals",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/agents/tools-and-approvals"
+    "source": "https://getinframan.online/docs/agents/tools-and-approvals/"
   },
   {
     "slug": "deploy/app-store-items",
     "title": "App store items in inframan.yaml",
     "description": "Declare the PostgreSQL and Redis a deployment runs with in its inframan.yaml. Its release installs them and waits for them, and they belong to the deployment.",
     "short": "App store items",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/deploy/app-store-items"
+    "source": "https://getinframan.online/docs/deploy/app-store-items/"
   },
   {
     "slug": "deploy/branches",
     "title": "Branches",
     "description": "Which branch a release builds, which branch a pull request targets, and the deployment's default branch. The branch of the last release is always offered first.",
     "short": "Branches",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/deploy/branches"
+    "source": "https://getinframan.online/docs/deploy/branches/"
   },
   {
     "slug": "deploy/builds",
     "title": "Builds",
     "description": "How Inframan builds your images from a Dockerfile or with buildpacks, where builds run, and how unchanged services skip the build entirely.",
     "short": "Builds",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/builds",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/builds"
+    "source": "https://getinframan.online/docs/deploy/builds/"
   },
   {
     "slug": "deploy/connect-github",
     "title": "Connect GitHub",
     "description": "Create Inframan's GitHub App in your own GitHub account or organization so pushes can deploy.",
     "short": "Connect GitHub",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/connect-github",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/connect-github"
+    "source": "https://getinframan.online/docs/deploy/connect-github/"
   },
   {
     "slug": "deploy/connections",
     "title": "Connections",
     "description": "Connect a service to another service, a database, a cache or a bucket. Inframan fills in the address and keeps it pinned to the right version.",
     "short": "Connections",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/connections",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/connections"
+    "source": "https://getinframan.online/docs/deploy/connections/"
   },
   {
     "slug": "deploy/create-application",
     "title": "Deploy a repository",
     "description": "Deploy a GitHub repository. Inframan detects its services and opens a pull request with its inframan.yaml, and merging it is the first release.",
     "short": "Deploy a repository",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/create-application",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/create-application"
+    "source": "https://getinframan.online/docs/deploy/create-application/"
   },
   {
     "slug": "deploy/deleting-resources",
     "title": "Deleting resources and kept data",
     "description": "A file adds and never removes. Delete a deployment's services, agents, PostgreSQL and Redis in the console, choose the data to keep, and find what was kept.",
     "short": "Deleting resources",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/deploy/deleting-resources"
+    "source": "https://getinframan.online/docs/deploy/deleting-resources/"
   },
   {
     "slug": "deploy/deployments",
     "title": "Deployments",
     "description": "What you run on an infrastructure: a repository, published images, a Helm chart or one agent. Each kind is a deployment of its own, and opens onto what it is.",
     "short": "Deployments",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/deploy/deployments"
+    "source": "https://getinframan.online/docs/deploy/deployments/"
   },
   {
     "slug": "deploy/domains",
     "title": "Custom domains",
     "description": "Give a web service a public hostname with a free Let's Encrypt certificate that renews itself, or an automatic HTTPS address with nothing to set up.",
     "short": "Custom domains",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/domains",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/domains"
+    "source": "https://getinframan.online/docs/deploy/domains/"
   },
   {
     "slug": "deploy/environment-variables",
     "title": "Environment variables and secrets",
     "description": "Set plain variables, shared env groups and secrets for your services, and see which value wins when they overlap.",
     "short": "Environment variables and secrets",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/environment-variables",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/environment-variables"
+    "source": "https://getinframan.online/docs/deploy/environment-variables/"
   },
   {
     "slug": "deploy/inframan-yaml",
     "title": "inframan.yaml reference",
     "description": "Every field of inframan.yaml: services, builds, routing, scaling, resources, health checks, environment, connections, app store items and per-environment overrides.",
     "short": "inframan.yaml reference",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/inframan-yaml",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/inframan-yaml"
+    "source": "https://getinframan.online/docs/deploy/inframan-yaml/"
   },
   {
     "slug": "deploy/load-balancers",
     "title": "Load balancers: L4 and L7",
     "description": "Serve a domain through the network load balancer every infrastructure has, or through an application load balancer that can put it behind Google sign-in.",
     "short": "Load balancers (L4 and L7)",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/deploy/load-balancers"
+    "source": "https://getinframan.online/docs/deploy/load-balancers/"
   },
   {
     "slug": "deploy/manage-applications",
     "title": "Manage deployments",
     "description": "Restart, deactivate, reactivate and delete deployments, delete some of their resources, change their default branch, and work with configuration pull requests.",
     "short": "Manage deployments",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/manage-applications",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/manage-applications"
+    "source": "https://getinframan.online/docs/deploy/manage-applications/"
   },
   {
     "slug": "deploy/overview",
     "title": "Deploy",
     "description": "Push to GitHub and Inframan builds, releases and routes your application on your own infrastructure, as one versioned revision.",
     "short": "Overview",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/overview",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/overview"
+    "source": "https://getinframan.online/docs/deploy/overview/"
   },
   {
     "slug": "deploy/pipelines",
     "title": "Pipelines",
     "description": "Decide which pushes and pull requests release an application, and run tests, migrations and checks around each release.",
     "short": "Pipelines",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/pipelines",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/pipelines"
+    "source": "https://getinframan.online/docs/deploy/pipelines/"
   },
   {
     "slug": "deploy/revisions",
     "title": "Revisions and traffic",
     "description": "Every release is an immutable revision of your whole application. Route traffic to the latest, pin an older one, or split it, and roll back in one change.",
     "short": "Revisions and traffic",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/revisions",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/revisions"
+    "source": "https://getinframan.online/docs/deploy/revisions/"
   },
   {
     "slug": "deploy/services",
     "title": "Services and runtimes",
     "description": "Web services, workers, jobs and agents, and how Inframan decides whether a web service runs on Knative or as a Kubernetes Deployment.",
     "short": "Services and runtimes",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/deploy/services",
-    "mintlifySource": "https://inframan.mintlify.app/deploy/services"
+    "source": "https://getinframan.online/docs/deploy/services/"
   },
   {
     "slug": "get-started/ai-assistants",
     "title": "Connect an AI assistant",
     "description": "Connect Claude Code, Claude or Cursor to Inframan's MCP server, and let an assistant provision, deploy and debug with your permissions.",
     "short": "Connect an AI assistant",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/get-started/ai-assistants",
-    "mintlifySource": "https://inframan.mintlify.app/get-started/ai-assistants"
+    "source": "https://getinframan.online/docs/get-started/ai-assistants/"
   },
   {
     "slug": "get-started/billing",
     "title": "Billing",
     "description": "What Inframan charges for, how a bill is worked out, and where your organization's owners and admins see it.",
     "short": "Billing",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/get-started/billing"
+    "source": "https://getinframan.online/docs/get-started/billing/"
   },
   {
     "slug": "get-started/cli",
     "title": "The Inframan CLI",
     "description": "Install the inframan CLI, sign in, and use it for kubectl access and quick checks from your terminal.",
     "short": "The Inframan CLI",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/get-started/cli",
-    "mintlifySource": "https://inframan.mintlify.app/get-started/cli"
+    "source": "https://getinframan.online/docs/get-started/cli/"
   },
   {
     "slug": "get-started/concepts",
     "title": "Core concepts",
     "description": "The words used throughout Inframan and these docs, and how they relate.",
     "short": "Core concepts",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/get-started/concepts",
-    "mintlifySource": "https://inframan.mintlify.app/get-started/concepts"
+    "source": "https://getinframan.online/docs/get-started/concepts/"
   },
   {
     "slug": "get-started/how-it-works",
     "title": "How Inframan works",
     "description": "The control plane, your cloud account, and how Inframan acts in it without holding a key.",
     "short": "How Inframan works",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/get-started/how-it-works",
-    "mintlifySource": "https://inframan.mintlify.app/get-started/how-it-works"
+    "source": "https://getinframan.online/docs/get-started/how-it-works/"
   },
   {
     "slug": "get-started/sdk",
     "title": "The Go SDK",
     "description": "Call Inframan's API from Go with inframan-go: sign in as a person or a service account, and call any operation by name or through typed methods.",
     "short": "Go SDK",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/get-started/sdk"
+    "source": "https://getinframan.online/docs/get-started/sdk/"
   },
   {
     "slug": "index",
     "title": "Introduction",
     "description": "Inframan gives your team a complete application platform on Kubernetes, running in your own Google Cloud or AWS account.",
     "short": "Introduction",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs",
-    "mintlifySource": "https://inframan.mintlify.app/"
+    "source": "https://getinframan.online/docs/"
   },
   {
     "slug": "monitor/alerts",
     "title": "Alerts",
     "description": "Your services' own alerts, the release failures that need a person, where to see each, and how to investigate one.",
     "short": "Alerts",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/monitor/alerts",
-    "mintlifySource": "https://inframan.mintlify.app/monitor/alerts"
+    "source": "https://getinframan.online/docs/monitor/alerts/"
   },
   {
     "slug": "monitor/custom-alerts",
     "title": "Custom alerts",
     "description": "Alert on a service's own numbers and its own logs: its error rate, its latency, its memory, a query over the metrics it exposes, or a count of the lines it writes. Written in inframan.yaml, applied with each release, and sent to the alert group it names.",
     "short": "Custom alerts",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/monitor/custom-alerts"
+    "source": "https://getinframan.online/docs/monitor/custom-alerts/"
   },
   {
     "slug": "monitor/investigations",
     "title": "Investigations",
     "description": "Start the platform's investigator on a failed release, a firing alert, a failure on an application's activity or any log line: it reads the logs, metrics, releases and code around the issue, and reports the root cause, its evidence and what to change. It changes nothing.",
     "short": "Investigations",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/monitor/investigations"
+    "source": "https://getinframan.online/docs/monitor/investigations/"
   },
   {
     "slug": "monitor/logs",
     "title": "Logs",
     "description": "Every container's output, collected automatically and searchable by application, service and version.",
     "short": "Logs",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/monitor/logs",
-    "mintlifySource": "https://inframan.mintlify.app/monitor/logs"
+    "source": "https://getinframan.online/docs/monitor/logs/"
   },
   {
     "slug": "monitor/metrics",
     "title": "Metrics",
     "description": "Service, application, cluster and add-on metrics in the console, and the metric names an AI assistant can ask for.",
     "short": "Metrics",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/monitor/metrics",
-    "mintlifySource": "https://inframan.mintlify.app/monitor/metrics"
+    "source": "https://getinframan.online/docs/monitor/metrics/"
   },
   {
     "slug": "monitor/monitoring-stack",
     "title": "The monitoring stack",
     "description": "What runs in each infrastructure's monitoring stack, where it runs, how long it keeps data, and how to change retention.",
     "short": "The monitoring stack",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/monitor/monitoring-stack",
-    "mintlifySource": "https://inframan.mintlify.app/monitor/monitoring-stack"
+    "source": "https://getinframan.online/docs/monitor/monitoring-stack/"
   },
   {
     "slug": "monitor/notifications",
     "title": "Notifications",
     "description": "Have your instance tell you when one of your services' alerts fires or resolves, or a pipeline reaches a notify step, such as a release that fails, by email, Slack, Google Chat, Microsoft Teams or a signed webhook. Channels are where messages go; alert groups, named in inframan.yaml and in pipelines, are who hears what.",
     "short": "Notifications",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/monitor/notifications"
+    "source": "https://getinframan.online/docs/monitor/notifications/"
   },
   {
     "slug": "monitor/overview",
     "title": "Monitor",
     "description": "Metrics, logs, traces and alerts for every application, collected and stored inside your own cluster, with nothing to set up.",
     "short": "Overview",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/monitor/overview",
-    "mintlifySource": "https://inframan.mintlify.app/monitor/overview"
+    "source": "https://getinframan.online/docs/monitor/overview/"
   },
   {
     "slug": "monitor/releases-and-activity",
     "title": "Releases and activity",
     "description": "Follow every release step by step, and see who changed what in a deployment.",
     "short": "Releases and activity",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/monitor/releases-and-activity",
-    "mintlifySource": "https://inframan.mintlify.app/monitor/releases-and-activity"
+    "source": "https://getinframan.online/docs/monitor/releases-and-activity/"
   },
   {
     "slug": "monitor/request-logs",
     "title": "Request logs",
     "description": "Every request the application load balancer answers: its host, path, status, latency, client, and whether Identity-Aware Proxy answered it.",
     "short": "Request logs",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/monitor/request-logs"
+    "source": "https://getinframan.online/docs/monitor/request-logs/"
   },
   {
     "slug": "monitor/self-healing",
     "title": "Self-healing",
     "description": "How Inframan keeps the platform it runs for you healthy: a watcher sees a failure as it happens, Inframan finds the root cause, sizes the fix from what the container used, applies it in place where it can, and escalates what it can't settle.",
     "short": "Self-healing",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/monitor/self-healing",
-    "mintlifySource": "https://inframan.mintlify.app/monitor/self-healing"
+    "source": "https://getinframan.online/docs/monitor/self-healing/"
   },
   {
     "slug": "monitor/traces",
     "title": "Traces",
     "description": "Send OpenTelemetry traces to your infrastructure's built-in trace store and follow a request across services.",
     "short": "Traces",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/monitor/traces",
-    "mintlifySource": "https://inframan.mintlify.app/monitor/traces"
+    "source": "https://getinframan.online/docs/monitor/traces/"
   },
   {
     "slug": "optimize/autoscaling",
     "title": "Autoscaling",
     "description": "How services add and remove replicas, and how node pools grow and shrink underneath them.",
     "short": "Autoscaling",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/optimize/autoscaling",
-    "mintlifySource": "https://inframan.mintlify.app/optimize/autoscaling"
+    "source": "https://getinframan.online/docs/optimize/autoscaling/"
   },
   {
     "slug": "optimize/builds",
     "title": "Faster, cheaper builds",
     "description": "Skip builds that wouldn't change anything, and size the build machines to your team.",
     "short": "Faster, cheaper builds",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/optimize/builds",
-    "mintlifySource": "https://inframan.mintlify.app/optimize/builds"
+    "source": "https://getinframan.online/docs/optimize/builds/"
   },
   {
     "slug": "optimize/business-hours",
     "title": "Business hours",
     "description": "Put an infrastructure to sleep outside the days and hours you set, and wake it on demand.",
     "short": "Business hours",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/optimize/business-hours",
-    "mintlifySource": "https://inframan.mintlify.app/optimize/business-hours"
+    "source": "https://getinframan.online/docs/optimize/business-hours/"
   },
   {
     "slug": "optimize/lean-infrastructure",
     "title": "A lean infrastructure",
     "description": "What a new infrastructure runs before you deploy anything, and why it's kept that small.",
     "short": "A lean infrastructure",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/optimize/lean-infrastructure",
-    "mintlifySource": "https://inframan.mintlify.app/optimize/lean-infrastructure"
+    "source": "https://getinframan.online/docs/optimize/lean-infrastructure/"
   },
   {
     "slug": "optimize/maintenance-window",
     "title": "Maintenance window",
     "description": "Choose when Inframan may restart its own components to save money, and keep those restarts out of the hours your infrastructure serves traffic.",
     "short": "Maintenance window",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/optimize/maintenance-window"
+    "source": "https://getinframan.online/docs/optimize/maintenance-window/"
   },
   {
     "slug": "optimize/overview",
     "title": "Optimize",
     "description": "Pay for what your applications use: lean infrastructures, Spot nodes, autoscaling down to zero, sleep schedules and builds that skip themselves.",
     "short": "Overview",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/optimize/overview",
-    "mintlifySource": "https://inframan.mintlify.app/optimize/overview"
+    "source": "https://getinframan.online/docs/optimize/overview/"
   },
   {
     "slug": "optimize/right-sizing",
     "title": "Right-sizing",
     "description": "Match what your services reserve to what they use, so you don't pay for nodes that sit idle.",
     "short": "Right-sizing",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/optimize/right-sizing",
-    "mintlifySource": "https://inframan.mintlify.app/optimize/right-sizing"
+    "source": "https://getinframan.online/docs/optimize/right-sizing/"
   },
   {
     "slug": "optimize/scale-to-zero",
     "title": "Scale to zero",
     "description": "Let a web service stop entirely when nobody is using it, and start again on the next request.",
     "short": "Scale to zero",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/optimize/scale-to-zero",
-    "mintlifySource": "https://inframan.mintlify.app/optimize/scale-to-zero"
+    "source": "https://getinframan.online/docs/optimize/scale-to-zero/"
   },
   {
     "slug": "optimize/spot",
     "title": "Spot nodes",
     "description": "Where Inframan uses Spot capacity, how to choose it for your own pools, and what happens when a node is reclaimed.",
     "short": "Spot nodes",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/optimize/spot",
-    "mintlifySource": "https://inframan.mintlify.app/optimize/spot"
+    "source": "https://getinframan.online/docs/optimize/spot/"
   },
   {
     "slug": "provision/add-ons/knative",
     "title": "Knative (serverless)",
     "description": "Add Knative to an infrastructure for request-based autoscaling and scale to zero.",
     "short": "Knative (serverless)",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/add-ons/knative",
-    "mintlifySource": "https://inframan.mintlify.app/provision/add-ons/knative"
+    "source": "https://getinframan.online/docs/provision/add-ons/knative/"
   },
   {
     "slug": "provision/add-ons/overview",
     "title": "Add-ons",
     "description": "Install PostgreSQL, Redis, object storage, serverless and event-driven scaling, Grafana, LikeC4, a database client and the agent gateway into an infrastructure, and connect your services to them.",
     "short": "Overview",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/add-ons/overview",
-    "mintlifySource": "https://inframan.mintlify.app/provision/add-ons/overview"
+    "source": "https://getinframan.online/docs/provision/add-ons/overview/"
   },
   {
     "slug": "provision/add-ons/postgresql",
     "title": "PostgreSQL",
     "description": "Run PostgreSQL in your infrastructure with continuous backups and point-in-time restore, and connect services to it.",
     "short": "PostgreSQL",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/add-ons/postgresql",
-    "mintlifySource": "https://inframan.mintlify.app/provision/add-ons/postgresql"
+    "source": "https://getinframan.online/docs/provision/add-ons/postgresql/"
   },
   {
     "slug": "provision/add-ons/redis",
     "title": "Redis",
     "description": "Run Redis in your infrastructure and connect services to it.",
     "short": "Redis",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/add-ons/redis",
-    "mintlifySource": "https://inframan.mintlify.app/provision/add-ons/redis"
+    "source": "https://getinframan.online/docs/provision/add-ons/redis/"
   },
   {
     "slug": "provision/add-ons/storage",
     "title": "Storage",
     "description": "Create a Cloud Storage or S3 bucket in your account, and give individual services access to it without keys.",
     "short": "Storage",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/add-ons/storage",
-    "mintlifySource": "https://inframan.mintlify.app/provision/add-ons/storage"
+    "source": "https://getinframan.online/docs/provision/add-ons/storage/"
   },
   {
     "slug": "provision/cloud-accounts",
     "title": "Connect a cloud account",
     "description": "Give Inframan scoped, keyless access to a Google Cloud project or an AWS account by running one script.",
     "short": "Connect a cloud account",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/cloud-accounts",
-    "mintlifySource": "https://inframan.mintlify.app/provision/cloud-accounts"
+    "source": "https://getinframan.online/docs/provision/cloud-accounts/"
   },
   {
     "slug": "provision/cluster-access",
     "title": "Access the cluster with kubectl",
     "description": "Open a tunnel to an infrastructure's Kubernetes API with the Inframan CLI, then use kubectl, Helm, k9s or Lens as usual.",
     "short": "Access the cluster with kubectl",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/cluster-access",
-    "mintlifySource": "https://inframan.mintlify.app/provision/cluster-access"
+    "source": "https://getinframan.online/docs/provision/cluster-access/"
   },
   {
     "slug": "provision/create-infrastructure",
     "title": "Create an infrastructure",
     "description": "Every field on the create form, its default on each cloud, and what happens between clicking provision and deploying your first app.",
     "short": "Create an infrastructure",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/create-infrastructure",
-    "mintlifySource": "https://inframan.mintlify.app/provision/create-infrastructure"
+    "source": "https://getinframan.online/docs/provision/create-infrastructure/"
   },
   {
     "slug": "provision/destroy-infrastructure",
     "title": "Destroy an infrastructure",
     "description": "Remove an infrastructure and everything Inframan created for it, and clean up the identities it hands back.",
     "short": "Destroy an infrastructure",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/destroy-infrastructure",
-    "mintlifySource": "https://inframan.mintlify.app/provision/destroy-infrastructure"
+    "source": "https://getinframan.online/docs/provision/destroy-infrastructure/"
   },
   {
     "slug": "provision/landing-zone",
     "title": "What every infrastructure includes",
     "description": "The cluster, network, node pools and platform apps Inframan installs on every infrastructure, on Google Cloud and AWS.",
     "short": "What every infrastructure includes",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/landing-zone",
-    "mintlifySource": "https://inframan.mintlify.app/provision/landing-zone"
+    "source": "https://getinframan.online/docs/provision/landing-zone/"
   },
   {
     "slug": "provision/node-pools",
     "title": "Node pools",
     "description": "The node pools an infrastructure has on each cloud, production and non-production, how a service chooses one, and how to change pools after an infrastructure is created.",
     "short": "Node pools",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/node-pools",
-    "mintlifySource": "https://inframan.mintlify.app/provision/node-pools"
+    "source": "https://getinframan.online/docs/provision/node-pools/"
   },
   {
     "slug": "provision/overview",
     "title": "Provision",
     "description": "Turn a Google Cloud project or AWS account into a ready-to-deploy Kubernetes platform: cluster, network, ingress, builds and monitoring in one step.",
     "short": "Overview",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/overview",
-    "mintlifySource": "https://inframan.mintlify.app/provision/overview"
+    "source": "https://getinframan.online/docs/provision/overview/"
   },
   {
     "slug": "provision/permissions",
     "title": "Permissions reference",
     "description": "Every identity, role and API that Inframan's setup scripts create in your Google Cloud project or AWS account, and how to revoke them.",
     "short": "Permissions reference",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/provision/permissions",
-    "mintlifySource": "https://inframan.mintlify.app/provision/permissions"
+    "source": "https://getinframan.online/docs/provision/permissions/"
   },
   {
     "slug": "provision/quotas",
     "title": "Quotas",
     "description": "See what your cloud project's quotas hold back on an infrastructure, what runs meanwhile, and how to ask Google for more.",
     "short": "Quotas",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/provision/quotas"
+    "source": "https://getinframan.online/docs/provision/quotas/"
   },
   {
     "slug": "quickstart",
     "title": "Quickstart",
     "description": "Go from a cloud account to a running application on its own domain, with builds, TLS and monitoring.",
     "short": "Quickstart",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/quickstart",
-    "mintlifySource": "https://inframan.mintlify.app/quickstart"
+    "source": "https://getinframan.online/docs/quickstart/"
   },
   {
     "slug": "secure/ai-assistants",
     "title": "AI assistant access",
     "description": "How an AI assistant signs in to Inframan, what it's allowed to do, and the actions that always stay with a person.",
     "short": "AI assistant access",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/secure/ai-assistants",
-    "mintlifySource": "https://inframan.mintlify.app/secure/ai-assistants"
+    "source": "https://getinframan.online/docs/secure/ai-assistants/"
   },
   {
     "slug": "secure/data-and-audit",
     "title": "Data and audit",
     "description": "What lives in your cloud account, what Inframan keeps, and how to see who did what.",
     "short": "Data and audit",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/secure/data-and-audit",
-    "mintlifySource": "https://inframan.mintlify.app/secure/data-and-audit"
+    "source": "https://getinframan.online/docs/secure/data-and-audit/"
   },
   {
     "slug": "secure/identity-aware-proxy",
     "title": "Identity-Aware Proxy",
     "description": "Put a service, a domain or a whole infrastructure behind Google sign-in, so only the people and groups you name can reach it.",
     "short": "Identity-Aware Proxy",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/secure/identity-aware-proxy"
+    "source": "https://getinframan.online/docs/secure/identity-aware-proxy/"
   },
   {
     "slug": "secure/licensing",
     "title": "Licensing",
     "description": "Inframan's own code runs on your instance under a license. This is what a license is, how it renews, and what happens to a managed instance without one.",
     "short": "Licensing",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/secure/licensing"
+    "source": "https://getinframan.online/docs/secure/licensing/"
   },
   {
     "slug": "secure/network",
     "title": "Network security",
     "description": "Private nodes, a locked-down Kubernetes API, zero-trust networking, encryption in transit, and how Inframan reaches your cluster.",
     "short": "Network security",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/secure/network",
-    "mintlifySource": "https://inframan.mintlify.app/secure/network"
+    "source": "https://getinframan.online/docs/secure/network/"
   },
   {
     "slug": "secure/overview",
     "title": "Secure",
     "description": "How Inframan keeps your cloud, your workloads and your data safe: no stored keys, private clusters, secrets in your own secret manager, and one permission model for people and AI agents.",
     "short": "Overview",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/secure/overview",
-    "mintlifySource": "https://inframan.mintlify.app/secure/overview"
+    "source": "https://getinframan.online/docs/secure/overview/"
   },
   {
     "slug": "secure/secrets",
     "title": "Secrets",
     "description": "Where secret values are stored, how they reach your services and builds, and who can see them.",
     "short": "Secrets",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/secure/secrets",
-    "mintlifySource": "https://inframan.mintlify.app/secure/secrets"
+    "source": "https://getinframan.online/docs/secure/secrets/"
   },
   {
     "slug": "secure/service-accounts",
     "title": "Service accounts",
     "description": "Let a program sign in to Inframan as itself: a member with a Google service account and a role, and no key stored anywhere.",
     "short": "Service accounts",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/secure/service-accounts"
+    "source": "https://getinframan.online/docs/secure/service-accounts/"
   },
   {
     "slug": "secure/sign-in-and-roles",
     "title": "Sign-in and roles",
     "description": "How people sign in, what each role can do, and how to invite, change and remove members.",
     "short": "Sign-in and roles",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/secure/sign-in-and-roles",
-    "mintlifySource": "https://inframan.mintlify.app/secure/sign-in-and-roles"
+    "source": "https://getinframan.online/docs/secure/sign-in-and-roles/"
   },
   {
     "slug": "secure/vulnerabilities",
     "title": "Vulnerability scanning",
     "description": "Every release's image and repository scanned in your own cluster, release policies that refuse what you won't ship, fix pull requests, daily rescans of what runs, and signed images.",
     "short": "Vulnerability scanning",
-    "mintlify": false,
-    "source": "https://www.inframan.cloud/docs/secure/vulnerabilities"
+    "source": "https://getinframan.online/docs/secure/vulnerabilities/"
   },
   {
     "slug": "secure/workload-identity",
     "title": "Workload identity",
     "description": "Give a service its own Google Cloud or AWS identity, so it can use cloud APIs without a key file.",
     "short": "Workload identity",
-    "mintlify": true,
-    "source": "https://www.inframan.cloud/docs/secure/workload-identity",
-    "mintlifySource": "https://inframan.mintlify.app/secure/workload-identity"
+    "source": "https://getinframan.online/docs/secure/workload-identity/"
   }
 ]

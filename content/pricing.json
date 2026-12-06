@@ -4,10 +4,11 @@
     {"id": "ram", "label": "Memory", "unit": "GB RAM", "monthly": 24, "perMinute": "0.000548", "default": 4, "scale": 128}
   ],
   "features": [
-    "No fees per cluster, environment, or seat",
+    "0% markup on AWS and Google Cloud compute",
+    "Unlimited seats, clusters, and environments",
     "One-click app marketplace",
     "Optional zero-trust networking",
-    "Knative scale-to-zero for non-production",
+    "Knative scale-to-zero ($0 on idle non-prod)",
     "Karpenter and resource rightsizing",
     "Managed Prometheus, Loki, and Tempo",
     "Vulnerability scanning and fix pull requests"

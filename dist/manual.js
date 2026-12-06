@@ -67,13 +67,35 @@
     try {
       const index = await fetchIndex();
       if (current !== revision) return;
-      const terms = query.split(/\s+/);
+      const terms = query.split(/\s+/).filter(Boolean);
+      const countHits = (haystack, term) => {
+        if (!haystack || !term) return 0;
+        let count = 0;
+        let pos = 0;
+        while ((pos = haystack.indexOf(term, pos)) !== -1 && count < 4) {
+          count += 1;
+          pos += term.length;
+        }
+        return count;
+      };
       const matches = index.map(page => {
-        const title = page.title.toLowerCase();
-        const summary = [page.description, page.group, ...page.sections].join(' ').toLowerCase();
-        const score = title.includes(query) ? 6 : 0;
-        const ranked = terms.map(term => title.includes(term) ? 4 : summary.includes(term) ? 1 : 0);
-        return {page, score: ranked.every(Boolean) ? score + ranked.reduce((a, b) => a + b, 0) : 0};
+        const title = (page.title || '').toLowerCase();
+        const sections = (page.sections || []).join(' ').toLowerCase();
+        const description = (page.description || '').toLowerCase();
+        const group = (page.group || '').toLowerCase();
+        const body = (page.body || '').toLowerCase();
+        const combined = `${sections} ${description} ${body}`;
+        const phraseBonus = (title.includes(query) ? 12 : 0) + (sections.includes(query) ? 6 : 0) + (description.includes(query) ? 3 : 0);
+        const ranked = terms.map(term => {
+          let pts = 0;
+          if (title.includes(term)) pts += 8;
+          if (sections.includes(term)) pts += 5;
+          if (description.includes(term)) pts += 3;
+          if (group.includes(term)) pts += 2;
+          if (body.includes(term)) pts += 1;
+          return pts ? pts + countHits(combined, term) : 0;
+        });
+        return {page, score: ranked.every(Boolean) ? phraseBonus + ranked.reduce((a, b) => a + b, 0) : 0};
       }).filter(item => item.score).sort((a, b) => b.score - a.score || a.page.title.localeCompare(b.page.title));
       list.replaceChildren(...matches.slice(0, 8).map(match => renderResult(match.page)));
       list.hidden = !matches.length;

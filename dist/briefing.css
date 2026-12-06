@@ -3,7 +3,7 @@
 .briefing {
   --briefing-bg: #18121f;
   --briefing-panel: #22192b;
-  --briefing-border: #46635f;
+  --briefing-border: #5a7e79;
   --briefing-copy: #e0d4e6;
   background-color: var(--briefing-bg);
   background-image:
@@ -58,7 +58,7 @@
 .briefing-section > h1,
 .briefing-section > h2 {
   max-width: 25ch;
-  color: var(--ivory);
+  color: var(--ink-primary, #FFFFFF);
   font-family: var(--mono);
   text-wrap: balance;
 }
@@ -97,7 +97,7 @@
 .briefing .briefing-calendar { margin-top: 20px; padding: 0; min-height: 0; }
 .briefing .booking-shell { border-color: var(--briefing-border); border-radius: 0; background: var(--briefing-bg); }
 .briefing .booking-host { background: var(--briefing-panel); }
-.briefing .booking-host h3 { color: var(--ivory); font-size: 1.3rem; font-family: var(--mono); }
+.briefing .booking-host h3 { color: var(--ink-primary, #FFFFFF); font-size: 1.3rem; font-family: var(--mono); }
 .briefing .calendar-day,
 .briefing .time-slot,
 .briefing .booking-main .btn { border-radius: 0; }

@@ -41,19 +41,19 @@
   "sources": [
     [
       "Inframan platform overview",
-      "https://inframan.cloud/"
+      "https://getinframan.online/platform/"
     ],
     [
       "How the Inframan control plane works",
-      "https://inframan.mintlify.site/get-started/how-it-works"
+      "https://getinframan.online/docs/get-started/how-it-works/"
     ],
     [
       "Connecting an AWS account or Google Cloud project",
-      "https://inframan.mintlify.site/provision/cloud-accounts"
+      "https://getinframan.online/docs/provision/cloud-accounts/"
     ],
     [
       "Revision health, traffic modes and rollback",
-      "https://inframan.mintlify.site/deploy/revisions"
+      "https://getinframan.online/docs/deploy/revisions/"
     ]
   ],
   "product": "/book-a-demo/",

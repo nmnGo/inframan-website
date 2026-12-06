@@ -213,3 +213,53 @@
   .pricing-enterprise { flex-direction: column; align-items: start; }
   .pricing-enterprise .btn { max-width: 100%; }
 }
+
+.pricing-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.pricing-preset {
+  min-height: var(--control-height);
+  padding: 8px 14px;
+  font-size: .875rem;
+  white-space: normal;
+  text-align: left;
+  max-width: 100%;
+}
+.pricing-preset[aria-pressed="true"] {
+  background: var(--action-bg);
+  color: var(--action-text);
+  border-color: var(--action-bg);
+}
+.pricing-preset:hover:not([aria-pressed="true"]) {
+  border-color: var(--accent);
+}
+.pricing-enterprise.pricing-gpu {
+  margin-top: 24px;
+}
+.pricing-roi {
+  margin-block: clamp(32px, 5vw, 56px);
+}
+.pricing-roi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+}
+.pricing-roi-card {
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--wash), var(--surface);
+  box-shadow: var(--lift);
+}
+.pricing-roi-card h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.pricing-roi-card p {
+  margin-top: 8px;
+  color: var(--muted);
+  line-height: 1.65;
+}

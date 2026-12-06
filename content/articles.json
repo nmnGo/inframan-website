@@ -37,7 +37,7 @@
     "sources": [
       [
         "Inframan: cloud-account connection and access",
-        "https://inframan.mintlify.app/provision/cloud-accounts"
+        "https://getinframan.online/docs/provision/cloud-accounts/"
       ]
     ],
     "related": [
@@ -188,7 +188,7 @@
     "sources": [
       [
         "Inframan: connect a cloud account",
-        "https://inframan.mintlify.app/provision/cloud-accounts"
+        "https://getinframan.online/docs/provision/cloud-accounts/"
       ],
       [
         "Kubernetes: liveness, readiness, and startup probes",

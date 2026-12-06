@@ -28,6 +28,7 @@ class Page(HTMLParser):
         self.meta = {}
         self.ids = []
         self.h1_count = 0
+        self.headings = []
         self.links = []
         self.assets = []
         self.images = []
@@ -46,6 +47,8 @@ class Page(HTMLParser):
             self.in_title = True
         if tag == 'h1':
             self.h1_count += 1
+        if re.fullmatch(r'h[1-6]', tag):
+            self.headings.append(int(tag[1]))
         if tag == 'meta' and (key := attrs.get('name') or attrs.get('property')):
             if key in self.meta:
                 raise ValueError(f'{self.path}: duplicate {key} metadata')
@@ -130,6 +133,12 @@ def main():
         name = str(page.path.relative_to(PUBLIC))
         if page.indexable and page.h1_count != 1:
             errors.append(f'{name}: expected one H1, found {page.h1_count}')
+        prev_heading = 0
+        for level in page.headings:
+            if prev_heading and level > prev_heading + 1:
+                errors.append(f'{name}: skipped heading level h{prev_heading} -> h{level}')
+                break
+            prev_heading = level
         if len(page.ids) != len(set(page.ids)):
             errors.append(f'{name}: duplicate element IDs')
         if not page.title.strip():

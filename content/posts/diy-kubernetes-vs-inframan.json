@@ -39,7 +39,7 @@
   ],
   "product": "/book-a-demo/",
   "productLabel": "Walk through one service with Inframan",
-  "productCopy": "Bring one service and its current deploy path. We’ll map who owns each step, walk through a stalled rollout, and decide whether your team would save enough work to justify a pilot.",
+  "productCopy": "Bring one service and its current deploy path. We’ll map who owns each step, walk through a stalled rollout, and decide if your team would save enough work to justify a pilot.",
   "related": [
     "how-inframan-works",
     "does-a-small-team-need-kubernetes",

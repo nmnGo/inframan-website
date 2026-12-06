@@ -1,0 +1,47 @@
+<section class="section product-intro" aria-labelledby="changelog-title">
+  <p class="kicker mono">PLATFORM CHANGELOG · SHIPPED CAPABILITIES</p>
+  <h1 id="changelog-title">What is live <em>in Inframan today.</em></h1>
+  <p>A summary of shipped infrastructure, CI/CD, observability, scaling, and agent workflows documented in the Inframan manual.</p>
+  <div class="product-actions">
+    <a class="btn primary" href="/docs/">Browse full documentation</a>
+    <a class="btn" href="/roadmap/">See upcoming roadmap</a>
+  </div>
+</section>
+
+<section class="section section-edge">
+  <div class="section-intro">
+    <h2>Shipped platform milestones</h2>
+  </div>
+  <div class="catalog-cards roadmap-cards">
+    <article class="catalog-card">
+      <div class="catalog-meta"><span class="catalog-tag">Provision</span><span>AWS &amp; Google Cloud</span></div>
+      <h3>Keyless AWS EKS and Google Cloud GKE provisioning</h3>
+      <p>Connect AWS via OIDC role trust or Google Cloud via service-account impersonation in Cloud Shell. Provision private clusters with static outbound egress IP (<code>INFRAMAN_EGRESS_IP</code>), container registries (Amazon ECR / Artifact Registry), and Karpenter or GKE Spot node placement.</p>
+    </article>
+    <article class="catalog-card">
+      <div class="catalog-meta"><span class="catalog-tag">Deploy</span><span>CI/CD &amp; Traffic</span></div>
+      <h3>PR-driven releases, BuildKit secrets, and canary splits</h3>
+      <p>GitHub App integration generates <code>inframan.yaml</code> pull requests, skips unchanged services via <code>watch_paths</code>, mounts build secrets with BuildKit or runs Cloud Native Buildpacks on GCP builder machines, issues Let’s Encrypt TLS via cert-manager, and supports canary splits and one-step rollbacks.</p>
+    </article>
+    <article class="catalog-card">
+      <div class="catalog-meta"><span class="catalog-tag">Secure</span><span>Supply Chain &amp; Mesh</span></div>
+      <h3>Trivy scanning, KMS signing, and optional zero-trust</h3>
+      <p>In-cluster Trivy scanning checks images and repositories on every release and daily rescans, enforces release policies, and signs images with cloud KMS. Eligible Google Cloud clusters support optional network policies, permissive Istio mTLS, and Identity-Aware Proxy.</p>
+    </article>
+    <article class="catalog-card">
+      <div class="catalog-meta"><span class="catalog-tag">Monitor</span><span>LTP &amp; Self-Healing</span></div>
+      <h3>Pre-wired observability and deterministic remediation</h3>
+      <p>Prometheus (with Thanos Querier), AlertManager, Loki, Tempo, and Alloy run inside your cluster. Event-driven watchers diagnose OOM kills, CPU throttling, and stalled pods on platform components, size fixes from observed container usage within node room, and escalate repeated episodes.</p>
+    </article>
+    <article class="catalog-card">
+      <div class="catalog-meta"><span class="catalog-tag">Optimize</span><span>Cost &amp; Scaling</span></div>
+      <h3>Knative scale-to-zero, KEDA, and sleep schedules</h3>
+      <p>Eligible non-production web services scale to zero pods on idle and accrue $0 in Inframan fees while stopped. Production workloads stay warm on HPA or KEDA event scalers, alongside business-hour sleep schedules and GCP right-sizing pull requests.</p>
+    </article>
+    <article class="catalog-card">
+      <div class="catalog-meta"><span class="catalog-tag">Agents &amp; CLI</span><span>MCP &amp; Go SDK</span></div>
+      <h3>Agent-native MCP server, CLI tunnel, and inframan-go</h3>
+      <p>Connect Claude Code, Claude, or Cursor over OAuth HTTP MCP with the <code>inframan://instructions</code> playbook and user-scoped RBAC. Destructive actions, secret values, and node pool edits stay human-only in the console. Includes the <code>inframan</code> CLI tunnel and Apache-2.0 Go SDK.</p>
+    </article>
+  </div>
+</section>

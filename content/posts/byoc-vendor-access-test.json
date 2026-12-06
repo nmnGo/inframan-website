@@ -25,7 +25,7 @@
     {
       "id": "rehearse-disconnect",
       "title": "What should still work after you revoke access?",
-      "html": "<p>Have your cloud administrator revoke access in that sandbox. Check whether the running app still serves requests, whether your team can read its logs, whether it can restore a backup, and whether it can ship another release. Each operation can have a different dependency on the vendor.</p><p>A test API might stay healthy and your team might retain its data while new Git deployments stop. Record who owns the replacement deployment path and how long it took to verify. If the vendor supports reauthorization, test it before closing the sandbox.</p>"
+      "html": "<p>Have your cloud administrator revoke access in that sandbox. Check if the running app still serves requests, if your team can read its logs, if it can restore a backup, and if it can ship another release. Each operation can have a different dependency on the vendor.</p><p>A test API might stay healthy and your team might retain its data while new Git deployments stop. Record who owns the replacement deployment path and how long it took to verify. If the vendor supports reauthorization, test it before closing the sandbox.</p>"
     }
   ],
   "sources": [
@@ -43,7 +43,7 @@
     ],
     [
       "Inframan cloud account connection documentation",
-      "https://inframan.mintlify.site/provision/cloud-accounts"
+      "https://getinframan.online/docs/provision/cloud-accounts/"
     ]
   ],
   "product": "/book-a-demo/",

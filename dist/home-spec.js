@@ -7,7 +7,18 @@
     let timer;
     cli.addEventListener('click', async () => {
       clearTimeout(timer);
-      try { await navigator.clipboard.writeText(cli.dataset.copyCli); } catch {}
+      try {
+        await navigator.clipboard.writeText(cli.dataset.copyCli);
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = cli.dataset.copyCli;
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;opacity:0';
+        document.body.append(area);
+        area.select();
+        try { document.execCommand('copy'); } catch {}
+        area.remove();
+      }
       cli.dataset.copied = 'true';
       if (tag) tag.textContent = 'Copied ✓';
       timer = setTimeout(() => {
@@ -59,8 +70,10 @@
   /* Stateful Mockup Buttons (Band 2, Band 4, Band 5, Band 6) */
   document.querySelectorAll('[data-toggle-state]').forEach((btn) => {
     const original = btn.textContent;
+    btn.setAttribute('aria-pressed', 'false');
     btn.addEventListener('click', () => {
       const active = btn.classList.toggle('confirmed');
+      btn.setAttribute('aria-pressed', String(active));
       btn.textContent = active ? btn.dataset.toggleState : original;
     });
   });
@@ -69,8 +82,10 @@
   if (triageBtn) {
     const approvalLine = document.getElementById('triage-approval-line');
     const resolvedMsg = document.getElementById('triage-resolved-msg');
+    triageBtn.setAttribute('aria-pressed', 'false');
     triageBtn.addEventListener('click', () => {
       const active = triageBtn.classList.toggle('confirmed');
+      triageBtn.setAttribute('aria-pressed', String(active));
       triageBtn.textContent = active ? '✓ Rollback Approved (#417)' : 'Approve Rollback';
       if (approvalLine) approvalLine.style.opacity = active ? '1' : '0.78';
       if (resolvedMsg) resolvedMsg.style.borderColor = active ? 'var(--sem-success-border)' : 'var(--border-l2)';

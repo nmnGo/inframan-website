@@ -14,7 +14,7 @@
     {
       "id": "why-move",
       "title": "Keep what worked about Heroku",
-      "html": "<p>Heroku gave teams a release workflow they could put in a README. If you’re moving because you want the resources and bill in your own cloud account, see whether you can keep that simplicity. For each bring-your-own-cloud PaaS, ask where the build runs and where the images and logs live.</p>"
+      "html": "<p>Heroku gave teams a release workflow they could put in a README. If you’re moving because you want the resources and bill in your own cloud account, test if you can keep that simplicity. For each bring-your-own-cloud PaaS, ask where the build runs and where the images and logs live.</p>"
     },
     {
       "id": "run-one-deploy",

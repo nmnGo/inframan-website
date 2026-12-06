@@ -54,13 +54,13 @@
       <div id="meeting-summary" class="meeting-summary"></div>
       <form id="meeting-form">
         <div class="form-pair">
-          <label>Your name<input name="name" id="booking-name" autocomplete="name" required maxlength="80" placeholder="Your name"></label>
-          <label>Work email<input name="email" type="email" autocomplete="email" required maxlength="160" placeholder="you@company.com"></label>
+          <label for="booking-name">Your name<input name="name" id="booking-name" autocomplete="name" required maxlength="80" placeholder="Your name"></label>
+          <label for="booking-email">Work email<input name="email" id="booking-email" type="email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" required maxlength="160" placeholder="you@company.com"></label>
         </div>
         <div class="form-pair">
-          <label>Company<input name="company" autocomplete="organization" required maxlength="100" placeholder="Company name"></label>
-          <label>Current cloud
-            <select name="cloud">
+          <label for="booking-company">Company<input name="company" id="booking-company" autocomplete="organization" required maxlength="100" placeholder="Company name"></label>
+          <label for="booking-cloud">Current cloud
+            <select name="cloud" id="booking-cloud">
               <option value="Not specified">Select (optional)</option>
               <option value="AWS">AWS</option>
               <option value="Google Cloud">Google Cloud</option>
@@ -69,8 +69,8 @@
             </select>
           </label>
         </div>
-        <label>What would you like to automate? <span class="optional">(optional)</span>
-          <textarea name="notes" rows="3" maxlength="1200" placeholder="Deployments, infrastructure setup, scaling…"></textarea>
+        <label for="booking-notes">What would you like to automate? <span class="optional">(optional)</span>
+          <textarea name="notes" id="booking-notes" rows="3" maxlength="1200" placeholder="Deployments, infrastructure setup, scaling…"></textarea>
         </label>
         <button type="submit" class="btn primary booking-submit">Continue in Google Calendar</button>
         <button type="button" id="email-request" class="email-request">Prepare an email request</button>

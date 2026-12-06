@@ -1,13 +1,13 @@
   <section class="pricing-intro" aria-labelledby="pricing-title">
-    <h1 id="pricing-title">Pay for <em>what you run.</em></h1>
-    <p>Metered vCPU and RAM pricing for workloads in your AWS or Google Cloud account. Estimate your Inframan fee below.</p>
+    <h1 id="pricing-title">Pay for software, <em>not cloud markups.</em></h1>
+    <p>0% compute markup on your AWS or Google Cloud bill. Metered vCPU and RAM pricing ($200.00/mo baseline for 2 vCPU / 4 GB RAM) for active in-cluster managed workloads.</p>
   </section>
   <section class="pricing-plan" aria-labelledby="plan-title">
     <div class="pricing-rates">
       <h2 id="plan-title">Standard metered plan</h2>
       <dl class="pricing-rate-list"><!-- PRICING_RATES --></dl>
-      <p>Usage is prorated to the minute. Your cloud provider bills infrastructure separately.</p>
-      <p class="pricing-cloud-context">Your AWS or Google Cloud account keeps its own rates and eligible credits. There is no separate fee per seat, cluster, or environment.</p>
+      <p>Usage is prorated to the minute. Your cloud provider bills compute, storage, and networking directly with 0% markup from Inframan.</p>
+      <p class="pricing-cloud-context">Your AWS or Google Cloud account keeps its own rates and eligible startup credits. Unlimited seats, clusters, and environments — compare against a $60K+/year DevOps hire or 40–60% hosted PaaS markups. Self-serve console uses Sign in with Google today.</p>
     </div>
     <div class="pricing-included">
       <h3>Included with Inframan</h3>
@@ -20,7 +20,12 @@
   </section>
   <section class="pricing-estimator" id="calculator" aria-labelledby="calculator-title">
     <h2 id="calculator-title">Estimate your monthly cost</h2>
-    <p>Enter the average resources requested by your apps, add-ons, and Inframan-managed services in your clusters.</p>
+    <p>Enter the average resources requested by your apps, add-ons, and Inframan-managed platform services, or pick an illustrative team preset below.</p>
+    <div class="pricing-presets" role="group" aria-label="Illustrative team size presets">
+      <button type="button" class="btn pricing-preset" data-vcpu="2" data-ram="4" aria-pressed="true">Baseline (2 vCPU / 4 GB) · $200/mo</button>
+      <button type="button" class="btn pricing-preset" data-vcpu="8" data-ram="16" aria-pressed="false">Seed [Illustrative] (8 vCPU / 16 GB) · $800/mo</button>
+      <button type="button" class="btn pricing-preset" data-vcpu="16" data-ram="32" aria-pressed="false">Series A [Illustrative] (16 vCPU / 32 GB) · $1,600/mo</button>
+    </div>
     <div class="pricing-calculator">
       <fieldset class="pricing-fields" id="pricing-inputs" disabled>
         <legend class="pricing-visually-hidden">Average monthly resource requests</legend>
@@ -32,15 +37,22 @@
           <output id="pricing-total" aria-labelledby="estimate-label"><!-- PRICING_TOTAL --></output>
           <span>USD / month</span>
         </div>
-        <p id="pricing-help">AWS or Google Cloud charges are separate.</p>
+        <p id="pricing-help">AWS or Google Cloud charges are separate (0% compute markup).</p>
       </div>
     </div>
     <aside class="pricing-cost-context">
       <h3>How your total is calculated</h3>
-      <p>Your cloud bill covers machines, storage and networking. The Inframan fee covers requested CPU and RAM for your applications, installed add-ons and managed platform services.</p>
-      <p>When an eligible non-production service scales to zero, that service accrues $0 in Inframan resource fees while it has no pods. Other running workloads and cloud resources continue to be billed.</p>
+      <p><strong>Metered:</strong> CPU and memory requested by your applications, installed add-ons (such as PostgreSQL and Redis), and in-cluster platform services (ingress gateway, CI/CD, and monitoring stack).</p>
+      <p><strong>Excluded ($0 Inframan fee):</strong> The Inframan control plane, platform workers, ephemeral builder machines, cloud-provider system pods such as Kubernetes DNS, and eligible non-production Knative services while scaled to zero pods.</p>
     </aside>
     <noscript><p>The calculator requires JavaScript. Multiply your average vCPU and RAM requests by the monthly rates above to estimate your fee.</p></noscript>
+  </section>
+  <section class="pricing-enterprise pricing-gpu" aria-labelledby="gpu-title">
+    <div>
+      <h2 id="gpu-title">GPU &amp; AI model workloads</h2>
+      <p>Run GPU nodes inside your own AWS or Google Cloud account with 0% compute markup on cloud infrastructure. Book a walkthrough for a custom management quote.</p>
+    </div>
+    <a class="btn" href="/book-a-demo/?intent=gpu">Request GPU quote</a>
   </section>
   <section class="pricing-enterprise" aria-labelledby="enterprise-title">
     <div>

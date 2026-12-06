@@ -180,6 +180,9 @@
     <loc>https://getinframan.online/book-a-demo/</loc>
   </url>
   <url>
+    <loc>https://getinframan.online/changelog/</loc>
+  </url>
+  <url>
     <loc>https://getinframan.online/cloud-automation/</loc>
   </url>
   <url>
@@ -462,9 +465,15 @@
     <loc>https://getinframan.online/pricing/</loc>
   </url>
   <url>
+    <loc>https://getinframan.online/privacy/</loc>
+  </url>
+  <url>
     <loc>https://getinframan.online/roadmap/</loc>
   </url>
   <url>
     <loc>https://getinframan.online/security/</loc>
+  </url>
+  <url>
+    <loc>https://getinframan.online/terms/</loc>
   </url>
 </urlset>

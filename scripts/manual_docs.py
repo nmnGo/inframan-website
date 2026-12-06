@@ -139,6 +139,21 @@ def headings(body):
     return links
 
 
+def all_headings(body):
+    found = []
+    for label in re.findall(r'<h[23][^>]*>(.*?)</h[23]>', body, re.S):
+        text = re.sub(r'\s+', ' ', unescape(re.sub(r'<[^>]+>', ' ', label))).strip()
+        if text:
+            found.append(text)
+    return found
+
+
+def clean_body_text(body):
+    stripped = re.sub(r'<details class="manual-source-diagram">.*?</details>', ' ', body, flags=re.S)
+    stripped = re.sub(r'<[^>]+>', ' ', stripped)
+    return re.sub(r'\s+', ' ', unescape(stripped)).strip()
+
+
 def screenshot_media(body, sources):
     def attrs(match):
         origin, encoded_name = match.groups()
@@ -149,7 +164,7 @@ def screenshot_media(body, sources):
         sizes = '(max-width: 850px) calc(100vw - 54px), '
         sizes += '520px' if shape == 'portrait' else '(max-width: 1280px) calc(100vw - 330px), 880px'
         return (f'<figure class="manual-screenshot" data-capture="{shape}">'
-                f'<a href="{origin}" target="_blank" rel="noopener">'
+                f'<a href="{variants[-1][1]}" target="_blank" rel="noopener">'
                 f'<img src="{variants[-1][1]}" srcset="{options}" sizes="{sizes}" '
                 f'width="{width}" height="{height}"')
 
@@ -197,8 +212,9 @@ def render_manual(root, head, footer, write):
                       'Follow a change from GitHub into Kubernetes and experiment with traffic, release health and rollback.',
                       [('/docs/', 'Docs'), (guide_path, 'Deployment walkthrough')])
     guide_assets = '<link rel="stylesheet" href="/visual-docs.css"><script src="/visual-docs.js" defer></script>'
+    guide_html = (root / 'content/visual-docs.html').read_text()
     write(guide_path, guide_head.replace('</head>', guide_assets + '</head>')
-          + (root / 'content/visual-docs.html').read_text() + footer() + '</body></html>')
+          + guide_html + footer() + '</body></html>')
 
     search_index = []
     for entry in entries:
@@ -213,9 +229,7 @@ def render_manual(root, head, footer, write):
         )
         primary = screenshot_media((reference / (slug + '.html')).read_text(), screenshots)
         primary = primary.replace('href="/docs/index/"', 'href="/docs/"')
-        source_links = f'<a href="{esc(entry["source"])}">Product documentation</a>'
-        if entry.get('mintlifySource'):
-            source_links += f' <a href="{esc(entry["mintlifySource"])}">Mintlify reference</a>'
+        source_links = '<a href="/docs/">Documentation index</a> <a href="/how-to-connect/">Deployment quickstart</a>'
         sections = headings(primary)
         toc = '<nav class="manual-toc" aria-label="On this page"><p>On this page</p><ul>' + ''.join(sections) + '</ul></nav>' if sections and not home else ''
         if home:
@@ -241,10 +255,25 @@ def render_manual(root, head, footer, write):
                          entry['description'], crumbs)
         write(path, page_head.replace('</head>', assets + '</head>') + layout + footer() + '</body></html>')
         search_index.append({
-            'title': title, 'path': path, 'description': entry['description'],
+            'title': title,
+            'path': path,
+            'description': entry['description'],
             'group': GROUPS[group][0],
-            'sections': [unescape(re.sub(r'<[^>]+>', '', item)) for item in sections],
+            'sections': all_headings(primary),
+            'body': clean_body_text(primary),
         })
-    search_index.append({'title':'Deployment walkthrough', 'path':guide_path, 'description':'Interactive release health and traffic examples.', 'group':'Deploy', 'sections':[]})
+    walkthrough_keywords = (
+        'deployment walkthrough github push revision canary traffic split rollback '
+        'readiness health check buildkit buildpacks eks gke kubernetes registry '
+        'istio prometheus loki tempo alert cloud boundary'
+    )
+    search_index.append({
+        'title': 'Deployment walkthrough',
+        'path': guide_path,
+        'description': 'Interactive release health and traffic examples.',
+        'group': 'Deploy',
+        'sections': all_headings(guide_html),
+        'body': clean_body_text(guide_html) + ' ' + walkthrough_keywords,
+    })
     (root / 'dist/docs/search-index.json').write_text(json.dumps(search_index, ensure_ascii=False, separators=(',', ':')) + '\n')
     return [route(entry['slug']) for entry in entries] + [guide_path]

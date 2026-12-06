@@ -1,0 +1,54 @@
+<section class="section product-intro" aria-labelledby="privacy-title">
+  <p class="kicker mono">PRIVACY POLICY · INFRAMAN PRIVATE LIMITED</p>
+  <h1 id="privacy-title">Where your data lives <em>and what Inframan keeps.</em></h1>
+  <p>Inframan Private Limited operates the Inframan platform from Singasandra, Bengaluru, Karnataka, India. Workloads, secrets, images, and monitoring stores stay inside your connected AWS or Google Cloud account.</p>
+  <div class="product-actions">
+    <a class="btn primary" href="/docs/secure/data-and-audit/">Read data &amp; audit reference</a>
+    <a class="btn" href="/security/">Review security &amp; access</a>
+  </div>
+</section>
+
+<section class="section section-edge">
+  <div class="content-intro">
+    <h2>What stays in your AWS or Google Cloud account</h2>
+    <div class="editorial-copy">
+      <p>Your cloud account holds the runtime infrastructure and operational data created by your services:</p>
+      <ul>
+        <li>Kubernetes clusters (Amazon EKS or Google Kubernetes Engine) and every workload pod running on them.</li>
+        <li>Add-on PostgreSQL databases, Redis caches, object storage buckets, and automated PostgreSQL backups.</li>
+        <li>Container images in your own registry (Amazon ECR or Google Artifact Registry).</li>
+        <li>Secret values in your cloud provider’s secret manager, and each infrastructure’s monitoring certificate authority.</li>
+        <li>Application metrics, logs, and traces stored in Prometheus, Loki, and Tempo inside your cluster.</li>
+        <li>Terraform state stored in an object bucket inside your own account.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section-edge">
+  <div class="content-intro">
+    <h2>What the Inframan control plane stores</h2>
+    <div class="editorial-copy">
+      <p>To coordinate deployments, role checks, and platform workflows, the control plane stores configuration and operational metadata:</p>
+      <ul>
+        <li>Application, service, and pipeline definitions and deployment settings.</li>
+        <li>Build logs, release logs, and deployment activity records.</li>
+        <li>Agent conversations (retained for 30 days) and agent run records (retained for 90 days).</li>
+        <li>Plain environment variables and env group values, encrypted at rest using AES-256-GCM.</li>
+        <li>Credentials for your connected GitHub App.</li>
+      </ul>
+      <p>With a hosted control plane, this metadata lives in Inframan-operated infrastructure. When you run the control plane on a virtual machine in your own Google Cloud project, the database lives in your project and backs up continuously to a bucket in your project (archived at least every 60 seconds, with daily base backups kept for 7 days).</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-edge">
+  <div class="content-intro">
+    <h2>Audit trails, website telemetry, and contact</h2>
+    <div class="editorial-copy">
+      <p>Every action Inframan executes in your cloud runs through the AWS IAM role or Google service account you created, leaving native records in AWS CloudTrail (with <code>inframan-&lt;inst8&gt;-&lt;purpose&gt;</code> sessions) or Google Cloud Audit Logs. Deleting that cloud identity revokes Inframan’s access immediately.</p>
+      <p>This static website (<code>getinframan.online</code>) loads Google Tag Manager (<code>GTM-KHB7TK94</code>) to measure aggregate traffic. The <a href="/book-a-demo/">demo booking form</a> formats your submitted details directly in your browser to launch Google Calendar or an email draft to <a href="mailto:naman@inframan.cloud">naman@inframan.cloud</a>; no background server captures form fields on this site.</p>
+      <p>For data access, deletion requests, or privacy questions, contact <a href="mailto:naman@inframan.cloud">naman@inframan.cloud</a>.</p>
+    </div>
+  </div>
+</section>

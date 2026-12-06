@@ -25,7 +25,7 @@
     {
       "id": "run-a-pilot",
       "title": "Time the migration as well as the workload",
-      "html": "<p>Deploy a stateless service or a worker with test data. Set up identity, networking, and logs. Time the work, including a rollback rehearsal, and put that alongside the bill estimate. Then ask whether you’d still choose that cloud if the credits ended tomorrow.</p>"
+      "html": "<p>Deploy a stateless service or a worker with test data. Set up identity, networking, and logs. Time the work, including a rollback rehearsal, and put that alongside the bill estimate. Then ask if you’d still choose that cloud if the credits ended tomorrow.</p>"
     }
   ],
   "sources": [

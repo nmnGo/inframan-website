@@ -3,6 +3,30 @@
   const host = 'naman@inframan.cloud';
   const byId = id => document.getElementById(id);
   const calendarZone = 'Asia/Kolkata';
+  const zoneSelect = byId('booking-zone');
+  const zoneAliases = { 'Asia/Calcutta': 'Asia/Kolkata' };
+  function detectVisitorZone() {
+    try {
+      const raw = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (!raw) return null;
+      const tz = zoneAliases[raw] || raw;
+      new Intl.DateTimeFormat('en-GB', { timeZone: tz }).format(new Date());
+      return tz;
+    } catch {
+      return null;
+    }
+  }
+  const detectedZone = detectVisitorZone();
+  if (zoneSelect && detectedZone) {
+    const existing = [...zoneSelect.options].find(opt => opt.value === detectedZone);
+    if (!existing) {
+      const option = document.createElement('option');
+      option.value = detectedZone;
+      option.textContent = `${detectedZone.replace(/_/g, ' ')} (Local time)`;
+      zoneSelect.prepend(option);
+    }
+    zoneSelect.value = detectedZone;
+  }
   const dateKeyFormatter = timeZone => new Intl.DateTimeFormat('en-GB', {
     timeZone, year: 'numeric', month: '2-digit', day: '2-digit'
   });
@@ -64,10 +88,24 @@
     byId('next-month').disabled = monthKey(displayMonth) >= lastDay.slice(0, 7);
   }
   function renderTimes() {
-    byId('selected-date-label').textContent = labelDate(selectedDay);
+    const timeZone = zoneSelect ? zoneSelect.value : calendarZone;
+    const sameAsHost = timeZone === calendarZone || timeZone === 'Asia/Calcutta';
+    byId('selected-date-label').textContent = sameAsHost
+      ? labelDate(selectedDay)
+      : `${labelDate(selectedDay)} (IST)`;
+    const timePanelNote = document.querySelector('.time-panel > p');
+    if (timePanelNote) {
+      if (sameAsHost) {
+        timePanelNote.textContent = '10:00 am–5:30 pm IST · subject to confirmation';
+      } else {
+        const shortZone = new Intl.DateTimeFormat('en-GB', {
+          timeZone, timeZoneName: 'short'
+        }).formatToParts(new Date(`${selectedDay}T12:00:00+05:30`)).find(part => part.type === 'timeZoneName')?.value || timeZone.replace(/_/g, ' ');
+        timePanelNote.textContent = `Host hours: 10:00 am–5:30 pm IST · shown in ${shortZone} · subject to confirmation`;
+      }
+    }
     const options = byId('time-options');
     options.replaceChildren();
-    const timeZone = byId('booking-zone').value;
     const localDate = dateKeyFormatter(timeZone);
     const timeLabel = new Intl.DateTimeFormat('en-GB', {
       hour: '2-digit', minute: '2-digit', hour12: true, timeZone
@@ -103,17 +141,20 @@
       options.append(button);
     }
     if (!options.children.length) {
-      const note = document.createElement('p'); note.className = 'no-times'; note.textContent = 'Please choose another date.'; options.append(note);
+      const note = document.createElement('p');
+      note.className = 'no-times';
+      note.textContent = 'Please choose another date.';
+      options.append(note);
     }
     byId('continue-booking').disabled = !selectedStart;
   }
   function changeMonth(delta) { displayMonth.setUTCMonth(displayMonth.getUTCMonth() + delta); renderCalendar(); }
   byId('prev-month').addEventListener('click', () => changeMonth(-1));
   byId('next-month').addEventListener('click', () => changeMonth(1));
-  byId('booking-zone').addEventListener('change', renderTimes);
+  zoneSelect?.addEventListener('change', renderTimes);
   byId('continue-booking').addEventListener('click', () => {
     if (!selectedStart) return;
-    const zone = byId('booking-zone').value;
+    const zone = zoneSelect ? zoneSelect.value : calendarZone;
     byId('meeting-summary').textContent = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeStyle: 'short', timeZone: zone }).format(selectedStart) + ` · ${zone} · 30 min`;
     byId('booking-picker').hidden = true;
     byId('booking-details').hidden = false;
@@ -126,32 +167,100 @@
   function getRequest() {
     if (!form.reportValidity() || !selectedStart) return null;
     if (selectedStart <= new Date()) {
-      byId('booking-status').textContent = 'That time has passed. Please choose another time.'; return null;
+      byId('booking-status').textContent = 'That time has passed. Please choose another time.';
+      return null;
     }
     const data = new FormData(form);
     const name = String(data.get('name')).trim(), company = String(data.get('company')).trim();
-    if (!name || !company) { byId('booking-status').textContent = 'Please add your name and company.'; return null; }
+    if (!name || !company) {
+      byId('booking-status').textContent = 'Please add your name and company.';
+      return null;
+    }
     const title = `Inframan demo · ${company}`;
-    const details = [`Meeting request — awaiting confirmation from Naman.`, '', `Name: ${name}`, `Work email: ${String(data.get('email')).trim()}`, `Company: ${company}`, `Cloud: ${data.get('cloud')}`, '', `What we would like to discuss:`, String(data.get('notes') || 'DevOps automation and our current infrastructure.'), '', `Please confirm the time and share a video call link.`, `Contact: ${host}`].join('\n');
+    const details = [
+      `Meeting request — awaiting confirmation from Naman.`,
+      '',
+      `Name: ${name}`,
+      `Work email: ${String(data.get('email')).trim()}`,
+      `Company: ${company}`,
+      `Cloud: ${data.get('cloud')}`,
+      '',
+      `What we would like to discuss:`,
+      String(data.get('notes') || 'DevOps automation and our current infrastructure.'),
+      '',
+      `Please confirm the time and share a video call link.`,
+      `Contact: ${host}`
+    ].join('\n');
     const end = new Date(selectedStart.getTime() + 30 * 60000);
     return { title, details, start: selectedStart, end };
+  }
+  function buildMailtoUrl(request) {
+    const zone = zoneSelect ? zoneSelect.value : calendarZone;
+    const visitorPreferred = new Intl.DateTimeFormat('en-GB', {
+      dateStyle: 'full', timeStyle: 'short', timeZone: zone
+    }).format(request.start);
+    const istPreferred = new Intl.DateTimeFormat('en-GB', {
+      dateStyle: 'full', timeStyle: 'short', timeZone: calendarZone
+    }).format(request.start);
+    const sameAsHost = zone === calendarZone || zone === 'Asia/Calcutta';
+    const timeLines = sameAsHost
+      ? `Preferred time: ${istPreferred} (${zone})`
+      : `Preferred time: ${visitorPreferred} (${zone})\nHost time: ${istPreferred} (IST)`;
+    return `mailto:${host}?` + new URLSearchParams({
+      subject: request.title,
+      body: `${request.details}\n\n${timeLines}\nDuration: 30 minutes`
+    }).toString().replace(/\+/g, '%20');
   }
   const stamp = date => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
   form.addEventListener('submit', event => {
     event.preventDefault();
     const request = getRequest();
     if (!request) return;
+    const zone = zoneSelect ? zoneSelect.value : calendarZone;
     const url = new URL('https://calendar.google.com/calendar/render');
-    url.search = new URLSearchParams({ action: 'TEMPLATE', text: request.title, dates: `${stamp(request.start)}/${stamp(request.end)}`, details: request.details, add: host, ctz: byId('booking-zone').value }).toString();
-    window.open(url.toString(), '_blank', 'noopener,noreferrer');
-    byId('booking-status').textContent = 'Complete the invitation in Google Calendar and choose to send it to Naman. This meeting is awaiting confirmation.';
+    url.search = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: request.title,
+      dates: `${stamp(request.start)}/${stamp(request.end)}`,
+      details: request.details,
+      add: host,
+      ctz: zone
+    }).toString();
+    const calHref = url.toString();
+    const mailHref = buildMailtoUrl(request);
+    const popup = window.open(calHref, '_blank', 'noopener,noreferrer');
+    const statusEl = byId('booking-status');
+    statusEl.replaceChildren();
+    if (!popup) {
+      const msg = document.createTextNode('Your browser blocked the Google Calendar popup. Complete your request using the links below:');
+      const linksWrap = document.createElement('span');
+      linksWrap.className = 'booking-status-links';
+      const calLink = document.createElement('a');
+      calLink.href = calHref;
+      calLink.target = '_blank';
+      calLink.rel = 'noopener noreferrer';
+      calLink.textContent = 'Open Google Calendar invitation ↗';
+      const emailLink = document.createElement('a');
+      emailLink.href = mailHref;
+      emailLink.textContent = `Send email request (${zone})`;
+      linksWrap.append(calLink, emailLink);
+      statusEl.append(msg, linksWrap);
+    } else {
+      statusEl.textContent = 'Complete the invitation in Google Calendar and choose to send it to Naman. This meeting is awaiting confirmation.';
+    }
   });
   byId('email-request').addEventListener('click', () => {
     const request = getRequest();
     if (!request) return;
-    const preferred = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(request.start);
-    window.location.href = `mailto:${host}?` + new URLSearchParams({ subject: request.title, body: request.details + '\n\nPreferred time: ' + preferred + ' IST\nDuration: 30 minutes' }).toString().replace(/\+/g, '%20');
-    byId('booking-status').textContent = 'Review and send the request in your email app. Naman will confirm the time.';
+    const mailHref = buildMailtoUrl(request);
+    window.location.href = mailHref;
+    const statusEl = byId('booking-status');
+    statusEl.replaceChildren();
+    statusEl.append(document.createTextNode('Review and send the request in your email app. Naman will confirm the time. '));
+    const retryLink = document.createElement('a');
+    retryLink.href = mailHref;
+    retryLink.textContent = 'Open email draft again';
+    statusEl.append(retryLink);
   });
   renderCalendar();
   renderTimes();

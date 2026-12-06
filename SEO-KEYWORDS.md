@@ -23,6 +23,10 @@ Updated 19 November 2026. This is a search-intent plan, not a search-volume or r
 | `/how-to-connect/` | Inframan deployment quickstart | connect cloud account, GitHub deployment setup | Complete setup |
 | `/about/` | Inframan company | Inframan founders | Understand the publisher and contact the team |
 | `/book-a-demo/` | book an Inframan demo | Inframan walkthrough | Choose a preferred meeting time |
+| `/roadmap/` | Inframan product roadmap | Kubernetes platform roadmap, deployment features | Review in-development and planned features |
+| `/changelog/` | Inframan changelog | shipped platform capabilities, BYOC releases | Review live capabilities across AWS and GCP |
+| `/privacy/` | Inframan privacy policy | BYOC data residency, control plane storage | Verify where workloads, secrets, and logs live |
+| `/terms/` | Inframan terms of service | BYOC operational boundary, liability scope | Review shared cloud responsibilities and terms |
 | `/blog/` | cloud automation engineering guides | BYOC guides, Kubernetes operations blog | Find educational content |
 
 ## Editorial cluster
@@ -51,14 +55,14 @@ Useful patterns were distinct product capabilities, reader-role solutions, and g
 
 Public search results for BYOC, GCP deployment, and cloud automation support a topic split between ownership, provisioning, release delivery, and operations. “Managed cloud” is broad and can imply a people-based MSP contract, so the landing page explains the software operating model. “GCP deployment” can refer to several tool layers, so the page and article explicitly describe application delivery rather than claiming to replace every infrastructure tool.
 
-Product references were checked against the live Inframan documentation, including its current Google Cloud and AWS account connection, EKS/GKE foundation, and assistant permissions:
+Product references are hosted canonically under `https://getinframan.online/docs/`, covering Google Cloud and AWS account connection, EKS/GKE foundation, and assistant permissions:
 
-- https://www.inframan.cloud/docs
-- https://inframan.mintlify.app/llms.txt
-- https://inframan.mintlify.app/get-started/how-it-works
-- https://inframan.mintlify.app/provision/cloud-accounts
-- https://inframan.mintlify.app/provision/landing-zone
-- https://inframan.mintlify.app/get-started/ai-assistants
+- https://getinframan.online/docs/
+- https://getinframan.online/llms.txt
+- https://getinframan.online/docs/get-started/how-it-works/
+- https://getinframan.online/docs/provision/cloud-accounts/
+- https://getinframan.online/docs/provision/landing-zone/
+- https://getinframan.online/docs/get-started/ai-assistants/
 
 Technical article references use Kubernetes, Google Cloud, and OpenTelemetry documentation. Source-specific statements are limited and linked from the relevant article. General evaluation checklists are original editorial guidance, not claimed customer outcomes.
 
@@ -68,7 +72,7 @@ Google's people-first content guidance informed the scope: answer a useful quest
 
 After Search Console ownership is verified, submit `https://getinframan.online/sitemap.xml` and monitor indexing, queries, impressions, clicks, and qualified inquiries. Search-volume estimates, competitor rankings, and traffic growth are not independently established by this work.
 
-The `www` DNS/redirect configuration still needs the DNS provider connection; site source cannot repair DNS. The separate official `www.inframan.cloud` site remains external, as requested. Decide its long-term canonical relationship with this marketing site before duplicating the same editorial content there.
+The `www` DNS/redirect configuration still needs the DNS provider connection; site source cannot repair DNS. All marketing copy, documentation chapters (`/docs/`), and JSON-LD identity metadata standardize canonically on `https://getinframan.online/`.
 
 ## Maintain
 

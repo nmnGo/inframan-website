@@ -1,0 +1,46 @@
+<section class="section product-intro" aria-labelledby="terms-title">
+  <p class="kicker mono">TERMS OF SERVICE · INFRAMAN PRIVATE LIMITED</p>
+  <h1 id="terms-title">Clear terms for <em>bring-your-own-cloud operations.</em></h1>
+  <p>These terms outline the operational and commercial boundary between Inframan Private Limited (Singasandra, Bengaluru, India) and customer engineering teams running workloads in AWS or Google Cloud.</p>
+  <div class="product-actions">
+    <a class="btn primary" href="/pricing/">Review metered pricing</a>
+    <a class="btn" href="/book-a-demo/">Discuss enterprise terms</a>
+  </div>
+</section>
+
+<section class="section section-edge">
+  <div class="section-intro">
+    <h2>The 5-part BYOC operational boundary</h2>
+  </div>
+  <ol class="numbered-steps">
+    <li>
+      <h3>Demarcation of responsibility</h3>
+      <p>Inframan manages the orchestration and platform layer: the control plane, deployment workflows, supported platform add-ons, and deterministic platform remediation. You and your cloud provider (AWS or Google Cloud) remain responsible for raw compute uptime, valid cloud billing, and maintaining the scoped IAM or service-account trust.</p>
+    </li>
+    <li>
+      <h3>Workload continuity in your VPC</h3>
+      <p>Because your Kubernetes clusters, ingress gateway, databases, and observability stack run in your own AWS or Google Cloud account, your live applications continue serving traffic independently even if the Inframan control plane is temporarily unreachable.</p>
+    </li>
+    <li>
+      <h3>Deterministic self-healing and human escalation</h3>
+      <p>Automated platform remediation modifies only supported platform components (such as Istio, Knative, cert-manager, Prometheus, Loki, Tempo, and Alloy) within node capacity, pausing after repeated fixes in an episode for human review. Application resource settings declared in <code>inframan.yaml</code> stay under your team’s explicit control.</p>
+    </li>
+    <li>
+      <h3>Incident response and commercial metering</h3>
+      <p>Customer agreements separate critical production outage response targets from lower-severity operational targets. Public software metering is $52/vCPU/month ($0.001187/vCPU-min) and $24/GB RAM/month ($0.000548/GB-min) for active in-cluster managed workloads, billed separately from AWS or Google Cloud infrastructure charges.</p>
+    </li>
+    <li>
+      <h3>Exclusions and liability scope</h3>
+      <p>Inframan is not responsible for AWS or Google Cloud regional outages, manual revocation of IAM trust or access channels, or failures originating in customer application code or database schema migrations. Standard commercial agreements cap aggregate contractual liability at three months of Inframan platform fees.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="section section-edge">
+  <div class="content-intro">
+    <h2>Compliance alignment and contact</h2>
+    <div class="editorial-copy">
+      <p>Inframan’s architecture is designed for SOC 2, HIPAA, and GDPR technical alignment; formal third-party certification has not yet been completed. Teams with specific security questionnaires or MSA requirements can review our <a href="/security/">security model</a> or write to <a href="mailto:naman@inframan.cloud">naman@inframan.cloud</a>.</p>
+    </div>
+  </div>
+</section>

@@ -12,7 +12,20 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import unquote, urldefrag, urljoin, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+
+class Redirect308Handler(HTTPRedirectHandler):
+    """Handle HTTP 308 Permanent Redirects missing in Python 3.9 stdlib."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if code == 308 and req.get_method() in ('GET', 'HEAD'):
+            return super().redirect_request(req, fp, 307, msg, headers, newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    http_error_308 = HTTPRedirectHandler.http_error_302
+
+
+OPENER = build_opener(Redirect308Handler)
 
 ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = 'https://getinframan.online'
@@ -67,7 +80,7 @@ def main():
         url,fragments = item
         try:
             request = Request(url,headers={'User-Agent':'Inframan-Link-Check/1.0','Accept':'text/html,application/xml;q=0.9,*/*;q=0.8'})
-            with urlopen(request,timeout=30) as response:
+            with OPENER.open(request, timeout=30) as response:
                 data = response.read()
                 final = response.geturl()
                 document = Document(data.decode('utf-8',errors='replace')) if 'html' in response.headers.get('Content-Type','') else None

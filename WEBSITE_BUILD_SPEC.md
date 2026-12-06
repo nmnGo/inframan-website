@@ -173,7 +173,7 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
   - CTA Row (3 items):
     1. `Start on staging` (`.btn`, solid white -> `/how-to-connect/#staging`)
     2. `Book a walkthrough` (`.btn.secondary`, blurple outline -> `/book-a-demo/`)
-    3. `.cli-pill` (`data-copy-cli="curl -sL inframan.cloud/install.sh | sh"`): `$ curl -sL inframan.cloud/install.sh | sh` + `Copy` badge (`padding: 8px 14px` so 2-line wrap on `390px` mobile maintains comfortable padding).
+    3. `.cli-pill` (`data-copy-cli="curl -fsSL https://inframan.cloud/install.sh | sh"`): `$ curl -fsSL https://inframan.cloud/install.sh | sh` + `Copy` badge (`padding: 8px 14px` so 2-line wrap on `390px` mobile maintains comfortable padding).
   - Micro Trust Line: `Single-tenant BYOC · Zero stored cloud keys · 94% of ops automated by software · Keep your AWS/GCP credits`
   - Hero Customer Proof (Xulux-style compact inline block directly above `.stage-window`, avoiding a sparse full-width logo band): muted label `Trusted by teams at` + borderless monochrome white clickable logo ([Clarity App](https://www.clarityapp.in/), `/assets/clarity-logo.png`, `80×28`).
 
@@ -227,7 +227,7 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
 - **Surface:** `#181225`, `padding: 120px 0`, centered header + 4-column `.pricing-4` grid (`BYO cloud credits`, `$0.001187 / vCPU-min`, `$0.000548 / GB-min`, `$0 when idle`).
 - **Interactive Estimator (`.mini-estimator` in `#1B132B` `L2`):**
   - 3 range inputs: `#est-vcpu` (`1–32`, default `2`), `#est-ram` (`1–64`, default `4`), `#est-hours` (`1–24`, default `24`).
-  - Calculation in `site.js`: `(0.001187 * 60 * hours * 30 * vCPU) + (0.000548 * 60 * hours * 30 * RAM)`, formatted to 2 decimals with `tabular-nums` (equals `$197.16 / mo` default at `2 vCPU, 4 GB, 24h`, with explicit tariff note clarifying `$52/vCPU/mo + $24/GB RAM/mo` / `$200.00/mo at 730 hrs` and direct cloud billing).
+  - Calculation in `site.js`: `(0.001187 * 60 * hours * 30 * vCPU) + (0.000548 * 60 * hours * 30 * RAM)`, formatted to 2 decimals with `tabular-nums` (equals `$197.25 / mo` default at `2 vCPU, 4 GB, 24h`, with explicit tariff note clarifying `$52/vCPU/mo + $24/GB RAM/mo` / `$200.00/mo at 730 hrs` and direct cloud billing).
 
 ### Band 12: Final CTA Band + 4-Column Footer
 - **CTA Band (`#1F1633`, `padding: 96px 0`):** Eyebrow `YOUR NEXT STEP`, H2 `Put your cloud on <span class="hero-pop">autopilot.</span>`, subhead, CTAs (`Start on staging`, `Book a walkthrough`, `Read quickstart →`).
@@ -252,5 +252,5 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
 
 ### Required Sign-Off Before Setting `PUBLIC_SITE=true`
 Per project governance rules ([00_start_here.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/00_start_here.md), [04_pricing_and_pilots.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/04_pricing_and_pilots.md), [05_traction_and_outcomes.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/05_traction_and_outcomes.md)), confirm before live release:
-- **Proof & Case Study Clearances:** Founder confirmed `"94% of ops automated by software"` (nothing executed by AI agents), approved `"$14,000/mo → $9,260/mo (34% savings)"`, and approved featuring Clarity App (`https://www.clarityapp.in/`) logo in the Xulux-style hero proof strip; still require approval/replacement for the Band 9 `[Approved customer quote placeholder]`.
+- **Proof & Case Study Clearances:** Founder confirmed `"94% of ops automated by software"` (nothing executed by AI agents), approved `"$14,000/mo → $9,260/mo (34% savings)"`, and approved featuring Clarity App (`https://www.clarityapp.in/`) logo in the Xulux-style hero proof strip; Band 9 displays grounded Clarity pilot outcomes (`6 production microservices`, `~5 min deploys`, `2–3 min MTTR`) while awaiting an attributed customer quote.
 - **Live Endpoints & Contact Info:** `https://inframan.cloud/install.sh` confirmed active by founder; remaining items: unify contact address (`naman@inframan.cloud` vs `naman@inframancloud.online` in `funnel.mjs`/`content.mjs`) and canonical origin (`getinframan.online` vs `inframancloud.online` in `site.mjs`), and configure `DEMO_CALENDAR_URL` for `/book-a-demo/`.

@@ -12,6 +12,10 @@
       menu.setAttribute('aria-expanded', 'false');
       menu.setAttribute('aria-label', 'Open navigation');
       nav.classList.remove('open');
+      const dropTrigger = nav.querySelector('.nav-dropdown-trigger');
+      const dropMenu = nav.querySelector('.nav-dropdown-menu');
+      if (dropTrigger) dropTrigger.setAttribute('aria-expanded', 'false');
+      if (dropMenu) dropMenu.hidden = true;
     }
     menu.addEventListener('click', () => {
       const open = menu.getAttribute('aria-expanded') !== 'true';
@@ -26,6 +30,19 @@
         menu.focus();
       }
     });
+    document.addEventListener('click', (event) => {
+      if (!nav.classList.contains('open')) return;
+      if (nav.contains(event.target) || menu.contains(event.target)) return;
+      closeMenu();
+    });
+    const desktopMedia = window.matchMedia('(min-width: 961px)');
+    const handleViewport = () => {
+      if ((desktopMedia.matches || window.innerWidth > 960) && nav.classList.contains('open')) {
+        closeMenu();
+      }
+    };
+    desktopMedia.addEventListener?.('change', handleViewport);
+    window.addEventListener('resize', handleViewport);
   }
 
   const drop = document.querySelector('.nav-dropdown');

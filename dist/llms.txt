@@ -29,6 +29,9 @@
 - [Documentation](https://getinframan.online/docs/): Complete visual product manual for provisioning, deployment, monitoring, security, optimization, and agents.
 - [Plaintext briefing](https://getinframan.online/no-marketing/)
 - [Compare your options](https://getinframan.online/compare/): Compare DIY Kubernetes, Inframan BYOC, and hosted PaaS operating models.
+- [Privacy Policy](https://getinframan.online/privacy/): Data residency in your cloud account vs. control plane storage and retention.
+- [Terms of Service](https://getinframan.online/terms/): BYOC operational boundary, commercial metering, and liability scope.
+- [Changelog](https://getinframan.online/changelog/): Shipped capabilities across AWS EKS, GCP GKE, CI/CD, observability, self-healing, and MCP.
 - [Could you recover if you lost access to your AWS account?](https://getinframan.online/blog/aws-disaster-recovery-account-access/)
 - [AWS or Google Cloud credits? Price the workload before you move](https://getinframan.online/blog/aws-gcp-startup-credits/)
 - [Buying BYOC? Follow the data and the invoice.](https://getinframan.online/blog/byoc-cloud-credits-data-ownership/)

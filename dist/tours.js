@@ -20,7 +20,8 @@
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let playing = !reducedMotion.matches;
     let onScreen = 'IntersectionObserver' in window ? null : true;
-    let reading = false;
+    let readingFocus = false;
+    let readingHover = false;
     let animationRunning;
     let timer;
 
@@ -32,7 +33,7 @@
         animationRunning = visible;
         onPlaybackChange?.(visible);
       }
-      if (!visible || reading) return;
+      if (!visible || readingFocus || readingHover) return;
       timer = window.setTimeout(() => {
         const current = tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true');
         activate(tabs[(current + 1) % tabs.length]);
@@ -55,12 +56,20 @@
       playing = !event.matches;
       syncPlayback();
     });
-    function setReading(target) {
-      reading = !!target && region.contains(target) && target !== control;
+    function setReadingFocus(target) {
+      readingFocus = !!target && region.contains(target) && target !== control;
       schedule();
     }
-    region.addEventListener('focusin', event => setReading(event.target));
-    region.addEventListener('focusout', event => setReading(event.relatedTarget));
+    region.addEventListener('focusin', event => setReadingFocus(event.target));
+    region.addEventListener('focusout', event => setReadingFocus(event.relatedTarget));
+    region.addEventListener('mouseenter', () => {
+      readingHover = true;
+      schedule();
+    });
+    region.addEventListener('mouseleave', () => {
+      readingHover = false;
+      schedule();
+    });
     document.addEventListener('visibilitychange', schedule);
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(entries => {
@@ -69,7 +78,6 @@
       });
       observer.observe(region);
     }
-    syncPlayback();
     function activate(tab) {
       tabs.forEach(item => {
         const selected = item === tab;
@@ -79,6 +87,9 @@
       select(tab);
       schedule();
     }
+    const initialTab = tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0];
+    select(initialTab);
+    syncPlayback();
 
     tabs.forEach((tab, index) => {
       tab.addEventListener('click', () => activate(tab));
@@ -101,16 +112,26 @@
   }
   setupTabs([...document.querySelectorAll('[data-workflow]')], tab => {
     const flow = workflows[tab.dataset.workflow];
-    document.getElementById('terminal-heading').textContent = flow.title;
-    document.getElementById('workflow-panel').setAttribute('aria-labelledby',tab.id);
-    const list = document.getElementById('terminal-lines');list.replaceChildren();
-    flow.lines.forEach((line,index) => { const item=document.createElement('li');const number=document.createElement('span');number.textContent=String(index+1).padStart(2,'0');item.append(number,document.createTextNode(' '+line));list.append(item); });
+    const heading = document.getElementById('terminal-heading');
+    const panel = document.getElementById('workflow-panel');
+    const list = document.getElementById('terminal-lines');
+    if (!flow || !heading || !panel || !list) return;
+    heading.textContent = flow.title;
+    panel.setAttribute('aria-labelledby', tab.id);
+    list.replaceChildren();
+    flow.lines.forEach((line, index) => {
+      const item = document.createElement('li');
+      const number = document.createElement('span');
+      number.textContent = String(index + 1).padStart(2, '0');
+      item.append(number, document.createTextNode(' ' + line));
+      list.append(item);
+    });
   }, 'workflow tour');
   const screens = {
     infrastructure: {
-      path: '/assets/console/infra-overview.webp',
-      alt: 'Inframan infrastructure overview with cluster, VPC, registry and current alerts',
-      caption: 'Infrastructure overview'
+      path: '/assets/docs/deployments.webp',
+      alt: 'Inframan console showing deployment revisions, commit history, and rollout status',
+      caption: 'Deployments and revisions'
     },
     apps: {
       path: '/assets/console/infra-apps.webp',
@@ -124,12 +145,17 @@
     }
   };
   setupTabs([...document.querySelectorAll('[data-screen]')], tab => {
-    const screen = screens[tab.dataset.screen];
+    const screen = screens[tab.dataset.screen] || screens.apps;
     const img = document.getElementById('product-image');
-    img.src = screen.path;
-    img.alt = screen.alt;
-    document.getElementById('product-full-image').href = img.src;
-    document.getElementById('product-caption').textContent = screen.caption;
-    document.getElementById('product-panel').setAttribute('aria-labelledby', tab.id);
-  }, 'console tour', {intervalMs: 6500});
+    const fullLink = document.getElementById('product-full-image');
+    const caption = document.getElementById('product-caption');
+    const panel = document.getElementById('product-panel');
+    if (img) {
+      img.src = screen.path;
+      img.alt = screen.alt;
+    }
+    if (fullLink) fullLink.setAttribute('href', screen.path);
+    if (caption) caption.textContent = screen.caption;
+    if (panel) panel.setAttribute('aria-labelledby', tab.id);
+  }, 'console tour', {intervalMs: 7000});
 })();
