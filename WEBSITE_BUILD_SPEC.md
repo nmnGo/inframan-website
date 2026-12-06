@@ -175,6 +175,7 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
     2. `Book a walkthrough` (`.btn.secondary`, blurple outline -> `/book-a-demo/`)
     3. `.cli-pill` (`data-copy-cli="curl -sL inframan.cloud/install.sh | sh"`): `$ curl -sL inframan.cloud/install.sh | sh` + `Copy` badge (`padding: 8px 14px` so 2-line wrap on `390px` mobile maintains comfortable padding).
   - Micro Trust Line: `Single-tenant BYOC · Zero stored cloud keys · 94% of ops automated by software · Keep your AWS/GCP credits`
+  - Hero Customer Proof (Xulux-style compact inline block directly above `.stage-window`, avoiding a sparse full-width logo band): muted label `Trusted by teams at` + borderless monochrome white clickable logo ([Clarity App](https://www.clarityapp.in/), `/assets/clarity-logo.png`, `80×28`).
 
 ### Band 2: Interactive Below-Hero Product Stage (`home.mjs`)
 - **Surface:** Outer `.stage-window` (`max-width: 1120px`, `#261C3D` `L1`, `12px` radius, `1px solid var(--border-l1)`, `--shadow-panel`).
@@ -185,7 +186,7 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
 
 ### Band 3: Cloud Stack & Ecosystem Strip
 - **Surface:** `#181225`, `padding: 48px 0`, `1px solid var(--border-divider)` top & bottom.
-- **Content:** Eyebrow `RUNS NATIVE IN YOUR CLOUD STACK` + 7 monochrome vector items (`AWS EKS`, `Google Cloud GKE`, `Karpenter`, `Prometheus`, `Loki & Tempo`, `Claude MCP`, `GitHub`) + commented HTML slot for customer logos once written clearance is received.
+- **Content:** Eyebrow `RUNS NATIVE IN YOUR CLOUD STACK` + 7 monochrome vector items (`AWS EKS`, `Google Cloud GKE`, `Karpenter`, `Prometheus`, `Loki & Tempo`, `Claude MCP`, `GitHub`); customer proof sits in the compact Hero `.hero-customer-proof` block (`Trusted by teams at` -> Clarity App) while early customer count stays selective.
 
 ### Band 4: Autonomous Ops 50/50 Split
 - **Surface:** `#1F1633`, `padding: 112px 0`, 2-column `.split-50` (`56px` gap).
@@ -251,5 +252,5 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
 
 ### Required Sign-Off Before Setting `PUBLIC_SITE=true`
 Per project governance rules ([00_start_here.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/00_start_here.md), [04_pricing_and_pilots.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/04_pricing_and_pilots.md), [05_traction_and_outcomes.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/05_traction_and_outcomes.md)), confirm before live release:
-- **Proof & Case Study Clearances:** Founder confirmed `"94% of ops automated by software"` (nothing executed by AI agents) and approved `"$14,000/mo → $9,260/mo (34% savings)"`; still require approval/replacement for the Band 9 `[Approved customer quote placeholder]` and any verified Band 3 customer logos.
+- **Proof & Case Study Clearances:** Founder confirmed `"94% of ops automated by software"` (nothing executed by AI agents), approved `"$14,000/mo → $9,260/mo (34% savings)"`, and approved featuring Clarity App (`https://www.clarityapp.in/`) logo in the Xulux-style hero proof strip; still require approval/replacement for the Band 9 `[Approved customer quote placeholder]`.
 - **Live Endpoints & Contact Info:** `https://inframan.cloud/install.sh` confirmed active by founder; remaining items: unify contact address (`naman@inframan.cloud` vs `naman@inframancloud.online` in `funnel.mjs`/`content.mjs`) and canonical origin (`getinframan.online` vs `inframancloud.online` in `site.mjs`), and configure `DEMO_CALENDAR_URL` for `/book-a-demo/`.
