@@ -90,7 +90,7 @@ def header(path):
     product_items = [
         ('/platform/', 'Platform Overview', 'Provision EKS/GKE, deployments, observability & scaling'),
         ('/cloud-automation/', 'Cloud Automation', 'Automated provisioning, TLS, ingress & sleep schedules'),
-        ('/ai-devops/', 'Ops Agents & MCP', 'Role-gated Claude Code & Cursor operations with approvals'),
+        ('/ai-devops/', 'MCP & AI Assistants', 'Read cluster state and propose fixes from Claude or Cursor'),
         ('/observability/', 'Observability', 'Prometheus, Loki and Tempo pre-wired inside your VPC'),
         ('/security/', 'Security & IAM', 'Scoped cloud identities, zero stored keys & audit logs'),
     ]

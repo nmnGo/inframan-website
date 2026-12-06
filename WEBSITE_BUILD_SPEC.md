@@ -160,7 +160,7 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
 - **Surface:** `64px` high, sticky `top: 0`, `z-index: 50`, `rgba(31, 22, 51, 0.84)` + `backdrop-filter: blur(16px)`, bottom `1px solid var(--border-divider)`.
 - **3-Column Grid (`1fr auto 1fr`):**
   - **Left:** `inframan.` mark (`28×28` `/assets/inframan-mark.webp`) + `600` wordmark.
-  - **Center:** `Product` dropdown button (`#nav-menu-product` popover panel on `#261C3D` with 5 items: *Platform Overview* `/platform/`, *Cloud Automation* `/features/`, *Ops Agents & MCP* `/architecture/`, *Observability* `/platform/#observe`, *Security & IAM* `/security/`), `Pricing` (`/pricing/`), `Blog` (`/blog/`), `Docs` (`/docs/`).
+  - **Center:** `Product` dropdown button (`#nav-menu-product` popover panel on `#261C3D` with 5 items: *Platform Overview* `/platform/`, *Cloud Automation* `/features/`, *MCP & AI Assistants* `/architecture/`, *Observability* `/platform/#observe`, *Security & IAM* `/security/`), `Pricing` (`/pricing/`), `Blog` (`/blog/`), `Docs` (`/docs/`).
   - **Right:** `Book a demo` (`/book-a-demo/`, `.btn.secondary.btn-header`) + `Start on staging` (`/how-to-connect/#staging`, `.btn.btn-header`).
   - **Responsive (`<= 900px`):** Collapses center nav into `.menu-button` opening `#mobile-nav` drawer with `Sign in to console` and dual CTAs; header buttons hide below `560px` to prevent crowding.
 
@@ -174,7 +174,7 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
     1. `Start on staging` (`.btn`, solid white -> `/how-to-connect/#staging`)
     2. `Book a walkthrough` (`.btn.secondary`, blurple outline -> `/book-a-demo/`)
     3. `.cli-pill` (`data-copy-cli="curl -sL inframan.cloud/install.sh | sh"`): `$ curl -sL inframan.cloud/install.sh | sh` + `Copy` badge (`padding: 8px 14px` so 2-line wrap on `390px` mobile maintains comfortable padding).
-  - Micro Trust Line: `Single-tenant BYOC · Zero stored cloud keys · 94% of ops executed by AI agents · Keep your AWS/GCP credits`
+  - Micro Trust Line: `Single-tenant BYOC · Zero stored cloud keys · 94% of ops automated by software · Keep your AWS/GCP credits`
 
 ### Band 2: Interactive Below-Hero Product Stage (`home.mjs`)
 - **Surface:** Outer `.stage-window` (`max-width: 1120px`, `#261C3D` `L1`, `12px` radius, `1px solid var(--border-l1)`, `--shadow-panel`).
@@ -190,7 +190,7 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
 ### Band 4: Autonomous Ops 50/50 Split
 - **Surface:** `#1F1633`, `padding: 112px 0`, 2-column `.split-50` (`56px` gap).
 - **Left (`L1` `#261C3D` MCP Card):** Chrome header (`Claude Code · Inframan MCP Server`, `Scoped Role: staging-deployer`), prompt bubble, green trace output (`inspect_release`, `query_metrics`, `deploy_revision`), result bar + interactive `[Create Prod PR]`.
-- **Right:** `AUTONOMOUS OPS`, H2 `An AI DevOps platform with explicit boundaries.`, 4 pillars with `36×36` `#1B132B` icon boxes (*Your cloud, zero stored keys*, *Deterministic remediation*, *One role model for humans & AI*, *94% of routine ops automated*), link `Explore cloud automation →` (`/features/`).
+- **Right:** `AUTONOMOUS OPS`, H2 `An AI DevOps platform with explicit boundaries.`, 4 pillars with `36×36` `#1B132B` icon boxes (*Your cloud, zero stored keys*, *Deterministic remediation*, *One role model for humans & AI*, *94% of routine ops automated by software*), link `Explore cloud automation →` (`/features/`).
 
 ### Band 5: Numbered 4-Step Lifecycle (`01 → 04`)
 - **Surface:** `#181225`, `padding: 112px 0`.
@@ -203,7 +203,7 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
 
 ### Band 6: Deep-Dive Release & Infra Reviews
 - **Surface:** `#1F1633`, `padding: 112px 0`, 50/50 split.
-- **Left:** `RELEASE & INFRA REVIEWS`, H2 `Know which changes need your eyes.`, subhead, left-bordered sub-points (*Config PRs from engineers*, *Fixes proposed by AI agents*), link `Review security & access →` (`/security/`).
+- **Left:** `RELEASE & INFRA REVIEWS`, H2 `Know which changes need your eyes.`, subhead, left-bordered sub-points (*Config PRs from engineers*, *Diffs proposed via MCP*), link `Review security & access →` (`/security/`).
 - **Right (`L1` Card `#261C3D`):** `Infra Review · payments-api #248` (`1 Finding · Medium Risk`), `#1B132B` finding box with `2px solid #F4834F` accent border, `#140E22` diff (`- memory_limit: 256Mi` red / `+ memory_limit: 512Mi` & `+ readiness_probe: /healthz (5s)` teal), interactive `[Apply Patch & Deploy]` & `[Hold Rollout]`.
 
 ### Band 7: Scheduled & Event-Triggered Ops
@@ -251,5 +251,5 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
 
 ### Required Sign-Off Before Setting `PUBLIC_SITE=true`
 Per project governance rules ([00_start_here.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/00_start_here.md), [04_pricing_and_pilots.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/04_pricing_and_pilots.md), [05_traction_and_outcomes.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/05_traction_and_outcomes.md)), confirm before live release:
-- **Proof & Case Study Clearances:** Approve or update `"94% of ops executed by AI agents"`, `"$1,400/mo → $926/mo (34% savings)"`, the Band 9 `[Approved customer quote placeholder]`, and any verified Band 3 customer logos.
-- **Live Endpoints & Contact Info:** Confirm `https://inframan.cloud/install.sh` resolves cleanly, unify contact address (`naman@inframan.cloud` vs `naman@inframancloud.online` in `funnel.mjs`/`content.mjs`) and canonical origin (`getinframan.online` vs `inframancloud.online` in `site.mjs`), and configure `DEMO_CALENDAR_URL` for `/book-a-demo/`.
+- **Proof & Case Study Clearances:** Updated per founder confirmation to `"94% of ops automated by software"` (nothing is executed by AI agents); still require approval for `"$1,400/mo → $926/mo (34% savings)"`, the Band 9 `[Approved customer quote placeholder]`, and any verified Band 3 customer logos.
+- **Live Endpoints & Contact Info:** `https://inframan.cloud/install.sh` confirmed active by founder; remaining items: unify contact address (`naman@inframan.cloud` vs `naman@inframancloud.online` in `funnel.mjs`/`content.mjs`) and canonical origin (`getinframan.online` vs `inframancloud.online` in `site.mjs`), and configure `DEMO_CALENDAR_URL` for `/book-a-demo/`.
