@@ -71,7 +71,7 @@ def marquee_strip():
     items = [
         ('Inframan MCP is live — deploy, inspect logs &amp; right-size AWS EKS or GCP GKE from Claude and Cursor.', 'Read quickstart →', '/docs/'),
         ('Zero credential handover — everything runs inside your own VPC with Prometheus, Loki &amp; Tempo built in.', 'See architecture →', '/platform/'),
-        ('34% lower cloud bills after startup credits ($1,400 → $926/mo) with Karpenter &amp; scale-to-zero.', 'Read case study →', '/blog/cloud-cost-after-startup-credits/'),
+        ('34% lower cloud bills after startup credits ($14,000 → $9,260/mo) with Karpenter &amp; scale-to-zero.', 'Read case study →', '/blog/cloud-cost-after-startup-credits/'),
     ]
     group = ''.join(
         f'<span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span><span>{copy}</span><a href="{href}">{label}</a></span>'

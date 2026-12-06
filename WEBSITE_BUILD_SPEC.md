@@ -154,7 +154,7 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
 - **Marquee Entries (separated by `6px` `#6A5FC1` glowing dots):**
   1. `Inframan MCP is live — deploy, inspect logs & right-size AWS EKS or GCP GKE from Claude and Cursor.` → **`Read quickstart →`** (`/docs/`)
   2. `Zero credential handover — everything runs inside your own VPC with Prometheus, Loki & Tempo built in.` → **`See architecture →`** (`/platform/`)
-  3. `34% lower cloud bills after startup credits ($1,400 → $926/mo) with Karpenter & scale-to-zero.` → **`Read case study →`** (`/blog/cloud-cost-after-startup-credits/`)
+  3. `34% lower cloud bills after startup credits ($14,000 → $9,260/mo) with Karpenter & scale-to-zero.` → **`Read case study →`** (`/blog/cloud-cost-after-startup-credits/`)
 
 ### Band 0B: Minimal Sticky Header (`site.mjs`)
 - **Surface:** `64px` high, sticky `top: 0`, `z-index: 50`, `rgba(31, 22, 51, 0.84)` + `backdrop-filter: blur(16px)`, bottom `1px solid var(--border-divider)`.
@@ -199,7 +199,7 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
   - `01 · PROVISION`: Platform foundation blueprint card (`VPC & Private Nodes`, `Gateway + Automated TLS`, `Karpenter Node Pools`, `Cloud Identity ✓`).
   - `02 · DEPLOY`: `payments-api · rev #420` release stages + interactive `[1-Click Rollback to #419]`.
   - `03 · OBSERVE`: Split `p95 Latency: 38ms` / `Error Rate: 0.02%` metric cards + correlated Loki & Tempo `L3` log excerpt.
-  - `04 · OPTIMIZE`: Karpenter node consolidation bar (`6 → 4 nodes`) + `$1,400/mo` vs `$926/mo (-34%)` savings visual.
+  - `04 · OPTIMIZE`: Karpenter node consolidation bar (`6 → 4 nodes`) + `$14,000/mo` vs `$9,260/mo (-34%)` savings visual.
 
 ### Band 6: Deep-Dive Release & Infra Reviews
 - **Surface:** `#1F1633`, `padding: 112px 0`, 50/50 split.
@@ -217,7 +217,7 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
 
 ### Band 9: Proven Outcome Case Study
 - **Surface:** `#181225`, `padding: 112px 0`, single `.outcome-card` (`#261C3D`, `1.08fr : 0.92fr` split inside).
-- **Content:** `PROVEN OUTCOME`, H2 `34% lower cloud bills after graduating from startup credits.`, challenge/result breakdown (`$1,400/mo → $926/mo`), explicit quote placeholder slot, `/blog/cloud-cost-after-startup-credits/` link, and visual bar breakdown + `0 DevOps hires needed` / `100% workloads in own VPC` pills.
+- **Content:** `PROVEN OUTCOME`, H2 `34% lower cloud bills after graduating from startup credits.`, challenge/result breakdown (`$14,000/mo → $9,260/mo`), explicit quote placeholder slot, `/blog/cloud-cost-after-startup-credits/` link, and visual bar breakdown + `0 DevOps hires needed` / `100% workloads in own VPC` pills.
 
 ### Band 10: Multi-Surface Access Showcase
 - **Surface:** `#1F1633`, `padding: 112px 0`, centered header + 3 uniform `.surface-card` (`L1`) panels (`MCP AI Assistants`, `Git & Terminal CLI`, `Inframan Web Console`).
@@ -251,5 +251,5 @@ This specification bridges `getinframan.online` messaging with live B2B DevOps b
 
 ### Required Sign-Off Before Setting `PUBLIC_SITE=true`
 Per project governance rules ([00_start_here.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/00_start_here.md), [04_pricing_and_pilots.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/04_pricing_and_pilots.md), [05_traction_and_outcomes.md](file:///Users/execute1/Downloads/Inframan_GPT_Project_Knowledge_Pack_FINAL/05_traction_and_outcomes.md)), confirm before live release:
-- **Proof & Case Study Clearances:** Updated per founder confirmation to `"94% of ops automated by software"` (nothing is executed by AI agents); still require approval for `"$1,400/mo → $926/mo (34% savings)"`, the Band 9 `[Approved customer quote placeholder]`, and any verified Band 3 customer logos.
+- **Proof & Case Study Clearances:** Founder confirmed `"94% of ops automated by software"` (nothing executed by AI agents) and approved `"$14,000/mo → $9,260/mo (34% savings)"`; still require approval/replacement for the Band 9 `[Approved customer quote placeholder]` and any verified Band 3 customer logos.
 - **Live Endpoints & Contact Info:** `https://inframan.cloud/install.sh` confirmed active by founder; remaining items: unify contact address (`naman@inframan.cloud` vs `naman@inframancloud.online` in `funnel.mjs`/`content.mjs`) and canonical origin (`getinframan.online` vs `inframancloud.online` in `site.mjs`), and configure `DEMO_CALENDAR_URL` for `/book-a-demo/`.
