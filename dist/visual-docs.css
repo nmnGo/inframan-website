@@ -2,11 +2,11 @@
   display: grid;
   grid-template-columns: 176px minmax(0, 880px);
   gap: clamp(38px, 6vw, 95px);
-  width: min(100% - 64px, 1240px);
+  width: min(100% - 48px, 1152px);
   margin-inline: auto;
   padding-block: clamp(36px, 5.1vw, 68px) 80px;
 }
-.docs-sidebar nav { position: sticky; top: 108px; }
+.docs-sidebar nav { position: sticky; top: calc(var(--header-height) + 24px); }
 .docs-sidebar p, .docs-kicker {
   margin: 0 0 14px;
   color: var(--accent);
@@ -36,27 +36,27 @@
 }
 .docs-intro { padding-block: 0 clamp(28px, 4vw, 47px); }
 .docs-intro h1 {
-  font-size: clamp(3rem, 7.1vw, 6.7rem);
-  font-weight: 700;
-  letter-spacing: -.072em;
-  line-height: .97;
+  font-size: var(--type-page);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.04;
   margin: 0 0 21px;
 }
 .docs-intro > p:last-child {
   max-width: 55ch;
   margin: 0;
   color: var(--body);
-  font-size: clamp(1.1rem, 2.4vw, 1.42rem);
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
   line-height: 1.55;
 }
 .docs-section { padding: clamp(35px, 6vw, 68px) 0; border-top: 1px solid var(--line); }
 .docs-section:first-of-type { padding-top: clamp(26px, 3.5vw, 45px); }
 .docs-section h2, .docs-next h2 {
   margin: 0 0 14px;
-  font-size: clamp(1.9rem, 4.1vw, 3.35rem);
-  line-height: 1.06;
-  font-weight: 670;
-  letter-spacing: -.053em;
+  font-size: var(--type-section);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -.03em;
   text-wrap: balance;
 }
 .docs-section p, .docs-next p {
@@ -75,10 +75,11 @@
 .docs-figure {
   --diagram-end: color-mix(in srgb, var(--strong-line) 18%, var(--diagram-panel));
   --diagram-path: var(--accent);
-  --diagram-alert: light-dark(#983f5b, #ffadba);
+  --diagram-alert: var(--sem-error-ink);
   --diagram-alert-bg: color-mix(in srgb, var(--diagram-alert) 15%, var(--diagram-panel));
   margin: 24px 0 20px;
   border: 1px solid var(--diagram-line);
+  border-radius: var(--radius-card);
   overflow: hidden;
   color: var(--diagram-ink);
   background-color: var(--diagram-board);

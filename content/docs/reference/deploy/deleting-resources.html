@@ -50,7 +50,7 @@
 <li>Like every configuration pull request, it holds the deployment's other console changes while it's open.</li>
 <li>A branch with no <code>inframan.yaml</code>, a file that doesn't parse or doesn't declare the deployment, a file that declares an item's name as another app than the deployment runs, and a file Inframan can't edit in place are refused with <code>FILE_NOT_EDITABLE</code>, said in the branch step, where you can choose another branch. For the last, take the items out by hand and delete again: a deletion never writes the file out whole.</li>
 <li>A file released to several infrastructures, one deployment of its name on each, makes one pull request and a deletion for each of them.</li>
-<li>Merging, squashing or rebasing all count as a merge.</li>
+<li>Whether you merge, squash or rebase, the merge counts.</li>
 </ul>
 <h2 id="while-it-waits">While it waits</h2>
 <p>While a deletion waits, the deployment's page says so in a banner, titled "Deleting backend-worker, docs-keeper and reports":</p>

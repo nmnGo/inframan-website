@@ -3,6 +3,11 @@ import re
 from html import escape, unescape
 from pathlib import Path
 
+from pygments import highlight
+from pygments.formatters import HtmlFormatter
+from pygments.lexers import get_lexer_by_name
+from pygments.util import ClassNotFound
+
 
 GROUPS = {
     'get-started': ('Get started', 'Go from a cloud account to a working release.'),
@@ -84,7 +89,7 @@ def sidebar(groups, current):
         '<nav aria-label="Documentation chapters"><a class="manual-index-link" href="/docs/"'
         + (' aria-current="page"' if current == 'index' else '')
         + '>Documentation home</a><div class="manual-search" data-manual-search hidden>'
-        '<label for="manual-query">Search docs</label><input id="manual-query" type="search" placeholder="Search docs" autocomplete="off">'
+        '<label for="manual-query">Search docs</label><input id="manual-query" type="search" placeholder="Search docs" autocomplete="off" aria-keyshortcuts="Control+k Meta+k"><kbd>Ctrl K</kbd>'
         '<p role="status"></p><ul class="manual-search-results" hidden></ul></div>'
         + ''.join(blocks) + '</nav></details></aside>'
     )
@@ -164,12 +169,45 @@ def screenshot_media(body, sources):
         sizes = '(max-width: 850px) calc(100vw - 54px), '
         sizes += '520px' if shape == 'portrait' else '(max-width: 1280px) calc(100vw - 330px), 880px'
         return (f'<figure class="manual-screenshot" data-capture="{shape}">'
-                f'<a href="{variants[-1][1]}" target="_blank" rel="noopener">'
+                f'<a href="{origin}" target="_blank" rel="noopener">'
                 f'<img src="{variants[-1][1]}" srcset="{options}" sizes="{sizes}" '
                 f'width="{width}" height="{height}"')
 
     screenshot = r'<figure class="manual-screenshot"><a href="(https://www\.inframan\.cloud/shots/docs/([^"]+))"><img src="\1"'
     return re.sub(screenshot, attrs, body)
+
+
+CODE_LABELS = {
+    'bash': 'Bash', 'dockerfile': 'Dockerfile', 'go': 'Go', 'js': 'JavaScript',
+    'json': 'JSON', 'markdown': 'Markdown', 'mermaid': 'Mermaid',
+    'powershell': 'PowerShell', 'text': 'Text', 'yaml': 'YAML',
+}
+CODE_FORMATTER = HtmlFormatter(nowrap=True)
+
+
+def render_code_blocks(body):
+    def render(match):
+        language, original = match.groups()
+        language_class = f' class="language-{language}"' if language else ''
+        text = unescape(re.sub(r'</?span>', '', original))
+        try:
+            lexer = get_lexer_by_name(language or 'text', stripnl=False, ensurenl=False)
+            code = highlight(text, lexer, CODE_FORMATTER)
+            if not text.endswith('\n'):
+                code = code.removesuffix('\n')
+        except ClassNotFound:
+            code = original
+        label = esc(CODE_LABELS.get(language, language) if language else 'Text')
+        return (
+            '<div class="manual-code">'
+            f'<div class="manual-code-toolbar"><span>{label}</span>'
+            '<span class="manual-code-status" role="status"></span>'
+            '<button type="button" data-copy-code aria-label="Copy code" hidden>Copy</button></div>'
+            f'<pre tabindex="0" aria-label="{label} code"><code{language_class}>{code}</code></pre>'
+            '</div>'
+        )
+
+    return re.sub(r'<pre><code(?: class="language-([\w-]+)")?>(.*?)</code></pre>', render, body, flags=re.S)
 
 
 def chapter_links(groups):
@@ -206,7 +244,7 @@ def render_manual(root, head, footer, write):
     screenshots = json.loads((directory / 'media.json').read_text())
     groups = assemble_groups(entries)
     order = [entry for _, _, members in groups.values() for entry in members]
-    assets = '<link rel="stylesheet" href="/manual.css"><script src="/manual.js" defer></script>'
+    assets = '<link rel="stylesheet" href="/manual.css"><link rel="stylesheet" href="/manual-syntax.css"><script src="/manual.js" defer></script>'
     guide_path = '/docs/deployment-walkthrough/'
     guide_head = head(guide_path, 'Deployment Walkthrough | Inframan Docs',
                       'Follow a change from GitHub into Kubernetes and experiment with traffic, release health and rollback.',
@@ -229,8 +267,17 @@ def render_manual(root, head, footer, write):
         )
         primary = screenshot_media((reference / (slug + '.html')).read_text(), screenshots)
         primary = primary.replace('href="/docs/index/"', 'href="/docs/"')
-        source_links = '<a href="/docs/">Documentation index</a> <a href="/how-to-connect/">Deployment quickstart</a>'
+        source_links = f'<a href="{esc(entry["source"])}">Product documentation</a>'
+        if entry.get('mintlifySource'):
+            source_links += f' <a href="{esc(entry["mintlifySource"])}">Mintlify reference</a>'
         sections = headings(primary)
+        visual = diagram(slug, stories[slug]) if slug in stories else ''
+        if slug == 'get-started/concepts':
+            visual = (root / 'content/concept-map.html').read_text() + (
+                '<details class="concept-tour"><summary>Explore the interactive walkthrough</summary>'
+                + visual + '</details>')
+            primary = primary.replace('<div class="manual-component">', '<div class="manual-component" id="definitions">', 1)
+            sections[:0] = ['<li><a href="#concept-map">Concept map</a></li>', '<li><a href="#definitions">Definitions</a></li>']
         toc = '<nav class="manual-toc" aria-label="On this page"><p>On this page</p><ul>' + ''.join(sections) + '</ul></nav>' if sections and not home else ''
         if home:
             title_html = '<h1>Inframan <em>documentation.</em></h1>'
@@ -243,12 +290,11 @@ def render_manual(root, head, footer, write):
             '<main id="main" class="manual-layout">' + sidebar(groups, slug) + '<article class="manual-article">'
             + f'<header class="manual-header"><p class="manual-kicker">{esc("Inframan Docs" if home else GROUPS[group][0])}</p>'
             + title_html + f'<p class="manual-dek">{esc(entry["description"])}</p>' + header_links + '</header>'
-            + (diagram(slug, stories[slug]) if slug in stories else '')
-            + (toc if not home else '')
+            + visual
             + previous_walkthrough + (chapter_links(groups) if home else '')
-            + '<div class="manual-reference">' + primary + '</div>'
+            + '<div class="manual-reference">' + render_code_blocks(primary) + '</div>'
             + f'<div class="manual-sources">{source_links}</div>'
-            + pager(order, entry) + '</article></main>'
+            + pager(order, entry) + '</article>' + toc + '</main>'
         )
         crumbs = [(path, 'Docs')] if home else [('/docs/', 'Docs'), (path, title)]
         page_head = head(path, title + ' | Inframan Docs' if not home else 'Inframan Documentation | Cloud, Kubernetes and Deployment',

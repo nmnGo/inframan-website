@@ -375,3 +375,30 @@
   .l2-workflow-grid, .bento-3x2, .surfaces-3, .dual-grid, .pricing-4, .est-controls, .metric-pair { grid-template-columns: minmax(0, 1fr); }
   .lifecycle-nav { position: static; }
 }
+
+/* One aligned row of tools, with examples anchored to the bottom. */
+.surfaces-3 {
+  gap: 0; border-block: 1px solid var(--border-l1);
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.surfaces-3 .surface-card {
+  min-width: 0; padding: 32px 22px; gap: 14px;
+  grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto 1fr auto;
+  background: transparent; border: none; border-radius: 0; box-shadow: none;
+}
+.surfaces-3 .surface-card + .surface-card { border-left: 1px solid var(--border-l1); }
+.surface-card svg { color: var(--sem-success-ink); }
+.surface-card h3 { margin: 4px 0 0; font-size: 21px; line-height: 1.25; letter-spacing: -.03em; }
+.surface-card p { margin: 0; color: var(--ink-body); font-size: 15px; line-height: 1.6; }
+.surface-card .log-well {
+  margin: 8px 0 0; padding: 14px 12px; min-height: 7.6em;
+  font: 12px/1.65 var(--mono); letter-spacing: -.025em; white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--box-l3-bg); border: 1px solid var(--border-l1); border-radius: 8px;
+}
+.surface-card .log-well code { font: inherit; color: var(--ink-body); background: none; padding: 0; }
+@media (max-width: 920px) {
+  .surfaces-3 { grid-template-columns: minmax(0,1fr); max-width: 610px; margin-inline: auto; }
+  .surfaces-3 .surface-card { padding: 24px 0; gap: 10px; }
+  .surfaces-3 .surface-card + .surface-card { border-left: 0; border-top: 1px solid var(--border-l1); }
+  .surface-card .log-well { min-height: 0; }
+}

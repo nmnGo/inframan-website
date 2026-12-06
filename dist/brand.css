@@ -277,7 +277,7 @@ code, pre, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums;
   white-space: nowrap;
   animation: inframan-marquee 32s linear infinite;
 }
-.marquee-strip:hover .marquee-track { animation-play-state: paused; }
+.marquee-strip:is(:hover, :focus-within) .marquee-track { animation-play-state: paused; }
 .marquee-group {
   display: flex;
   align-items: center;
@@ -309,6 +309,7 @@ code, pre, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums;
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation: none; flex-wrap: wrap; white-space: normal; justify-content: center; width: 100%; padding-inline: 16px; }
   .marquee-strip { height: auto; min-height: 38px; padding-block: 6px; }
+  .marquee-group { flex-wrap: wrap; justify-content: center; gap: 6px 20px; padding: 0; }
   .marquee-group[aria-hidden="true"] { display: none; }
 }
 
@@ -573,4 +574,21 @@ main:not(.home-spec) :is(input:not([type=range]), select, textarea) {
   .frame, .wrap, .site-header .frame.nav { padding-inline: 16px; }
   .site-header .brand-wordmark { display: inline-block; }
   .marquee-strip::before, .marquee-strip::after { width: 24px; }
+}
+
+@font-face {
+  font-family: "Inframan Wordmark";
+  src: url('/assets/fonts/geist-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+.brand .brand-wordmark {
+  font: 820 26px/1 "Inframan Wordmark", var(--font);
+  letter-spacing: -.065em;
+  text-transform: none;
+  color: #fff;
+}
+@media (min-width:961px) and (max-width:1120px) {
+  .site-header .frame.nav { grid-template-columns: auto 1fr auto; gap: 8px; padding-inline: 12px; }
+  .site-header .navlinks > a, .site-header .nav-dropdown-trigger { padding-inline: 7px; }
 }

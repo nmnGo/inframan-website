@@ -1,0 +1,25 @@
+<figure id="concept-map" aria-label="Organization to deployment hierarchy">
+  <svg viewBox="0 0 764 202" role="img" aria-label="Organization contains instance, then cloud account and infrastructure. Infrastructure branches into node pools, add-ons and deployment. Deployment contains services and revisions.">
+    <defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#747e7c"/></marker></defs>
+    <g fill="none" stroke="#747e7c" marker-end="url(#tip)">
+      <path d="M116 86H137"/><path d="M218 86H239"/><path d="M350 86H371"/>
+      <path d="M483 86C503 86 499 31 521 31"/><path d="M483 86H521"/><path d="M483 86C503 86 499 141 521 141"/>
+      <path d="M625 141C640 141 641 114 658 114"/><path d="M625 141C640 141 641 168 658 168"/>
+    </g>
+    <g fill="#111" stroke="#343434">
+      <rect x="14" y="68" width="102" height="36"/><rect x="138" y="68" width="80" height="36"/>
+      <rect x="240" y="68" width="110" height="36"/><rect x="372" y="68" width="111" height="36" fill="#10201c" stroke="#497a6a"/>
+      <rect x="522" y="13" width="103" height="36"/><rect x="522" y="68" width="103" height="36"/><rect x="522" y="123" width="103" height="36"/>
+      <rect x="659" y="96" width="90" height="36"/><rect x="659" y="150" width="90" height="36"/>
+    </g>
+    <g text-anchor="middle" fill="#eee" font-size="13">
+      <text x="65" y="91">Organization</text><text x="178" y="91">Instance</text><text x="295" y="91">Cloud account</text>
+      <text x="427" y="91" fill="#b8efdd">Infrastructure</text><text x="574" y="36">Node pools</text><text x="574" y="91">Add-ons</text>
+      <text x="574" y="146">Deployment</text><text x="704" y="119">Services</text><text x="704" y="173">Revisions</text>
+    </g>
+  </svg>
+  <div class="concept-tree">Organization → Instance → Cloud account
+    <strong>Infrastructure</strong>
+    <ul><li>Node pools</li><li>Add-ons</li><li>Deployment<ul><li>Services</li><li>Revisions</li></ul></li></ul>
+  </div>
+</figure>

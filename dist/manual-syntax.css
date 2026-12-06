@@ -1,0 +1,7 @@
+/* Pygments token classes, using the Inframan design system's semantic colors. */
+.manual-code :is(.c, .ch, .cm, .cp, .cpf, .cs, .c1) { color: var(--ink-secondary); }
+.manual-code :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow) { color: var(--sem-info-ink); }
+.manual-code :is(.s, .s1, .s2, .sa, .sb, .sc, .sd, .sh, .si, .sr, .ss, .sx, .dl) { color: var(--sem-success-ink); }
+.manual-code :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .se) { color: var(--sem-warn-ink); }
+.manual-code :is(.na, .nb, .nc, .nd, .nf, .fm, .nt) { color: var(--border-focus); }
+.manual-code :is(.err, .gr, .gd) { color: var(--sem-error-ink); }

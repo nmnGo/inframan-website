@@ -58,9 +58,8 @@ def link(url, text, cls=''):
     extra = ' target="_blank" rel="noopener"' if url.startswith('https://') else ''
     return f'<a href="{esc(url)}" class="{cls}"{extra}>{text}</a>'
 
-def brand(*, lazy=False):
-    loading = "lazy" if lazy else "eager"
-    return f'<a class="brand" href="/" aria-label="Inframan home"><img class="brand-logo" src="/assets/inframan-mark.webp" alt="" width="28" height="28" loading="{loading}" decoding="async"><span class="brand-wordmark">inframan.</span></a>'
+def brand():
+    return '<a class="brand" href="/" aria-label="Inframan home"><span class="brand-wordmark">Inframan</span></a>'
 
 def mode_link(path):
     if path == '/no-marketing/':
@@ -80,7 +79,7 @@ def marquee_strip():
     return (
         '<div class="marquee-strip" role="region" aria-label="Platform highlights"><div class="marquee-track">'
         f'<div class="marquee-group">{group}</div>'
-        f'<div class="marquee-group" aria-hidden="true">{group}</div>'
+        f'<div class="marquee-group" aria-hidden="true" inert>{group}</div>'
         '</div></div>'
     )
 
@@ -107,7 +106,7 @@ def header(path):
         '</div>'
     )
     center_links = ''
-    for url, label in [('/pricing/', 'Pricing'), ('/blog/', 'Blog'), ('/docs/', 'Docs')]:
+    for url, label in [('/features/', 'Features'), ('/pricing/', 'Pricing'), ('/blog/', 'Blog'), ('/docs/', 'Docs')]:
         active = path == url or (url in ('/blog/', '/docs/') and path.startswith(url))
         current = ' aria-current="page"' if active else ''
         center_links += f'<a href="{url}"{current}>{label}</a>'
@@ -137,7 +136,7 @@ def footer(extra=""):
       ('RESOURCES',[('/docs/','Documentation'),('/how-to-connect/','Deployment quickstart'),('/faq/','FAQ'),('/roadmap/','Roadmap'),('/changelog/','Changelog'),('/blog/','Engineering blog'),('/blog/diy-kubernetes-vs-inframan/','DIY K8s vs Inframan'),('/blog/first-devops-hire-or-automation/','First DevOps hire or automation'),('/blog/byoc-paas-heroku-alternative/','BYOC or hosted PaaS'),('/blog/feed.xml','RSS feed ↗'),('/no-marketing/','Plaintext briefing'),('https://www.linkedin.com/company/inframan-hq/','LinkedIn ↗')])
     ]
     body = ''.join('<div class="footer-column"><span class="mono">'+name+'</span><ul>'+''.join('<li>'+link(u,esc(t))+'</li>' for u,t in items)+'</ul></div>' for name,items in groups)
-    return '<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div class="footer-brand-col">'+brand(lazy=True)+'<p>Cloud operations, connected. Engineering time, protected.</p><a class="footer-email" href="mailto:naman@inframan.cloud">naman@inframan.cloud</a></div>'+body+'</div>'+extra+'<div class="footer-bottom"><span>© <span id="year">2026</span> Inframan Private Limited · Single-Tenant BYOC Platform for AWS &amp; Google Cloud</span><span>Singasandra, Bengaluru, India</span></div></div></footer>'
+    return '<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div class="footer-brand-col">'+brand()+'<p>Cloud operations, connected. Engineering time, protected.</p><a class="footer-email" href="mailto:naman@inframan.cloud">naman@inframan.cloud</a></div>'+body+'</div>'+extra+'<div class="footer-bottom"><span>© <span id="year">2026</span> Inframan Private Limited · Single-Tenant BYOC Platform for AWS &amp; Google Cloud</span><span>Singasandra, Bengaluru, India</span></div></div></footer>'
 
 def head(path, title, description, crumbs, article=None, listing=False):
     url = ORIGIN + path
@@ -631,8 +630,6 @@ for target in DIST.rglob('*.html'):
         continue
     text = target.read_text()
     relative = target.relative_to(DIST).as_posix()
-    if relative == '404.html':
-        continue
     path = '/' if relative == 'index.html' else '/'+target.parent.relative_to(DIST).as_posix()+'/'
     if relative in generated or relative.startswith('blog/'):
         continue

@@ -26,7 +26,7 @@
 <p>Every release runs each service as a new, separately named version, such as <code>api-v42</code>. With the default <code>blue-green</code> rollout, the previous version keeps running until traffic has moved to the new one, then it's removed. With <code>recreate</code>, it stops first. This is what makes <a href="/docs/deploy/revisions/">revisions, traffic splitting and rollback</a> possible.</p>
 <p>Each version has its own internal address, <code>http://api-v42-00001.&lt;namespace&gt;.svc.cluster.local</code>, on both runtimes. <a href="/docs/deploy/connections/">Connections</a> between services use these addresses, so services always reach the version that shipped with them.</p>
 <h2 id="resources">Resources</h2>
-<p>Every replica gets requests and limits automatically, even when none are set. On non-production infrastructures the defaults are:</p>
+<p>Every replica gets requests and limits, whether you set them or not. On non-production infrastructures the defaults are:</p>
 <div class="manual-table" tabindex="0"><table><thead><tr><th></th><th>CPU</th><th>Memory</th></tr></thead><tbody><tr><td>Request</td><td><code>100m</code></td><td><code>128Mi</code></td></tr><tr><td>Limit</td><td><code>500m</code></td><td><code>256Mi</code></td></tr></tbody></table></div>
 <p>Set your own under <code>resources</code> in <a href="/docs/deploy/inframan-yaml/#resources"><code>inframan.yaml</code></a>. A replica that goes over its memory limit is restarted by Kubernetes.</p>
 <h2 id="adding-and-removing-services">Adding and removing services</h2>

@@ -26,6 +26,55 @@
     controls.hidden = false;
   });
 
+  if (navigator.clipboard) {
+    document.querySelectorAll('[data-copy-code]').forEach(button => {
+      const block = button.closest('.manual-code');
+      const code = block.querySelector('code');
+      const status = block.querySelector('[role=status]');
+      let reset;
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        clearTimeout(reset);
+        status.textContent = '';
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = 'Copied';
+          status.textContent = 'Code copied.';
+        } catch {
+          button.textContent = 'Copy';
+          status.textContent = 'Copy failed. Select the code to copy it.';
+        }
+        reset = setTimeout(() => {
+          button.textContent = 'Copy';
+          status.textContent = '';
+        }, 4000);
+      });
+    });
+  }
+
+  const toc = document.querySelector('.manual-toc');
+  if (toc) {
+    const narrow = matchMedia('(max-width: 1149px)');
+    const placeToc = () => {
+      if (narrow.matches) document.querySelector('.manual-header').after(toc);
+      else document.querySelector('.manual-layout').append(toc);
+    };
+    placeToc();
+    narrow.addEventListener('change', placeToc);
+    const links = [...toc.querySelectorAll('a')];
+    const targets = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+    let active;
+    const highlight = () => {
+      const current = links[targets.findLastIndex(el => el && el.getBoundingClientRect().top <= 125)] || links[0];
+      if (current === active) return;
+      active?.removeAttribute('aria-current');
+      active = current;
+      active?.setAttribute('aria-current', 'location');
+    };
+    highlight();
+    window.addEventListener('scroll', highlight, {passive: true});
+  }
+
   const search = document.querySelector('[data-manual-search]');
   if (!search) return;
   const input = search.querySelector('input');
@@ -105,4 +154,13 @@
     }
   });
   search.hidden = false;
+  if (/Mac/.test(navigator.platform)) search.querySelector('kbd').textContent = '⌘ K';
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      drawer.open = true;
+      input.focus();
+      input.select();
+    }
+  });
 })();
