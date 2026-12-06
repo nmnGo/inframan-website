@@ -60,53 +60,89 @@ def link(url, text, cls=''):
 
 def brand(*, lazy=False):
     loading = "lazy" if lazy else "eager"
-    return f'<a class="brand" href="/" aria-label="Inframan home"><img class="brand-logo" src="/assets/inframan-mark.webp" alt="" width="48" height="48" loading="{loading}" decoding="async"><span class="brand-wordmark">inframan</span></a>'
+    return f'<a class="brand" href="/" aria-label="Inframan home"><img class="brand-logo" src="/assets/inframan-mark.webp" alt="" width="28" height="28" loading="{loading}" decoding="async"><span class="brand-wordmark">inframan.</span></a>'
 
 def mode_link(path):
     if path == '/no-marketing/':
         return '<a class="nav-mode" href="/">Full website</a>'
     return '<a class="nav-mode" href="/no-marketing/">No marketing</a>'
 
+def marquee_strip():
+    items = [
+        ('Inframan MCP is live — deploy, inspect logs &amp; right-size AWS EKS or GCP GKE from Claude and Cursor.', 'Read quickstart →', '/docs/'),
+        ('Zero credential handover — everything runs inside your own VPC with Prometheus, Loki &amp; Tempo built in.', 'See architecture →', '/platform/'),
+        ('34% lower cloud bills after startup credits ($1,400 → $926/mo) with Karpenter &amp; scale-to-zero.', 'Read case study →', '/blog/cloud-cost-after-startup-credits/'),
+    ]
+    group = ''.join(
+        f'<span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span><span>{copy}</span><a href="{href}">{label}</a></span>'
+        for copy, label, href in items
+    )
+    return (
+        '<div class="marquee-strip" role="region" aria-label="Platform highlights"><div class="marquee-track">'
+        f'<div class="marquee-group">{group}</div>'
+        f'<div class="marquee-group" aria-hidden="true">{group}</div>'
+        '</div></div>'
+    )
+
 def header(path):
     if path == '/no-marketing/':
-        return '<header class="site-header"><nav class="frame nav briefing-nav" aria-label="Main navigation">'+brand()+mode_link(path)+'</nav></header>'
-    items = [
-        ('/platform/', 'Platform'), ('/features/', 'Features'), ('/compare/', 'Compare'),
-        ('/blog/', 'Blog'), ('/pricing/', 'Pricing'), ('/docs/', 'Docs')
+        return marquee_strip() + '<header class="site-header"><nav class="frame nav briefing-nav" aria-label="Main navigation">'+brand()+mode_link(path)+'</nav></header>'
+    product_items = [
+        ('/platform/', 'Platform Overview', 'Provision EKS/GKE, deployments, observability & scaling'),
+        ('/cloud-automation/', 'Cloud Automation', 'Automated provisioning, TLS, ingress & sleep schedules'),
+        ('/ai-devops/', 'Ops Agents & MCP', 'Role-gated Claude Code & Cursor operations with approvals'),
+        ('/observability/', 'Observability', 'Prometheus, Loki and Tempo pre-wired inside your VPC'),
+        ('/security/', 'Security & IAM', 'Scoped cloud identities, zero stored keys & audit logs'),
     ]
-    links = ''
-    for url, label in items:
+    dropdown_links = ''.join(
+        f'<li><a href="{url}"><strong>{esc(title)}</strong><span>{esc(meta)}</span></a></li>'
+        for url, title, meta in product_items
+    )
+    dropdown = (
+        '<div class="nav-dropdown">'
+        '<button type="button" class="nav-dropdown-trigger" aria-expanded="false" aria-controls="nav-product-menu">'
+        '<span>Product</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+        '</button>'
+        f'<ul id="nav-product-menu" class="nav-dropdown-menu" hidden>{dropdown_links}</ul>'
+        '</div>'
+    )
+    center_links = ''
+    for url, label in [('/pricing/', 'Pricing'), ('/blog/', 'Blog'), ('/docs/', 'Docs')]:
         active = path == url or (url in ('/blog/', '/docs/') and path.startswith(url))
         current = ' aria-current="page"' if active else ''
-        links += f'<a href="{url}"{current}>{label}</a>'
-    sign_in = '<a class="nav-signin" href="https://dashboard.inframan.cloud/login">Sign in</a>'
-    start = '<a class="btn primary nav-cta" href="/how-to-connect/#staging">Start staging</a>'
-    menu = '<button class="menu-toggle" type="button" aria-controls="navlinks" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true">☰</span></button>'
+        center_links += f'<a href="{url}"{current}>{label}</a>'
+    actions = (
+        '<div class="header-actions">'
+        '<a class="btn secondary btn-header" href="/book-a-demo/">Book a demo</a>'
+        '<a class="btn primary btn-header nav-cta" href="/how-to-connect/#staging">Start on staging</a>'
+        '<button class="menu-toggle" type="button" aria-controls="navlinks" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true">☰</span></button>'
+        '</div>'
+    )
     return (
-        '<header class="site-header"><nav class="frame nav" aria-label="Main navigation">'
-        + brand() + '<div class="navlinks" id="navlinks">' + links
-        + '<a class="mobile-nav-cta" href="/book-a-demo/">Book a walkthrough</a></div>'
-        + sign_in + start + menu + '</nav></header>'
+        marquee_strip()
+        + '<header class="site-header"><nav class="frame nav" aria-label="Main navigation">'
+        + brand() + '<div class="navlinks" id="navlinks">' + dropdown + center_links
+        + '<div class="mobile-nav-cta"><a class="btn secondary" href="/book-a-demo/">Book a demo</a><a class="btn primary" href="/how-to-connect/#staging">Start on staging</a></div></div>'
+        + actions + '</nav></header>'
     )
 
 
 def booking_header():
-    return '<header class="site-header"><nav class="frame booking-nav" aria-label="Booking navigation">'+brand()+'<a class="booking-home-link" href="/">← Back to website</a>'+'</nav></header>'
+    return marquee_strip() + '<header class="site-header"><nav class="frame booking-nav" aria-label="Booking navigation">'+brand()+'<a class="booking-home-link" href="/">← Back to website</a>'+'</nav></header>'
 
 def footer(extra=""):
     groups = [
-      ('PLATFORM',[('/platform/','Overview'),('/features/','Features'),('/architecture/','Architecture'),('/application-deployment/','Application deployment'),('/kubernetes-management/','Kubernetes management'),('/observability/','Observability'),('/cloud-cost-optimization/','Cloud cost optimization'),('/ai-devops/','AI assistant workflows')]),
-      ('SOLUTIONS',[('/managed-cloud/','Managed cloud'),('/cloud-automation/','Cloud automation'),('/google-cloud/','Google Cloud'),('/aws/','AWS'),('/for-engineering-leaders/','For engineering leaders'),('/compare/','Compare your options')]),
-      ('RESOURCES',[('/faq/','FAQ'),('/roadmap/','Roadmap'),('/blog/','Engineering blog'),('/how-to-connect/','Deployment quickstart'),('/docs/','Visual documentation'),('/blog/feed.xml','RSS feed ↗')]),
-      ('COMPANY',[('/about/','About Inframan'),('/pricing/','Pricing'),('/security/','Security & access'),('/book-a-demo/','Book a demo'),('mailto:naman@inframan.cloud','naman@inframan.cloud'),('https://www.linkedin.com/company/inframan-hq/','LinkedIn ↗'),('/no-marketing/','Plaintext briefing')])
+      ('PLATFORM',[('/platform/','Overview'),('/features/','Features'),('/architecture/','Architecture'),('/application-deployment/','Application deployment'),('/kubernetes-management/','Kubernetes management'),('/observability/','Observability'),('/cloud-cost-optimization/','Cloud cost optimization'),('/ai-devops/','AI / MCP workflows')]),
+      ('SOLUTIONS & COMPANY',[('/managed-cloud/','Managed cloud'),('/cloud-automation/','Cloud automation'),('/aws/','AWS'),('/google-cloud/','Google Cloud'),('/for-engineering-leaders/','For engineering leaders'),('/compare/','Compare options'),('/about/','About Inframan'),('/pricing/','Pricing'),('/security/','Security & access'),('/book-a-demo/','Book a demo')]),
+      ('RESOURCES',[('/docs/','Documentation'),('/how-to-connect/','Deployment quickstart'),('/faq/','FAQ'),('/roadmap/','Roadmap'),('/blog/','Engineering blog'),('/blog/feed.xml','RSS feed ↗'),('/no-marketing/','Plaintext briefing'),('https://www.linkedin.com/company/inframan-hq/','LinkedIn ↗')])
     ]
-    body = ''.join('<div><span class="mono">'+name+'</span>'+''.join(link(u,esc(t)) for u,t in items)+'</div>' for name,items in groups)
-    return '<footer class="frame footer"><div class="footer-top"><div class="footer-identity">'+brand(lazy=True)+'<p>Cloud operations, connected.<br>Engineering time, protected.</p></div><div class="footer-groups">'+body+'</div></div>'+extra+'<div class="footer-bottom mono"><span>INFRAMAN · MANAGED CLOUD OPERATIONS IN YOUR ACCOUNT</span><span>© <span id="year">2026</span> INFRAMAN</span></div></footer>'
+    body = ''.join('<div class="footer-column"><span class="mono">'+name+'</span><ul>'+''.join('<li>'+link(u,esc(t))+'</li>' for u,t in items)+'</ul></div>' for name,items in groups)
+    return '<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div class="footer-brand-col">'+brand(lazy=True)+'<p>Cloud operations, connected. Engineering time, protected.</p><a class="footer-email" href="mailto:naman@inframan.cloud">naman@inframan.cloud</a></div>'+body+'</div>'+extra+'<div class="footer-bottom"><span>© <span id="year">2026</span> Inframan Private Limited · Single-Tenant BYOC Platform for AWS &amp; Google Cloud</span><span>Bengaluru, India</span></div></div></footer>'
 
 def head(path, title, description, crumbs, article=None, listing=False):
     url = ORIGIN + path
-    theme = 'light' if path.startswith('/blog/') else 'dark'
-    theme_color = '#faf7ff' if theme == 'light' else '#211632'
+    theme = 'dark'
+    theme_color = '#1F1633'
     social_image = ORIGIN + (article.get('socialImage', '/assets/inframan-social.png') if article else '/assets/inframan-social.png')
     social_alt = article.get('socialAlt', 'Inframan: managed cloud and cloud automation in your own account') if article else 'Inframan: managed cloud and cloud automation in your own account'
     org = {'@type':'Organization','@id':ORIGIN+'/#organization','name':'Inframan','url':ORIGIN+'/','sameAs':['https://www.inframan.cloud/'],'logo':{'@type':'ImageObject','url':ORIGIN+'/assets/inframan-logo.png','width':193,'height':193},'email':'naman@inframan.cloud'}
@@ -557,15 +593,13 @@ def assistant_links():
 
 # A concise homepage leads to detailed pages rather than repeating them.
 home_head = head(
-    '/', 'Inframan | BYOC Platform for AWS and Google Cloud',
-    'Provision and run Kubernetes, CI/CD, scaling and observability in your own AWS or Google Cloud account. Start with a staging service.',
+    '/', 'Inframan | Build self-driving cloud infrastructure',
+    'Provision once inside your own AWS or Google Cloud account—and it runs itself. Automated Kubernetes, CI/CD, observability, and Karpenter cost optimization via Git, console, CLI, or Claude MCP.',
     []
 )
-home_head = home_head.replace('</head>','<link rel="stylesheet" href="/home.css"><script src="/ask-ai.js" defer></script></head>')
+home_head = home_head.replace('</head>','<link rel="stylesheet" href="/home.css"><script src="/home-spec.js" defer></script></head>')
 home = (ROOT / 'content/home.html').read_text()
-home = home.replace('<!-- HOME_BOUNDARY -->', (ROOT / 'content/home-boundary.html').read_text())
-home_guides = '<div class="blog-grid">' + ''.join(article_card(article) for article in [home_featured] + [a for a in new_guides if a is not home_featured]) + '</div>'
-write('/', home_head + home.replace('<!-- FEATURED_GUIDES -->', home_guides).replace('<!-- FAQ_ACCORDION -->', faq_accordion()) + footer(assistant_links()) + '</body></html>')
+write('/', home_head + home + footer() + '</body></html>')
 
 booking_assets = '<link rel="stylesheet" href="/booking-page.css"><script src="/booking.js" defer></script>'
 booking_widget = (ROOT/'content/booking-widget.html').read_text()
@@ -596,7 +630,7 @@ for target in DIST.rglob('*.html'):
     path = '/' if relative == 'index.html' else '/'+target.parent.relative_to(DIST).as_posix()+'/'
     if relative in generated or relative.startswith('blog/'):
         continue
-    text = re.sub(r'<header class="site-header">.*?</header>',lambda m:header(path),text,count=1,flags=re.S)
+    text = re.sub(r'(?:<div class="marquee-strip".*?</div>\s*</div>\s*)?<header class="site-header">.*?</header>',lambda m:header(path),text,count=1,flags=re.S)
     text = re.sub(r'<footer\b.*?</footer>',lambda m:footer(),text,count=1,flags=re.S)
     if 'href="/content.css"' not in text:
         text = text.replace('</head>','<link rel="stylesheet" href="/content.css"><link rel="alternate" type="application/rss+xml" title="Inframan engineering blog" href="/blog/feed.xml"></head>')
@@ -610,11 +644,10 @@ for target in DIST.rglob('*.html'):
     # Refresh retained pages as well as generated ones without duplicating the container.
     text = re.sub(r'<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->', '', text, flags=re.S)
     text = text.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + GOOGLE_TAG, 1)
-    text = text.replace('content="#0a0a0a"', 'content="#211632"')
-    text = text.replace('geist-latin-wght-normal.woff2" as="font"', 'rubik-latin.woff2" as="font"')
-    text = re.sub(r'<link rel="preload" href="/assets/fonts/(?:instrument-serif|jetbrains-mono)[^>]*>', '', text)
-    if 'href="/assets/fonts/rubik-latin.woff2"' not in text:
-        text = text.replace('</head>', '<link rel="preload" href="/assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin></head>')
+    text = text.replace('content="#0a0a0a"', 'content="#1F1633"').replace('content="#211632"', 'content="#1F1633"').replace('content="#faf7ff"', 'content="#1F1633"')
+    text = text.replace('data-theme="light"', 'data-theme="dark"')
+    text = re.sub(r'<link rel="preload" href="/assets/fonts/[^>]*>', '', text)
+    text = text.replace('</head>', '<link rel="preload" href="/assets/fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Geist-SemiBold.woff2" as="font" type="font/woff2" crossorigin></head>')
     if ('data-screen=' in text or 'data-workflow=' in text) and 'src="/tours.js"' not in text:
         text = text.replace('</head>', '<script src="/tours.js" defer></script></head>')
     if 'href="/brand.css"' not in text:
