@@ -6,7 +6,7 @@
   "description": "Evaluate BYOC security in AWS or Google Cloud. Map vendor permissions, inspect audit logs and rehearse revoking access in a sandbox.",
   "dek": "Bring your own cloud (BYOC) puts workloads in your account. Before you sign, verify what the vendor can access, then disconnect it in a sandbox and see which operations still work.",
   "published": "2026-11-30",
-  "modified": "2026-11-30",
+  "modified": "2026-12-09",
   "variant": "field-guide",
   "cover": "/assets/blog/byoc-vendor-access-test.webp",
   "socialImage": "/assets/blog/byoc-vendor-access-test.jpg",
@@ -15,7 +15,7 @@
     {
       "id": "map-permissions",
       "title": "What can a BYOC vendor actually access?",
-      "html": "<p>Ask for the identities used to provision infrastructure, maintain it, and provide support. For each, record what it can read or change, how long access lasts, and where you can see evidence of its actions. Include the distinction between reading logs and reading the data those logs describe.</p><p>A control plane can sit apart from the components that run and store your workloads. Dunith Danushka explains that split. WarpStream describes a model in which customer-run agents connect outbound and the vendor has no direct cloud-account access. Ask two BYOC vendors the same question and you may get very different answers.</p>"
+      "html": "<p>Ask for the identities used to provision infrastructure, maintain it, and provide support. For each, record what it can read or change, how long access lasts, and where you can see evidence of its actions. Include the distinction between reading logs and reading the data those logs describe.</p><p>A control plane can sit apart from the components that run and store your workloads. Ask which identity can change those resources, how it gets a session, and who can revoke future access. <a href=\"/docs/provision/permissions/\">Inframan’s permissions guide</a> describes the roles and mechanisms to inspect before connecting a cloud account.</p>"
     },
     {
       "id": "read-the-logs",

@@ -6,7 +6,7 @@
   "description": "Use a simple break-even calculation to compare a managed hosting bill with a cheaper server, migration time and ongoing maintenance.",
   "dek": "A cheaper server can be the right move. Put a price on the migration and the extra work each month, then work out how long the savings take to pay you back.",
   "published": "2026-11-30",
-  "modified": "2026-11-30",
+  "modified": "2026-12-09",
   "variant": "field-guide",
   "cover": "/assets/blog/hosting-break-even.webp",
   "socialImage": "/assets/blog/hosting-break-even.jpg",
@@ -20,7 +20,7 @@
     {
       "id": "parity",
       "title": "What does the cheaper quote leave out?",
-      "html": "<p>Walk through your last deploy. Who issued the certificate, connected the domain, stored the logs and kept the previous version available? Price any replacements you need. Count only the maintenance that changes between the two options, so you don't charge the VPS for work you would do either way.</p><p>Look beyond the current invoice, too. A predictable background worker and a site with one viral weekend a year will produce very different forecasts. Run the comparison for an ordinary month and a busy one.</p>"
+      "html": "<p>Walk through your last deploy. Who issued the certificate, connected the domain, stored the logs and kept the previous version available? Price any replacements you need. Count only the maintenance that changes between the two options, so you don't charge the VPS for work you would do either way.</p><p>Look beyond the current invoice, too. A predictable background worker and a site with one viral weekend a year will produce very different forecasts. Run the comparison for an ordinary month and a busy one.</p><p>Keep one comparison sheet for deployment previews, image processing, caching, logs, custom domains and scheduled work. Include storage and network costs in the replacement budget, then value the time your team would spend operating it. Use the published <a href=\"https://vercel.com/docs/pricing\">Vercel billing documentation</a> and your own usage rather than assuming a generic monthly plan covers the same endpoints.</p><p>For an example with $600 of one-off work and $50 per month of net savings, payback is 12 months. If diagnosis and patching add $60 a month, that cost-only case disappears. When a feature or ownership requirement still justifies a move, <a href=\"/blog/migrate-vercel-railway-supabase-to-aws/\">test one workload on AWS</a> before committing the rest.</p>"
     },
     {
       "id": "decision",

@@ -1,0 +1,41 @@
+{
+  "slug": "kubernetes-investigation-agents",
+  "category": "Cloud automation",
+  "title": "What should an AI agent investigate inside your cluster?",
+  "seoTitle": "What should an AI agent investigate inside your cluster?",
+  "description": "Give an agent one question about a failing deployment. Judge the answer by the evidence an on-call engineer can check.",
+  "dek": "Give an agent one question about a failing deployment. Judge the answer by the evidence an on-call engineer can check.",
+  "published": null,
+  "cover": "/assets/blog/kubernetes-investigation-agents.webp",
+  "socialImage": "/assets/blog/kubernetes-investigation-agents.jpg",
+  "socialAlt": "A violet robot examines three servers through a magnifying glass.",
+  "sections": [
+    {
+      "id": "step-1",
+      "title": "Give the agent a narrow question",
+      "html": "<p>The orders API starts returning errors at 10:07. A release went out five minutes earlier. An engineer asks whether the new version caused the spike. A useful first task for an agent is to compare the two versions while both are still serving traffic.</p><p>Specify the namespace, service and time window. Ask for request counts, errors and restart events grouped by revision. A cluster-wide summary would bury the comparison that matters.</p>"
+    },
+    {
+      "id": "step-2",
+      "title": "Decide what the agent can see",
+      "html": "<p>Inframan lets teams define agents inside their cluster. The gateway holds credentials, and a Model Context Protocol (MCP) server exposes tools the agent can call. For this investigation, give it read access to rollout history, scoped events and aggregated request metrics.</p><p>Try a request for an unrelated namespace during setup. Verify that access is denied and that the attempt appears in the audit trail. The <a href=\"/blog/byoc-vendor-access-test/\">vendor access test</a> offers a broader checklist for reviewing permissions.</p>"
+    },
+    {
+      "id": "step-3",
+      "title": "Ask for the denominator",
+      "html": "<p>Suppose the old revision has 12 failures and the new one has eight. The old version looks worse until you see the traffic split. Twelve failures in 12,000 requests is 0.1%. Eight in 200 is 4%.</p><p>Ask the agent to include the query window and a link to the underlying chart. Check whether both revisions handled the same mix of endpoints. A new revision serving mostly payment requests may be seeing a different workload.</p><p>Use the same time range, service and revision for both error counts and request totals. Ask for the cited queries and read the underlying <a href=\"/docs/monitor/investigations/\">investigation evidence</a> before making a change. Review the <a href=\"/docs/get-started/ai-assistants/\">MCP connection and role settings</a> in staging.</p>"
+    },
+    {
+      "id": "step-4",
+      "title": "Keep the next decision explicit",
+      "html": "<p>A useful handoff names the affected revision, gives both rates and flags the missing endpoint breakdown. If the metrics have no revision labels, the agent should say the comparison is unavailable. That gap gives the team a concrete instrumentation task.</p><p>Keep traffic changes behind a separate approval. When the evidence supports a rollback, use a <a href=\"/blog/release-rollback-traffic/\">rehearsed recovery procedure</a> and repeat the customer action that failed.</p>"
+    }
+  ],
+  "related": [
+    "byoc-vendor-access-test",
+    "release-rollback-traffic"
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Book an Inframan demo",
+  "productCopy": "Bring a recurring alert. We’ll map the evidence your agent would need to investigate it."
+}

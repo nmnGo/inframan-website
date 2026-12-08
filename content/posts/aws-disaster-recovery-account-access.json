@@ -6,7 +6,7 @@
   "description": "An AWS account-suspension story and a practical disaster recovery drill for backups, deployment access, DNS, and customer-facing services.",
   "dek": "Your backup can be healthy and still be out of reach. Run a recovery drill where the production AWS account is unavailable.",
   "published": "2026-11-16",
-  "modified": "2026-11-30",
+  "modified": "2026-12-09",
   "cover": "/assets/blog/aws-disaster-recovery-account-access.webp",
   "socialImage": "/assets/blog/aws-disaster-recovery-account-access.jpg",
   "socialAlt": "Two violet laptops, one with an open padlock symbol, beside two hardware security keys.",
@@ -24,7 +24,7 @@
     {
       "id": "measure-recovery",
       "title": "Record two numbers when you finish",
-      "html": "<p>Record how long it took to serve the first successful request and how much data the restore would have lost. Compare those numbers with your recovery targets. Testing one critical service gives a small team a concrete basis for deciding what else needs a separate recovery location.</p>"
+      "html": "<p>Record how long it took to serve the first successful request and how much data the restore would have lost. Compare those numbers with your recovery targets. Testing one critical service gives a small team a concrete basis for deciding what else needs a separate recovery location.</p><p>In an isolated staging environment, have a designated recovery owner verify which backup and restore permissions still work when the primary operator cannot sign in. Keep the backup, restore credentials and contact path independent of the identity failure being rehearsed. <a href=\"https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html\">AWS Backup documents the prerequisites for cross-account copies.</a></p><p>Pick one real user action, such as looking up an existing order. Restore into the test account, start the matching application revision, and compare the result with a known record. Record the recovery time and the newest recoverable data timestamp, then update the runbook with the manual step that took longest. The <a href=\"/trust/\">Inframan trust guide</a> describes the platform access your team should map alongside your recovery roles.</p>"
     }
   ],
   "sources": [

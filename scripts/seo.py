@@ -178,8 +178,9 @@ def main():
             if node.get('@type') in ('AggregateRating', 'Review', 'Offer'):
                 errors.append(f'{name}: unverified commercial or review metadata')
             if node.get('@type') == 'BlogPosting':
-                if node.get('datePublished') not in page.times:
-                    errors.append(f'{name}: article publication date is not displayed')
+                published = node.get('datePublished')
+                if published != page.meta.get('article:published_time') or (published and published not in page.times):
+                    errors.append(f'{name}: article publication date differs between metadata and the page')
                 if node.get('url') != page.canonical or not node.get('headline'):
                     errors.append(f'{name}: incomplete article URL or headline')
                 if not node.get('author') or not node.get('publisher') or not node.get('image'):

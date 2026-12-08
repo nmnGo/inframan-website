@@ -6,7 +6,7 @@
   "description": "Use backlog per worker to scale SQS consumers, monitor oldest message age and set capacity using processing time and a queue wait target.",
   "dek": "Scale SQS consumers using backlog per ready worker, with a target based on job duration and the time a job can wait. Alert on queue age to catch delays when more workers will take time to start or hit a shared bottleneck.",
   "published": "2026-12-02",
-  "modified": "2026-12-02",
+  "modified": "2026-12-09",
   "seriesDate": "2026-12-20",
   "variant": "field-guide",
   "cover": "/assets/blog/sqs-autoscaling-queue-age.webp",
@@ -16,7 +16,7 @@
     {
       "id": "start-with-wait",
       "title": "Why can two queues of the same size need different capacity?",
-      "html": "<p>Two queues both have 500 messages. One sends a notification in half a second. The other creates a report that ties up a worker for three minutes. Queue depth is identical. The work waiting behind that number is very different, and a CPU chart can look quiet while a worker is stuck waiting on a downstream service.</p><p>Meetup’s engineering team describes scaling SQS consumers that deliver notifications. Yan Cui’s write-up of the Amazon Builders’ Library explains how retries and bursts can leave a queue with more work than it can drain. Pick the wait a customer can tolerate before choosing the number of workers to start. <a href=\"https://medium.com/making-meetup/how-meetup-scales-notification-queue-consumers-ed98b0ecec0a\">Meetup Engineering on scaling notification workers</a> · <a href=\"https://medium.com/lumigo/amazon-builders-library-in-focus-4-avoiding-insurmountable-queue-backlogs-6d66891013c3\">Yan Cui on avoiding queue backlogs</a></p>"
+      "html": "<p>Two queues both have 500 messages. One sends a notification in half a second. The other creates a report that ties up a worker for three minutes. Queue depth is identical. The work waiting behind that number is very different, and a CPU chart can look quiet while a worker is stuck waiting on a downstream service.</p><p>Pick the wait a customer can tolerate before choosing the number of workers to start. Retries and bursts can leave a queue with more work than its workers can drain. The <a href=\"https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/\">Amazon Builders’ Library</a> explains how to account for backlogs. Review <a href=\"/docs/optimize/autoscaling/\">which event scalers Inframan supports</a> before applying a generic Kubernetes design.</p>"
     },
     {
       "id": "set-the-target",

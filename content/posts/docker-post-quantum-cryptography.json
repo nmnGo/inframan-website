@@ -1,0 +1,47 @@
+{
+  "slug": "docker-post-quantum-cryptography",
+  "category": "Security",
+  "title": "Docker’s post-quantum update: what should a startup check?",
+  "seoTitle": "Docker and Post-Quantum TLS for Startups | Inframan",
+  "description": "Check Docker registry traffic, test hybrid TLS with OpenSSL 3.5 and verify what your application actually negotiates before answering a customer security review.",
+  "dek": "Your customer asks whether their data is protected against future quantum attacks. You’ve updated Docker and rebuilt the image. Can you say yes? Follow one request from the customer’s browser to your API to find out.",
+  "published": "2026-12-07",
+  "cover": "/assets/blog/docker-post-quantum-cryptography.webp",
+  "socialImage": "/assets/blog/docker-post-quantum-cryptography.jpg",
+  "socialAlt": "A blue shipping container with intertwined blue and violet cables connecting two metal fittings.",
+  "sections": [
+    {
+      "id": "docker-update",
+      "title": "What changed at Docker?",
+      "html": "<p>In its <a href=\"https://www.docker.com/blog/docker-and-the-move-to-post-quantum-cryptography/\">4 December 2026 update</a>, Docker said teams could keep using their existing workflows. The important detail for a team preparing a security review is which connection Docker was talking about.</p><p>At the time of the announcement, compatible clients could negotiate hybrid key exchange with Docker’s sign-in service, the Hub website and the hardened image registry at <code>dhi.io</code>. Pulling an image from <code>docker.io</code> was still on Docker’s rollout list. Visiting Hub in a browser and pulling a base image in CI can therefore give you different answers.</p><p>Hybrid key exchange combines a conventional method with a post-quantum one. The goal is to protect sensitive traffic that someone could record today and try to decrypt years later. Start with information that will still be sensitive then, such as identity documents or private customer records.</p>"
+    },
+    {
+      "id": "one-request",
+      "title": "Follow one customer request",
+      "html": "<p>Imagine a customer uploads a document to your API. A load balancer accepts the HTTPS request, then opens a new connection to your container. Later, a worker sends the document to a processing service. Each connection has its own security settings.</p><ol><li><strong>Browser to load balancer.</strong> Check the TLS policy at the public endpoint. If the load balancer terminates TLS, rebuilding your container cannot change that handshake.</li><li><strong>Load balancer to container.</strong> Check the backend protocol. If it is HTTP, this hop has no TLS handshake to inspect. If it is HTTPS, check both the load balancer’s client settings and the service’s TLS implementation.</li><li><strong>Worker to processing service.</strong> Identify the library the running worker uses and check what the vendor accepts. A runtime can ship its own TLS implementation even when the image contains a recent copy of OpenSSL.</li></ol><p>For each hop, record the two endpoints, who controls them and what you observed. Keep the CI runner’s connection to the image registry in a separate entry. It carries the software you deploy, while these three connections carry the customer’s document.</p>"
+    },
+    {
+      "id": "test",
+      "title": "Test one endpoint in staging",
+      "html": "<p>With a compatible OpenSSL 3.5 installation, replace <code>api.example.com</code> with your staging hostname. This probe offers only the hybrid group <code>X25519MLKEM768</code> and checks the server certificate and hostname.</p><pre style=\"overflow-x:auto;padding:1rem;background:#12101f;color:#f3f1ff;border-radius:10px;line-height:1.65;font-size:0.94rem\" tabindex=\"0\" aria-label=\"OpenSSL hybrid TLS test\"><code>host=api.example.com\nopenssl s_client -connect \"$host:443\" \\\n  -servername \"$host\" -verify_hostname \"$host\" \\\n  -verify_return_error -tls1_3 \\\n  -groups X25519MLKEM768 -brief &lt;/dev/null</code></pre><p>Look for <code>Verification: OK</code> and <code>Negotiated TLS1.3 group: X25519MLKEM768</code>. In a local test using OpenSSL 3.5.9, we saw both lines when the test server supported the hybrid group. When we limited the server to classic X25519, the same probe failed during the handshake.</p><p>A successful forced test proves this client and endpoint can use the group. Repeat the test without the <code>-groups</code> option to see what this client chooses by default. Then check the actual application or gateway telemetry before making a claim about production. If the probe fails, check the error for certificate, client support or connectivity problems before blaming the server. <a href=\"https://docs.openssl.org/3.5/man1/openssl-s_client/\">OpenSSL test client reference</a></p>"
+    },
+    {
+      "id": "next-release",
+      "title": "What to change in the next release",
+      "html": "<p>Update Docker on developer machines and build runners. If you use Docker Hardened Images, check the exact variant. Docker identifies Debian 13 and Alpine 3.22 or newer images with OpenSSL 3.5 or later as candidates for hybrid negotiation. Its December update calls out a separate timeline for FIPS variants. Both peers still need to support the group.</p><p>If your Dockerfile pins the base by digest, a fresh build can pull exactly the old bytes. Review the updated base digest, rebuild, run the staging check and <a href=\"/blog/promote-docker-image-digest/\">promote the image you tested</a>. Keep the deployed digest beside the test result so the next engineer can reproduce it. <a href=\"https://docs.docker.com/build/building/best-practices/\">Docker’s guidance on pinning and updating base images</a></p><p>Keep verifying image signatures with Docker’s published keys. A signature helps establish who signed an artifact. Hybrid TLS protects a connection. Docker plans to announce signing-key changes separately and allow time for both keys to be available.</p>"
+    },
+    {
+      "id": "customer-review",
+      "title": "What can you tell a customer?",
+      "html": "<p>After a successful staging test, a precise answer might read like this.</p><blockquote><p>We verified that our staging API gateway can negotiate X25519MLKEM768 with OpenSSL 3.5.9. We’re checking the production gateway and the worker’s outbound connection separately. We’ll share those results with the endpoint names, test dates and deployed versions.</p></blockquote><p>That gives the customer a specific result and gives your team a short list of open questions. When a runtime, proxy or managed gateway changes, repeat the check on the affected connection.</p>"
+    }
+  ],
+  "related": [
+    "promote-docker-image-digest",
+    "nginx2root-patch-restart-verify"
+  ],
+  "product": "/docs/deploy/revisions/",
+  "productLabel": "Explore deployment revisions",
+  "productCopy": "Inframan records deployed revisions in your AWS or Google Cloud environment. Use the revision history to connect a staging test to the image that reached production.",
+  "modified": "2026-12-07"
+}

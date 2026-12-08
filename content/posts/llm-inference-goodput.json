@@ -6,7 +6,7 @@
   "description": "Measure LLM inference goodput with time to first token, generation speed and cost per request that meets your latency target.",
   "dek": "Compare LLM serving setups by the share of requests that meet the latency targets your users need, then divide serving cost by that count. A GPU setup can generate more tokens per second and deliver fewer usable answers per dollar.",
   "published": "2026-12-02",
-  "modified": "2026-12-02",
+  "modified": "2026-12-09",
   "seriesDate": "2026-12-26",
   "variant": "field-guide",
   "cover": "/assets/blog/llm-inference-goodput.webp",
@@ -16,7 +16,7 @@
     {
       "id": "define-goodput",
       "title": "What is goodput in LLM inference?",
-      "html": "<p>Goodput counts the requests that meet a defined service objective. For a streaming app, pick a time to first token (TTFT) limit and a limit on how slowly tokens can arrive after that. A non-streaming API usually needs an end-to-end deadline instead. Count failures and timeouts against the attempted requests.</p><p>Jaideep Ray explains the latency and throughput tradeoff in batching. Prosus’s engineering write-up describes why prompt length, cache reuse and queueing matter for long-context agents. DistServe evaluates serving capacity under latency objectives for the first token and subsequent tokens. Use that insight to choose what you’re willing to pay for one good answer. <a href=\"https://medium.com/better-ml/throughput-latency-tradeoff-in-llm-inference-part-ii-6fa67d975aaa\">Jaideep Ray on the throughput-latency tradeoff in LLM inference</a> · <a href=\"https://medium.com/prosus-ai-tech-blog/scaling-open-weight-inference-for-long-context-agents-73719f1dd363\">Prosus AI Tech Blog on long-context inference</a> · <a href=\"https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin\">DistServe research on goodput and latency targets</a></p>"
+      "html": "<p>Goodput counts the requests that meet a defined service objective. For a streaming app, pick a time to first token (TTFT) limit and a limit on how slowly tokens can arrive after that. A non-streaming API usually needs an end-to-end deadline instead. Count failures and timeouts against the attempted requests.</p><p>Prompt length, cache reuse and queueing change the number of requests that pass a latency target. <a href=\"https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin\">DistServe</a> evaluates capacity under latency objectives for the first token and subsequent tokens. In the <a href=\"https://docs.vllm.ai/en/stable/cli/bench/serve/\">vLLM serving benchmark</a>, set <code>--goodput ttft:700 tpot:70</code> for the example below and replay the same prompt mix across runs. Keep demand and output lengths comparable.</p>"
     },
     {
       "id": "compare-serving-cost",

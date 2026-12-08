@@ -58,7 +58,7 @@
 </ol>
 <p>Details: <a href="/docs/deploy/connect-github/">Connect GitHub</a>.</p>
 <h2 id="4-point-your-domain-at-the-infrastructure">4. Point your domain at the infrastructure</h2>
-<p>For an eligible public staging service, you can skip custom DNS setup and enable an <a href="/docs/deploy/domains/#automatic-addresses">automatic HTTPS address</a> when configuring the service. Follow the steps below if you need your own hostname.</p>
+<p>For an eligible public staging service, set <code>auto_domain: true</code> under that service in <code>inframan.yaml</code> to request an <a href="/docs/deploy/domains/#automatic-addresses">automatic HTTPS address</a>. Then skip to <a href="#5-deploy-the-repository">deploying the repository</a>. Follow the steps below for a custom hostname.</p>
 <p>Once the infrastructure is <strong>Ready</strong>:</p>
 <ol>
 <li>

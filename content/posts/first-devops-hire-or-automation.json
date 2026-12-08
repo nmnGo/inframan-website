@@ -6,7 +6,7 @@
   "description": "A one-week checklist for deciding which DevOps tasks to automate and when a startup needs dedicated infrastructure ownership.",
   "dek": "Before you write a DevOps job description, look at what pulled people away from product work last week.",
   "published": "2026-11-10",
-  "modified": "2026-11-30",
+  "modified": "2026-12-09",
   "editorial": true,
   "cover": "/assets/blog/first-devops-hire-or-automation.webp",
   "socialImage": "/assets/blog/first-devops-hire-or-automation.jpg",
@@ -25,7 +25,7 @@
     {
       "id": "scope-the-hire",
       "title": "Write the job around work that needs an owner",
-      "html": "<p>Look at what’s left after automating the repeatable work. A network redesign, recovery targets, and recurring incidents all need judgment and ownership. Put those real examples in the job description. Candidates can tell you how they’d handle the work your team will actually hand them.</p>"
+      "html": "<p>Look at what’s left after automating the repeatable work. A network redesign, recovery targets, and recurring incidents all need judgment and ownership. Put those real examples in the job description. Candidates can tell you how they’d handle the work your team will actually hand them.</p><p>For one week, track deploy wait time, repeated requests such as certificate changes, and the number of incidents that require a specific engineer. Record who owns recovery and access reviews. Repeat the same exercise after one <a href=\"/cloud-automation/\">automated workflow</a> goes live. If time shifts from routine deploys to reliability work and nobody can take ownership of it, use that list to define the hire.</p><p>Compare annual platform and cloud fees with the time you actually recover. For example, four hours returned per week over 48 working weeks is 192 hours. Multiply by your internal loaded rate and account for time you will still spend on incidents, access decisions and migrations. <a href=\"/for-engineering-leaders/\">See the engineering evaluation checklist.</a></p>"
     }
   ],
   "sources": [

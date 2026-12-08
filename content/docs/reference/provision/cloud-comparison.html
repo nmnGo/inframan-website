@@ -1,0 +1,13 @@
+<p>Check the differences that affect provisioning, capacity and production readiness before choosing a cloud. A staging cluster exercises the deployment flow. Use the documented production configuration when estimating costs or capacity.</p>
+<h2 id="platform-by-cloud">Platform by cloud</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th scope="col">Capability</th><th scope="col">AWS</th><th scope="col">Google Cloud</th></tr></thead><tbody>
+<tr><th scope="row">Kubernetes</th><td>Amazon EKS with Karpenter node pools.</td><td>Google Kubernetes Engine with the GKE cluster autoscaler and non-production Spot placement.</td></tr>
+<tr><th scope="row">Production application pools</th><td>Select supported instance families and sizes in application pools.</td><td>Application pools retain their original machine type. Check pod requests against allocatable capacity on the documented node types.</td></tr>
+<tr><th scope="row">Application right-sizing</th><td>Use workload metrics to review and update resource requests.</td><td>The resource optimizer can open a configuration pull request and apply proposed resource changes to running workloads during review.</td></tr>
+<tr><th scope="row">Control plane</th><td>Inframan-hosted.</td><td>Inframan-hosted or a self-hosted Google Cloud control plane for one Google Cloud infrastructure.</td></tr>
+<tr><th scope="row">Application-edge identity</th><td>Review access on the supported load balancer and your application.</td><td>Optional Identity-Aware Proxy for supported L7 domains. Optional zero-trust networking uses permissive mutual TLS.</td></tr>
+<tr><th scope="row">Bundled databases</th><td>PostgreSQL and Redis add-ons are for non-production.</td><td>PostgreSQL and Redis add-ons are for non-production.</td></tr>
+</tbody></table></div>
+<h2 id="estimate-production-capacity">Estimate production capacity</h2>
+<p>Use the <a href="/docs/provision/node-pools/#production-google-cloud">Google Cloud production pool table</a> or the <a href="/docs/provision/node-pools/#aws">AWS configuration</a> to estimate baseline provider costs. Add the application pools and cloud charges for storage, load balancers, NAT and network traffic. Estimate the separate Inframan workload fee with the <a href="/pricing/">pricing calculator</a>.</p>
+<p>Before connecting an existing database, compare address ranges and ownership of the network route. See the <a href="/docs/provision/landing-zone/">landing zone</a>, <a href="/docs/provision/permissions/">cloud permissions</a> and <a href="/docs/optimize/right-sizing/">right-sizing workflow</a>.</p>

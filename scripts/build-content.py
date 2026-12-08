@@ -4,16 +4,18 @@ import html
 import json
 import math
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, time
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from email.utils import format_datetime
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 from manual_docs import render_manual
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
 ORIGIN = 'https://getinframan.online'
+PUBLICATION_ZONE = ZoneInfo('Asia/Kolkata')
 GOOGLE_TAG = '''<!-- Google Tag Manager -->
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -36,6 +38,21 @@ for item in FAQS:
         )
 
 ARTICLES = [json.loads(path.read_text()) for path in sorted((ROOT / 'content/posts').glob('*.json'))] + ARTICLES
+BLOG_TOPICS = {
+    'Bring your own cloud': 'BYOC & cloud strategy',
+    'Cloud strategy': 'BYOC & cloud strategy',
+    'Kubernetes': 'Kubernetes & platform engineering',
+    'Platform engineering': 'Kubernetes & platform engineering',
+    'Deployment': 'Kubernetes & platform engineering',
+    'Cloud costs': 'Cloud costs & FinOps',
+    'FinOps': 'Cloud costs & FinOps',
+    'Cloud automation': 'Cloud automation & AI',
+    'Automation': 'Cloud automation & AI',
+    'AI infrastructure': 'Cloud automation & AI',
+    'Cloud migration': 'Cloud migration',
+    'Security': 'Security & operations',
+    'Security & operations': 'Security & operations',
+}
 LABELS = {f"/{p['slug']}/":p['label'] for p in PAGES}
 LABELS.update({'/pricing/':'Pricing','/faq/':'Frequently asked questions','/features/':'Features','/architecture/':'Architecture','/roadmap/':'Roadmap','/managed-cloud/':'Managed cloud','/cloud-automation/':'Cloud automation','/for-engineering-leaders/':'For engineering leaders','/how-to-connect/':'Deployment quickstart','/blog/':'Engineering blog','/book-a-demo/':'Book a demo'})
 LABELS.update({'/docs/': 'Documentation', '/no-marketing/': 'Plaintext briefing', '/compare/': 'Compare your options', '/privacy/': 'Privacy Policy', '/terms/': 'Terms of Service', '/changelog/': 'Changelog'})
@@ -44,16 +61,18 @@ LABELS.update({
     f"/docs/{chapter['slug']}/": chapter['title']
     for chapter in json.loads((ROOT / 'content/docs/reference/index.json').read_text())
 })
+today = datetime.now(PUBLICATION_ZONE).date()
 for a in ARTICLES:
+    a['category'] = BLOG_TOPICS[a['category']]
     a['published'] = a.get('published', PUBLISHED)
-    published = datetime.fromisoformat(a['published']).date()
-    modified = datetime.fromisoformat(a.get('modified', a['published'])).date()
-    if not published <= modified <= datetime.now(timezone.utc).date():
+    published = date.fromisoformat(a['published']) if a['published'] else None
+    modified = date.fromisoformat(a['modified']) if a.get('modified') else published
+    if (published and published > today) or (modified and (modified > today or published and modified < published)):
         raise ValueError(f"{a['slug']}: check the recorded publication and modification dates")
     text = ' '.join(re.sub('<[^>]*>', ' ', s['html']) for s in a['sections'])
     a['words'] = len(text.split())
     a['minutes'] = max(1, math.ceil(a['words'] / 200))
-ARTICLES.sort(key=lambda article: article['published'], reverse=True)
+ARTICLES.sort(key=lambda article: article['published'] or '', reverse=True)
 
 def esc(value):
     return html.escape(str(value), quote=True)
@@ -78,7 +97,7 @@ def header(path):
         ('/cloud-automation/', 'Cloud Automation', 'Automated provisioning, TLS, ingress & sleep schedules'),
         ('/ai-devops/', 'MCP & AI Assistants', 'Read cluster state and propose fixes from Claude or Cursor'),
         ('/observability/', 'Observability', 'Prometheus, Loki and Tempo pre-wired inside your VPC'),
-        ('/security/', 'Security & IAM', 'Scoped cloud identities, zero stored keys & audit logs'),
+        ('/security/', 'Security & IAM', 'Cloud permissions, identity and audit coverage'),
     ]
     dropdown_links = ''.join(
         f'<li><a href="{url}"><strong>{esc(title)}</strong><span>{esc(meta)}</span></a></li>'
@@ -163,7 +182,9 @@ def head(path, title, description, crumbs, article=None, listing=False):
                       'description': description, 'url': url, 'publisher': {'@id': org['@id']}})
         page['mainEntity'] = {'@id': ORIGIN + '/#platform'}
     if article:
-        graph.append({'@type':'BlogPosting','@id':url+'#article','headline':article['title'],'description':description,'url':url,'mainEntityOfPage':{'@id':page['@id']},'datePublished':article['published'],'author':{'@id':org['@id']},'publisher':{'@id':org['@id']},'articleSection':article['category'],'wordCount':article['words'],'inLanguage':'en','image':[social_image]})
+        graph.append({'@type':'BlogPosting','@id':url+'#article','headline':article['title'],'description':description,'url':url,'mainEntityOfPage':{'@id':page['@id']},'author':{'@id':org['@id']},'publisher':{'@id':org['@id']},'articleSection':article['category'],'wordCount':article['words'],'inLanguage':'en','image':[social_image]})
+        if article['published']:
+            graph[-1]['datePublished'] = article['published']
         if article.get('modified'):
             graph[-1]['dateModified'] = article['modified']
     if article and article.get('variant') == 'field-guide':
@@ -179,7 +200,9 @@ def head(path, title, description, crumbs, article=None, listing=False):
     metas.update({'og:image':social_image,'twitter:image':social_image,'og:image:alt':social_alt,'twitter:image:alt':social_alt})
     metahtml = ''.join(f'<meta '+('property' if k.startswith('og:') else 'name')+f'="{k}" content="{esc(v)}">' for k,v in metas.items())
     if article:
-        metahtml += f'<meta property="article:published_time" content="{article["published"]}"><meta property="article:section" content="{esc(article["category"])}">'
+        metahtml += f'<meta property="article:section" content="{esc(article["category"])}">'
+        if article['published']:
+            metahtml += f'<meta property="article:published_time" content="{article["published"]}">'
         if article.get('modified'):
             metahtml += f'<meta property="article:modified_time" content="{esc(article["modified"])}">'
     schema = json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':'))
@@ -235,29 +258,37 @@ for p in PAGES:
 
 def cover_image(article, sizes, *, lazy=False, decorative=False):
     cover = article['cover']
-    thumbnail = cover.removesuffix('.webp') + '-640.webp'
+    stem = cover.removesuffix('.webp')
+    sources = [(stem + '-640.webp', 640), (cover, 1200)]
+    medium = stem + '-800.webp'
+    if (DIST / medium.lstrip('/')).is_file():
+        sources.insert(1, (medium, 800))
+    srcset = ', '.join(f'{path} {width}w' for path, width in sources)
     alt = '' if decorative else article['socialAlt']
     priority = 'loading="lazy"' if lazy else 'fetchpriority="high"'
     return (
-        f'<img src="{esc(cover)}" srcset="{esc(thumbnail)} 640w, {esc(cover)} 1200w" '
+        f'<img src="{esc(cover)}" srcset="{esc(srcset)}" '
         f'sizes="{esc(sizes)}" width="1200" height="630" alt="{esc(alt)}" '
         f'decoding="async" {priority}>'
     )
 
 def article_date(value, *, abbreviated=False):
+    if not value:
+        return ''
     day = datetime.fromisoformat(value)
     month = day.strftime('%b' if abbreviated else '%B')
     return f'<time datetime="{esc(value)}">{day.day} {month} {day.year}</time>'
 
 
-def article_card(a):
+def article_card(a, *, featured=False):
     cover = '<div class="blog-card-image">' + cover_image(
         a, '(max-width: 700px) 92vw, (max-width: 1000px) 44vw, 380px',
         lazy=True, decorative=True
     ) + '</div>' if a.get('cover') else ''
     card_date = article_date(a['published'], abbreviated=True)
     return (
-        '<article class="blog-card" data-article data-category="' + esc(a['category']) +
+        '<article class="blog-card"' + (' hidden data-featured-card' if featured else '') +
+        ' data-article data-category="' + esc(a['category']) +
         '" data-search="' + esc(a['seoTitle'] + ' ' + a['description']) + '">'
         '<a href="/blog/' + esc(a['slug']) + '/">' + cover +
         '<div class="blog-card-top"><span class="mono">' + esc(a['category']) + '</span>' + card_date +
@@ -286,7 +317,7 @@ body = f"""
       <p class="landing-lead">Field notes for engineers who deploy, scale and pay for cloud infrastructure.</p>
     </div>
   </section>
-  <section class="section blog-feature-section" aria-labelledby="featured-title">
+  <section class="section blog-feature-section" id="blog-feature-section" aria-labelledby="featured-title">
     <a class="blog-feature" href="{featured_url}">
       <div class="blog-feature-copy">
         <p class="kicker mono">Featured · {esc(featured['category'])}</p>
@@ -302,12 +333,12 @@ body = f"""
     <div class="blog-library-heading">
       <h2 id="library-title">All articles</h2>
       <div class="journal-tools" id="journal-tools" hidden>
-        <select id="blog-topic" aria-label="Filter articles by topic"><option value="All">All topics</option>{filters}</select>
+        <select id="blog-topic" aria-label="Filter articles by topic" data-legacy-topics="{esc(json.dumps(BLOG_TOPICS))}"><option value="All">All topics</option>{filters}</select>
         <input id="blog-search" type="search" aria-label="Search articles" placeholder="Search articles" autocomplete="off">
       </div>
     </div>
     <p class="journal-status" id="blog-result-count" role="status" aria-live="polite"></p>
-    <div class="blog-grid">{''.join(article_card(a) for a in ARTICLES)}</div>
+    <div class="blog-grid">{''.join(article_card(a, featured=a is featured) for a in ARTICLES)}</div>
     <div class="blog-empty" id="blog-empty" hidden><h3>No articles match that search.</h3>
       <button type="button" class="btn" id="blog-reset">Clear search and filters</button>
     </div>
@@ -328,7 +359,11 @@ for a in ARTICLES:
     published_date = article_date(a['published'])
     variant = a.get('variant','')
     kicker = a['category']
-    body = '<main class="frame '+esc(variant)+'" id="main"><header class="section section-edge article-header">'+breadcrumb([('/blog/','Blog'),(None,a['category'])])+'<p class="kicker mono">'+esc(kicker)+'</p><h1>'+esc(a['title'])+'</h1><p class="article-dek">'+esc(a['dek'])+'</p><div class="article-meta"><a href="/about/">Inframan team</a><span aria-hidden="true">·</span><span>'+published_date+'</span><span aria-hidden="true">·</span><span>'+str(a['minutes'])+' min read</span></div></header>'
+    separator = '<span aria-hidden="true">·</span>'
+    byline = separator.join(part for part in (
+        '<a href="/about/">Inframan team</a>', published_date, f'<span>{a["minutes"]} min read</span>'
+    ) if part)
+    body = '<main class="frame '+esc(variant)+'" id="main"><header class="section section-edge article-header">'+breadcrumb([('/blog/','Blog'),(None,a['category'])])+'<p class="kicker mono">'+esc(kicker)+'</p><h1>'+esc(a['title'])+'</h1><p class="article-dek">'+esc(a['dek'])+'</p><div class="article-meta">'+byline+'</div></header>'
     if a.get('editorial'):
         body = body.removesuffix('</header>') + '<p class="article-shortcuts"><a href="#' + esc(a['sections'][0]['id']) + '">Jump to the steps</a></p></header>'
     if a.get('diagram'):
@@ -354,7 +389,9 @@ for a in ARTICLES:
         toc += '<details class="mobile-toc"><summary>In this guide</summary><nav aria-label="Article contents">'+toc_links+'</nav></details>'
     body += '<div class="section section-edge article-layout"><aside class="article-sidebar">'+toc+'<a class="article-back mono" href="/blog/">All articles</a></aside><article class="article-body" aria-label="'+esc(a['title'])+'">'+''.join('<section id="'+s['id']+'"><h2>'+esc(s['title'])+'</h2>'+s['html']+'</section>' for s in a['sections'])
     body += '<div class="article-product"><p>' + esc(a['productCopy']) + '</p>'
-    body += link(a['product'], esc(a['productLabel'])) + '</div></article></div>'
+    if a['product'] not in ('/how-to-connect/', '/how-to-connect/#staging', '/book-a-demo/'):
+        body += link(a['product'], esc(a['productLabel']))
+    body += '<div class="article-actions">' + link('/how-to-connect/#staging', 'Read the staging guide', 'btn primary') + link('/book-a-demo/', 'Book a demo', 'btn secondary') + '</div></div></article></div>'
     related = [next(item for item in ARTICLES if item['slug']==s) for s in a['related']]
     body += '<section class="section section-edge"><div class="section-intro"><h2>Related articles</h2></div><div class="blog-grid blog-grid-related">'+''.join(article_card(r) for r in related)+'</div></section>'
     body += '</main>'
@@ -693,9 +730,11 @@ for tag,val in [('title','Inframan engineering blog'),('link',ORIGIN+'/blog/'),(
 for a in ARTICLES:
     item = ET.SubElement(channel,'item')
     url = ORIGIN+'/blog/'+a['slug']+'/'
-    publication = datetime.fromisoformat(a['published']+'T00:00:00+05:30')
-    for tag,val in [('title',a['title']),('link',url),('guid',url),('description',a['dek']),('category',a['category']),('pubDate',format_datetime(publication))]:
+    for tag,val in [('title',a['title']),('link',url),('guid',url),('description',a['dek']),('category',a['category'])]:
         ET.SubElement(item,tag).text = val
+    if a['published']:
+        publication = datetime.combine(date.fromisoformat(a['published']), time.min, PUBLICATION_ZONE)
+        ET.SubElement(item, 'pubDate').text = format_datetime(publication)
 ET.indent(rss,space='  ')
 ET.ElementTree(rss).write(DIST/'blog/feed.xml',encoding='utf-8',xml_declaration=True)
 llms = '''# Inframan
@@ -715,11 +754,14 @@ resource_details = {
     '/compare/': 'Compare DIY Kubernetes, Inframan BYOC, and hosted PaaS operating models.',
     '/faq/': 'Six answers covering setup, deployments, pricing, technical requirements, and code and data ownership.',
     '/security/': 'Cloud permissions, secret handling, and responsibilities.',
+    '/trust/': 'Cloud identity scope, audit coverage, network boundaries, and security contact.',
     '/privacy/': 'Data residency in your cloud account vs. control plane storage and retention.',
     '/terms/': 'BYOC operational boundary, commercial metering, and liability scope.',
     '/changelog/': 'Shipped capabilities across AWS EKS, GCP GKE, CI/CD, observability, self-healing, and MCP.',
 }
 for path, label in [('/', 'Overview')] + list(LABELS.items()):
+    if path.startswith('/docs/') and path != '/docs/':
+        continue
     summary = f": {resource_details[path]}" if path in resource_details else ''
     llms += f'- [{label}]({ORIGIN}{path}){summary}\n'
 llms += '\n## Documentation chapters\n\n'

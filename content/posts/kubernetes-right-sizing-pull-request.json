@@ -1,0 +1,41 @@
+{
+  "slug": "kubernetes-right-sizing-pull-request",
+  "category": "FinOps",
+  "title": "What belongs in a Kubernetes right-sizing pull request?",
+  "seoTitle": "What belongs in a Kubernetes right-sizing pull request?",
+  "description": "Cutting a CPU request in half can make an autoscaler add replicas. Work through the numbers before you merge.",
+  "dek": "Cutting a CPU request in half can make an autoscaler add replicas. Work through the numbers before you merge.",
+  "published": null,
+  "cover": "/assets/blog/kubernetes-right-sizing-pull-request.webp",
+  "socialImage": "/assets/blog/kubernetes-right-sizing-pull-request.jpg",
+  "socialAlt": "Orange calipers measure a purple server beside an approval stamp.",
+  "sections": [
+    {
+      "id": "step-1",
+      "title": "The change looks small",
+      "html": "<p>A reviewer opens a pull request for the checkout API. It changes one CPU request from 500m to 250m. The service runs eight replicas, so the proposed change appears to free up two CPU cores. Then someone opens the autoscaler configuration.</p><p>The team scales on CPU utilisation with a target of 60%. Each pod currently uses 150m. With a 500m request, that works out to 30%. With a 250m request, the same traffic puts the service right at its target.</p>"
+    },
+    {
+      "id": "step-2",
+      "title": "Run the peak through the same calculation",
+      "html": "<p>Suppose usage reaches 225m per pod across eight replicas. That’s 45% under the old request and 90% under the new one. In a simplified calculation, eight replicas multiplied by 90 divided by 60 gives twelve replicas. Actual scaling also depends on limits, stabilisation and available metrics.</p><p>Twelve pods at 250m request three cores. The original eight requested four. At this load, the apparent two-core reduction has shrunk to one. Each extra replica also brings its own memory request and database connections.</p>"
+    },
+    {
+      "id": "step-3",
+      "title": "Give the reviewer enough evidence",
+      "html": "<p>Inframan proposes right-sizing changes through a pull request. Include a graph covering the busiest recurring event, the current scaling rule and the predicted replica count. If the sample misses a month-end job, call that out and wait for a representative run.</p><p>For workers, check how long the oldest job waits. A low CPU average can hide a growing backlog. The <a href=\"/blog/sqs-autoscaling-queue-age/\">queue age guide</a> explains how to spot that pattern.</p><p>On supported Google Cloud workloads, opening an Inframan right-sizing PR also applies the proposed resources to the running service while the review is open. Rehearse on staging and follow your change process before opening it on production. <a href=\"/docs/optimize/right-sizing/\">Read the apply and revert behavior</a> and check the <a href=\"/blog/kubernetes-cpu-requests-autoscaling/\">HPA calculation</a> first.</p>"
+    },
+    {
+      "id": "step-4",
+      "title": "Verify the saving after rollout",
+      "html": "<p>Compare equivalent peak windows. Check request latency, replica count and actual node hours. If the cluster still runs the same machines, record the result as spare capacity. Count a saving once the infrastructure bill reflects it.</p><p>Agree on a revert condition before merging. For checkout, that could be a breach of the existing latency objective during a normal peak. Keep the previous request in the pull request so the on-call engineer can restore it quickly.</p>"
+    }
+  ],
+  "related": [
+    "kubernetes-cost-optimization",
+    "sqs-autoscaling-queue-age"
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Book an Inframan demo",
+  "productCopy": "Bring a deployment manifest and a week of usage. We’ll walk through a right-sizing proposal for that service."
+}

@@ -6,12 +6,17 @@
   "description": "Follow a GitHub change from cloud setup to production. See how Inframan builds images, checks release health, routes traffic and reads logs in your account.",
   "dek": "Inframan sets up Kubernetes, delivery pipelines and monitoring in your AWS account or Google Cloud project. A developer pushes to GitHub, Inframan builds the changed services in your cloud, and your release settings decide when customers see the update.",
   "published": "2026-11-30",
-  "modified": "2026-11-30",
+  "modified": "2026-12-09",
   "variant": "field-guide",
   "cover": "/assets/blog/how-inframan-works.webp",
   "socialImage": "/assets/blog/how-inframan-works.jpg",
   "socialAlt": "Inframan architecture from GitHub and the role-checked API to cloud workers, customer cloud identities, Kubernetes, the registry and monitoring.",
   "sections": [
+    {
+      "id": "what-is-inframan",
+      "title": "What is Inframan?",
+      "html": "<p>Inframan is a bring-your-own-cloud DevOps platform for AWS and Google Cloud. It provisions Kubernetes and runs delivery pipelines and monitoring in your cloud account. Your team defines services in Git, reviews who can access the cloud resources, and uses deployment revisions to inspect releases and choose where traffic goes.</p><p>See the <a href=\"/platform/\">platform overview</a> and <a href=\"/security/\">cloud access model</a>.</p>"
+    },
     {
       "id": "connect",
       "title": "What do you connect first?",
@@ -26,6 +31,11 @@
       "id": "deploy",
       "title": "What happens after a Git push?",
       "html": "<p>Say your checkout app has a web service and an API, and you change the API’s shipping calculation. GitHub notifies Inframan. The matching pipeline builds the changed API from its Dockerfile in your infrastructure and pushes the image to your registry.</p><p>Configured pre-deploy steps run in the cluster. Inframan then records one numbered <strong>revision</strong> for the whole application. It pairs the new API image with the web service’s existing image, so you can tell exactly which versions went out together.</p>"
+    },
+    {
+      "id": "staging-config",
+      "title": "Define an automatic staging URL",
+      "html": "<p>If the service listens on port 8080, this <a href=\"/docs/deploy/domains/#automatic-addresses\">domain configuration</a> requests an automatic HTTPS address on an eligible infrastructure.</p><pre><code class=\"language-yaml\">services:\n  api:\n    port: 8080\n    auto_domain: true</code></pre><p>Use test data and confirm that the service is safe to reach from the public internet before enabling the address.</p>"
     },
     {
       "id": "traffic",

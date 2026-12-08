@@ -6,7 +6,7 @@
   "description": "Evaluate a bring-your-own-cloud PaaS as a Heroku alternative on AWS or GCP. Try one deploy, inspect permissions, and rehearse a rollback.",
   "dek": "Before moving off Heroku, give one engineer a service to deploy in your own cloud. Then ask them to roll it back.",
   "published": "2026-11-07",
-  "modified": "2026-11-30",
+  "modified": "2026-12-09",
   "cover": "/assets/blog/byoc-paas-heroku-alternative.webp",
   "socialImage": "/assets/blog/byoc-paas-heroku-alternative.jpg",
   "socialAlt": "An open violet server cabinet with two connected trays beside a separate smaller server.",
@@ -19,7 +19,7 @@
     {
       "id": "run-one-deploy",
       "title": "Run the same release twice",
-      "html": "<ol><li>Pick a service with a secret, a custom domain, and staging. Ask someone who didn’t set it up to deploy it.</li><li>Ship a second version, find its logs, and roll back. Check that the engineer can tell which version is serving.</li><li>Open your AWS or Google Cloud account and find the resources and their costs. Ask how to revoke access and who would run the service if you left.</li></ol>"
+      "html": "<ol><li>Pick a service with a secret, a custom domain, and staging. Ask someone who didn’t set it up to deploy it.</li><li>Ship a second version, find its logs, and roll back. Check that the engineer can tell which version is serving.</li><li>Open your AWS or Google Cloud account and find the resources and their costs. Ask how to revoke access and who would run the service if you left.</li></ol><p>Pick a staging service with the same startup command, health check and dependency as its original. Write down environment variable names and release steps without copying production secrets. Build it from a <a href=\"/docs/deploy/builds/\">Dockerfile</a>, start it on the documented port, then compare the response and logs from each environment. Leave the current service serving production traffic through the trial.</p><p>If it writes to a database, use a non-production copy and rehearse compatibility across two application versions. Record how to <a href=\"/docs/deploy/revisions/\">restore the tested revision</a> and when a separate data recovery plan is required. Review the <a href=\"/compare/heroku/\">Heroku comparison</a> before scheduling a cutover.</p>"
     },
     {
       "id": "cloud-fit",

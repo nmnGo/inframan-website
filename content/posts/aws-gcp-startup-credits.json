@@ -6,7 +6,7 @@
   "description": "Compare AWS Activate and Google Cloud startup credits for one workload, then calculate migration effort and the post-credit bill.",
   "dek": "Get the last full cloud invoice and highlight the charges your credit offer actually covers. That tells you more than the headline amount.",
   "published": "2026-11-08",
-  "modified": "2026-11-30",
+  "modified": "2026-12-09",
   "editorial": true,
   "cover": "/assets/blog/aws-gcp-startup-credits.webp",
   "socialImage": "/assets/blog/aws-gcp-startup-credits.jpg",
@@ -20,7 +20,7 @@
     {
       "id": "price-both",
       "title": "Price the same workload in both clouds",
-      "html": "<p>Use the same availability, latency, and usage assumptions for AWS and Google Cloud. Compare a normal month and a quieter one. For each, record what’s covered, what you pay today, and what you’ll pay after the credits run out.</p><p>If $650 of a $900 bill qualifies, the credit can cover up to $650 as long as the terms and balance allow. Budget $250 now and $900 after expiry if usage and pricing stay the same.</p>"
+      "html": "<p>Use the same availability, latency, and usage assumptions for AWS and Google Cloud. Compare a normal month and a quieter one. For each, record what’s covered, what you pay today, and what you’ll pay after the credits run out.</p><p>If $650 of a $900 bill qualifies, the credit can cover up to $650 as long as the terms and balance allow. Budget $250 now and $900 after expiry if usage and pricing stay the same.</p><p>Put the account-specific award, expiry date and eligible services next to your undiscounted estimate. Use the <a href=\"https://calculator.aws/\">AWS Pricing Calculator</a> and <a href=\"https://cloud.google.com/products/calculator\">Google Cloud Pricing Calculator</a> with the same region, availability requirement, storage retention and egress assumptions. Compare the cost through the first quarter after credits expire. Include the cost of running both stacks during the switch.</p><p>Check differences that alter the estimate, including the <a href=\"/docs/provision/cloud-comparison/\">EKS and GKE production pool options</a>. For a pilot, measure cost per completed request or job alongside latency and error rate so that the cheaper result still meets the same objective.</p>"
     },
     {
       "id": "run-a-pilot",

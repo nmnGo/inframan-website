@@ -6,11 +6,19 @@
     <description>Practical guides to cloud automation, delivery, Kubernetes, and BYOC.</description>
     <language>en</language>
     <item>
+      <title>Docker’s post-quantum update: what should a startup check?</title>
+      <link>https://getinframan.online/blog/docker-post-quantum-cryptography/</link>
+      <guid>https://getinframan.online/blog/docker-post-quantum-cryptography/</guid>
+      <description>Your customer asks whether their data is protected against future quantum attacks. You’ve updated Docker and rebuilt the image. Can you say yes? Follow one request from the customer’s browser to your API to find out.</description>
+      <category>Security &amp; operations</category>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 +0530</pubDate>
+    </item>
+    <item>
       <title>DIY Kubernetes vs Inframan: Who owns the work after deploy?</title>
       <link>https://getinframan.online/blog/diy-kubernetes-vs-inframan/</link>
       <guid>https://getinframan.online/blog/diy-kubernetes-vs-inframan/</guid>
       <description>A build can pass and a release can still stall. Here’s how to compare DIY Kubernetes with Inframan and other platforms using the work your team will actually do after launch.</description>
-      <category>Platform engineering</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Sat, 05 Dec 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -18,7 +26,7 @@
       <link>https://getinframan.online/blog/kafka-duplicate-messages/</link>
       <guid>https://getinframan.online/blog/kafka-duplicate-messages/</guid>
       <description>Kafka can replay a record after a consumer crash. Producer retries can also create duplicate records if idempotence is off. The fix depends on where the retry happened, and adding partitions introduces a separate ordering problem.</description>
-      <category>Platform engineering</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Thu, 03 Dec 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -26,7 +34,7 @@
       <link>https://getinframan.online/blog/kubernetes-postgres-connection-budget/</link>
       <guid>https://getinframan.online/blog/kubernetes-postgres-connection-budget/</guid>
       <description>Size PostgreSQL connection pools for the most pods that can be alive at once, including rollout overlap and background workers. A healthy database before the rollout can still run out of usable connections during it.</description>
-      <category>Kubernetes</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Wed, 02 Dec 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -34,7 +42,7 @@
       <link>https://getinframan.online/blog/llm-inference-goodput/</link>
       <guid>https://getinframan.online/blog/llm-inference-goodput/</guid>
       <description>Compare LLM serving setups by the share of requests that meet the latency targets your users need, then divide serving cost by that count. A GPU setup can generate more tokens per second and deliver fewer usable answers per dollar.</description>
-      <category>Cloud costs</category>
+      <category>Cloud costs &amp; FinOps</category>
       <pubDate>Wed, 02 Dec 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -42,7 +50,7 @@
       <link>https://getinframan.online/blog/preview-environments-shared-dependencies/</link>
       <guid>https://getinframan.online/blog/preview-environments-shared-dependencies/</guid>
       <description>For each pull request, deploy the code that changed and isolate everything the test can write to. Share read-only dependencies when the versions are compatible. If the test changes a schema or crosses a trust boundary, give it a separate environment.</description>
-      <category>Platform engineering</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Wed, 02 Dec 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -50,7 +58,7 @@
       <link>https://getinframan.online/blog/promote-docker-image-digest/</link>
       <guid>https://getinframan.online/blog/promote-docker-image-digest/</guid>
       <description>Build the container once, test it in staging, and deploy the same image digest to production. Keep environment configuration separate and record which version went with the image. That gives the team something it can verify during a release or rollback.</description>
-      <category>Platform engineering</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Wed, 02 Dec 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -58,7 +66,7 @@
       <link>https://getinframan.online/blog/sqs-autoscaling-queue-age/</link>
       <guid>https://getinframan.online/blog/sqs-autoscaling-queue-age/</guid>
       <description>Scale SQS consumers using backlog per ready worker, with a target based on job duration and the time a job can wait. Alert on queue age to catch delays when more workers will take time to start or hit a shared bottleneck.</description>
-      <category>Cloud automation</category>
+      <category>Cloud automation &amp; AI</category>
       <pubDate>Wed, 02 Dec 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -66,7 +74,7 @@
       <link>https://getinframan.online/blog/byoc-cloud-credits-data-ownership/</link>
       <guid>https://getinframan.online/blog/byoc-cloud-credits-data-ownership/</guid>
       <description>Bring your own cloud usually means the workload runs in a cloud account you control. To find out what that buys you, ask the vendor to walk through one deployed service, one invoice and one offboarding exercise.</description>
-      <category>Bring your own cloud</category>
+      <category>BYOC &amp; cloud strategy</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -74,7 +82,7 @@
       <link>https://getinframan.online/blog/byoc-vendor-access-test/</link>
       <guid>https://getinframan.online/blog/byoc-vendor-access-test/</guid>
       <description>Bring your own cloud (BYOC) puts workloads in your account. Before you sign, verify what the vendor can access, then disconnect it in a sandbox and see which operations still work.</description>
-      <category>Bring your own cloud</category>
+      <category>BYOC &amp; cloud strategy</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -82,7 +90,7 @@
       <link>https://getinframan.online/blog/canary-deployment-low-traffic/</link>
       <guid>https://getinframan.online/blog/canary-deployment-low-traffic/</guid>
       <description>A canary needs enough traffic on the exact customer path you changed. Set minimum exposure, compare the new release with the stable version, and decide when to hold or roll back before the first request arrives.</description>
-      <category>Platform engineering</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -90,7 +98,7 @@
       <link>https://getinframan.online/blog/cloud-cost-shared-networking/</link>
       <guid>https://getinframan.online/blog/cloud-cost-shared-networking/</guid>
       <description>When AWS compute spend looks steady and the cloud bill still rises, trace shared network charges to the services generating the traffic. Start with paid bytes and follow the path they actually took.</description>
-      <category>Cloud costs</category>
+      <category>Cloud costs &amp; FinOps</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -106,7 +114,7 @@
       <link>https://getinframan.online/blog/does-a-small-team-need-kubernetes/</link>
       <guid>https://getinframan.online/blog/does-a-small-team-need-kubernetes/</guid>
       <description>Start with the change your current platform makes hard. If you can deploy, scale and recover your services reliably today, an expected rise in traffic alone gives you little reason to move to Kubernetes.</description>
-      <category>Kubernetes</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -114,7 +122,7 @@
       <link>https://getinframan.online/blog/ecs-vs-eks-operating-cost/</link>
       <guid>https://getinframan.online/blog/ecs-vs-eks-operating-cost/</guid>
       <description>For a conventional AWS web service, ECS is a sensible starting point. EKS earns a closer look when you need Kubernetes APIs, operators or tooling your team already runs well. Price both options through the first upgrade and incident.</description>
-      <category>Kubernetes</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -122,7 +130,7 @@
       <link>https://getinframan.online/blog/eks-pod-running-but-not-ready/</link>
       <guid>https://getinframan.online/blog/eks-pod-running-but-not-ready/</guid>
       <description>In Kubernetes, Running describes a pod's lifecycle. It does not tell you whether a particular request can reach the app or whether the app can finish it. Start with the failing request and follow its route.</description>
-      <category>Kubernetes</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -130,7 +138,7 @@
       <link>https://getinframan.online/blog/how-inframan-works/</link>
       <guid>https://getinframan.online/blog/how-inframan-works/</guid>
       <description>Inframan sets up Kubernetes, delivery pipelines and monitoring in your AWS account or Google Cloud project. A developer pushes to GitHub, Inframan builds the changed services in your cloud, and your release settings decide when customers see the update.</description>
-      <category>Platform engineering</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -138,7 +146,7 @@
       <link>https://getinframan.online/blog/internal-developer-platform-adoption/</link>
       <guid>https://getinframan.online/blog/internal-developer-platform-adoption/</guid>
       <description>If a developer reaches for an old deployment script during an incident, watch what the script lets them do. A platform wins repeat use when it gives the same person a safe, predictable way to ship and recover.</description>
-      <category>Platform engineering</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -146,7 +154,7 @@
       <link>https://getinframan.online/blog/kubernetes-cpu-requests-autoscaling/</link>
       <guid>https://getinframan.online/blog/kubernetes-cpu-requests-autoscaling/</guid>
       <description>A Kubernetes CPU request affects where a pod fits and, for a CPU utilization-based Horizontal Pod Autoscaler (HPA), when the app scales. Changing the request can trigger more replicas at the same CPU usage.</description>
-      <category>Kubernetes</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -154,7 +162,7 @@
       <link>https://getinframan.online/blog/kubernetes-spot-jobs-retries-checkpoints/</link>
       <guid>https://getinframan.online/blog/kubernetes-spot-jobs-retries-checkpoints/</guid>
       <description>For a batch job on Spot, measure what it costs to finish. An interrupted job can have a low hourly rate and a high cost per result when every replacement starts from zero.</description>
-      <category>Kubernetes</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -178,7 +186,7 @@
       <link>https://getinframan.online/blog/when-to-leave-vercel-hosting-costs/</link>
       <guid>https://getinframan.online/blog/when-to-leave-vercel-hosting-costs/</guid>
       <description>A cheaper server can be the right move. Put a price on the migration and the extra work each month, then work out how long the savings take to pay you back.</description>
-      <category>Cloud costs</category>
+      <category>Cloud costs &amp; FinOps</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -186,7 +194,7 @@
       <link>https://getinframan.online/blog/when-to-outgrow-single-vps-paas/</link>
       <guid>https://getinframan.online/blog/when-to-outgrow-single-vps-paas/</guid>
       <description>A single VPS can be a good home for a production app. The point to reconsider it is when losing that machine would keep customers offline or lose more data than the business can tolerate.</description>
-      <category>Platform engineering</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -194,7 +202,7 @@
       <link>https://getinframan.online/blog/why-vercel-bill-went-up/</link>
       <guid>https://getinframan.online/blog/why-vercel-bill-went-up/</guid>
       <description>Start with the line item that grew. An extra seat, a busy function and a large file served thousands of times can all raise the same invoice. Each one calls for a different fix.</description>
-      <category>Cloud costs</category>
+      <category>Cloud costs &amp; FinOps</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -210,7 +218,7 @@
       <link>https://getinframan.online/blog/aws-disaster-recovery-account-access/</link>
       <guid>https://getinframan.online/blog/aws-disaster-recovery-account-access/</guid>
       <description>Your backup can be healthy and still be out of reach. Run a recovery drill where the production AWS account is unavailable.</description>
-      <category>Cloud strategy</category>
+      <category>BYOC &amp; cloud strategy</category>
       <pubDate>Mon, 16 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -218,7 +226,7 @@
       <link>https://getinframan.online/blog/linkedin-argo-cd-gitops/</link>
       <guid>https://getinframan.online/blog/linkedin-argo-cd-gitops/</guid>
       <description>At LinkedIn’s scale, a release could slow down because of activity elsewhere in the same Kubernetes cluster. Here’s what the team changed.</description>
-      <category>Kubernetes</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Fri, 13 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -226,7 +234,7 @@
       <link>https://getinframan.online/blog/cloud-cost-after-startup-credits/</link>
       <guid>https://getinframan.online/blog/cloud-cost-after-startup-credits/</guid>
       <description>Open last month’s invoice and find the subtotal before credits. Use that number as the starting point for your budget.</description>
-      <category>FinOps</category>
+      <category>Cloud costs &amp; FinOps</category>
       <pubDate>Thu, 12 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -234,7 +242,7 @@
       <link>https://getinframan.online/blog/deploy-ai-api-to-production/</link>
       <guid>https://getinframan.online/blog/deploy-ai-api-to-production/</guid>
       <description>Pick one request your model handles well in the notebook. Follow it through staging, load testing, and a rollback before it reaches customers.</description>
-      <category>AI infrastructure</category>
+      <category>Cloud automation &amp; AI</category>
       <pubDate>Wed, 11 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -242,7 +250,7 @@
       <link>https://getinframan.online/blog/first-devops-hire-or-automation/</link>
       <guid>https://getinframan.online/blog/first-devops-hire-or-automation/</guid>
       <description>Before you write a DevOps job description, look at what pulled people away from product work last week.</description>
-      <category>Cloud automation</category>
+      <category>Cloud automation &amp; AI</category>
       <pubDate>Tue, 10 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -250,7 +258,7 @@
       <link>https://getinframan.online/blog/devops-automation-after-the-merge/</link>
       <guid>https://getinframan.online/blog/devops-automation-after-the-merge/</guid>
       <description>A pull request can be ready by lunch and reach users the next day. Look at the gap between those two events.</description>
-      <category>Cloud automation</category>
+      <category>Cloud automation &amp; AI</category>
       <pubDate>Mon, 09 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -258,7 +266,7 @@
       <link>https://getinframan.online/blog/aws-gcp-startup-credits/</link>
       <guid>https://getinframan.online/blog/aws-gcp-startup-credits/</guid>
       <description>Get the last full cloud invoice and highlight the charges your credit offer actually covers. That tells you more than the headline amount.</description>
-      <category>FinOps</category>
+      <category>Cloud costs &amp; FinOps</category>
       <pubDate>Sun, 08 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -266,7 +274,7 @@
       <link>https://getinframan.online/blog/byoc-paas-heroku-alternative/</link>
       <guid>https://getinframan.online/blog/byoc-paas-heroku-alternative/</guid>
       <description>Before moving off Heroku, give one engineer a service to deploy in your own cloud. Then ask them to roll it back.</description>
-      <category>Cloud strategy</category>
+      <category>BYOC &amp; cloud strategy</category>
       <pubDate>Sat, 07 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -274,7 +282,7 @@
       <link>https://getinframan.online/blog/kubernetes-cost-optimization/</link>
       <guid>https://getinframan.online/blog/kubernetes-cost-optimization/</guid>
       <description>Before you change a replica count, find out what the service costs today and how much headroom it needs at the busiest time of day.</description>
-      <category>Cloud costs</category>
+      <category>Cloud costs &amp; FinOps</category>
       <pubDate>Fri, 06 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -282,7 +290,7 @@
       <link>https://getinframan.online/blog/kubernetes-without-a-platform-team/</link>
       <guid>https://getinframan.online/blog/kubernetes-without-a-platform-team/</guid>
       <description>If your team runs Kubernetes between product tickets, start with a single deployment path an engineer can use without calling the person who set it up.</description>
-      <category>Platform engineering</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Thu, 05 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -290,7 +298,7 @@
       <link>https://getinframan.online/blog/gcp-deployment-checklist/</link>
       <guid>https://getinframan.online/blog/gcp-deployment-checklist/</guid>
       <description>A green build can still leave you with an app that can’t reach its database. Here’s what to check before a service takes real traffic on Google Cloud.</description>
-      <category>Deployment</category>
+      <category>Kubernetes &amp; platform engineering</category>
       <pubDate>Wed, 04 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -298,7 +306,7 @@
       <link>https://getinframan.online/blog/cloud-automation-checklist/</link>
       <guid>https://getinframan.online/blog/cloud-automation-checklist/</guid>
       <description>Pick one release people keep doing by hand. Walk it from cloud access to rollback before you try to automate more.</description>
-      <category>Automation</category>
+      <category>Cloud automation &amp; AI</category>
       <pubDate>Tue, 03 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -306,7 +314,7 @@
       <link>https://getinframan.online/blog/managed-cloud-vs-managed-services/</link>
       <guid>https://getinframan.online/blog/managed-cloud-vs-managed-services/</guid>
       <description>When production goes down after a release, who opens the logs, who can roll back, and who tells customers? Use those answers to compare cloud operating models.</description>
-      <category>Cloud strategy</category>
+      <category>BYOC &amp; cloud strategy</category>
       <pubDate>Mon, 02 Nov 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -314,8 +322,36 @@
       <link>https://getinframan.online/blog/bring-your-own-cloud-explained/</link>
       <guid>https://getinframan.online/blog/bring-your-own-cloud-explained/</guid>
       <description>If a platform runs apps in your cloud account, who can change them, who gets paged, and what happens when you leave?</description>
-      <category>Cloud strategy</category>
+      <category>BYOC &amp; cloud strategy</category>
       <pubDate>Sun, 01 Nov 2026 00:00:00 +0530</pubDate>
+    </item>
+    <item>
+      <title>What should an AI agent investigate inside your cluster?</title>
+      <link>https://getinframan.online/blog/kubernetes-investigation-agents/</link>
+      <guid>https://getinframan.online/blog/kubernetes-investigation-agents/</guid>
+      <description>Give an agent one question about a failing deployment. Judge the answer by the evidence an on-call engineer can check.</description>
+      <category>Cloud automation &amp; AI</category>
+    </item>
+    <item>
+      <title>What belongs in a Kubernetes right-sizing pull request?</title>
+      <link>https://getinframan.online/blog/kubernetes-right-sizing-pull-request/</link>
+      <guid>https://getinframan.online/blog/kubernetes-right-sizing-pull-request/</guid>
+      <description>Cutting a CPU request in half can make an autoscaler add replicas. Work through the numbers before you merge.</description>
+      <category>Cloud costs &amp; FinOps</category>
+    </item>
+    <item>
+      <title>Who runs Kubernetes when the cloud account is yours?</title>
+      <link>https://getinframan.online/blog/managed-kubernetes-your-account/</link>
+      <guid>https://getinframan.online/blog/managed-kubernetes-your-account/</guid>
+      <description>Follow one release through GKE or EKS to see where platform operations end and your engineering team takes over.</description>
+      <category>BYOC &amp; cloud strategy</category>
+    </item>
+    <item>
+      <title>Can the previous release still take traffic?</title>
+      <link>https://getinframan.online/blog/release-rollback-traffic/</link>
+      <guid>https://getinframan.online/blog/release-rollback-traffic/</guid>
+      <description>A checkout release passes its health checks but fails on real orders. Here’s how to rehearse the route back before you need it.</description>
+      <category>Kubernetes &amp; platform engineering</category>
     </item>
   </channel>
 </rss>

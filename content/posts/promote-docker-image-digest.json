@@ -6,7 +6,7 @@
   "description": "Build a container once, promote the same digest from staging to production and keep enough release information to verify rollback.",
   "dek": "Build the container once, test it in staging, and deploy the same image digest to production. Keep environment configuration separate and record which version went with the image. That gives the team something it can verify during a release or rollback.",
   "published": "2026-12-02",
-  "modified": "2026-12-02",
+  "modified": "2026-12-09",
   "seriesDate": "2026-12-23",
   "variant": "field-guide",
   "cover": "/assets/blog/promote-docker-image-digest.webp",
@@ -16,7 +16,7 @@
     {
       "id": "same-commit",
       "title": "Why can two builds from the same Git commit behave differently?",
-      "html": "<p>A staging build passes at 10:00. Production rebuilds the same commit at 15:00 and pulls a newer base image under the same tag. Your diff is empty, but you’re deploying a different artifact. Similar changes can come from unpinned dependencies or a build-time setting that quietly changes between environments.</p><p>Aravindhan’s guide separates runtime configuration from the image. Kostis Kapelonis’s CI/CD guidance puts the deployable artifact at the centre of the pipeline. A useful rule for production approval follows from both: approve the image digest that passed staging, alongside the environment configuration you intend to launch it with. <a href=\"https://fenaravindhan.medium.com/build-once-deploy-many-promoting-one-image-through-dev-staging-and-prod-23f3783ca176\">Aravindhan on promoting one image through staging and production</a> · <a href=\"https://medium.com/containers-101/enterprise-ci-cd-best-practices-part-1-94a0aa87b4e\">Kostis Kapelonis on CI/CD practices and artifact promotion</a></p>"
+      "html": "<p>A staging build passes at 10:00. Production rebuilds the same commit at 15:00 and pulls a newer base image under the same tag. Your diff is empty, but you’re deploying a different artifact. Similar changes can come from unpinned dependencies or a build-time setting that quietly changes between environments.</p><p>Record the digest that passed staging alongside the environment configuration you intend to launch it with. <a href=\"https://docs.docker.com/reference/cli/docker/image/pull/#pull-an-image-by-digest-immutable-identifier\">Docker documents how to pull by digest</a>. For an Inframan release, compare the images recorded in the <a href=\"/docs/deploy/revisions/\">revision history</a> before restoring traffic.</p>"
     },
     {
       "id": "record-the-release",

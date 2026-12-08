@@ -6,7 +6,7 @@
   "description": "Calculate a PostgreSQL connection budget that includes Kubernetes autoscaling, rolling deployment overlap, workers and headroom for recovery.",
   "dek": "Size PostgreSQL connection pools for the most pods that can be alive at once, including rollout overlap and background workers. A healthy database before the rollout can still run out of usable connections during it.",
   "published": "2026-12-02",
-  "modified": "2026-12-02",
+  "modified": "2026-12-09",
   "seriesDate": "2026-12-17",
   "variant": "field-guide",
   "cover": "/assets/blog/kubernetes-postgres-connection-budget.webp",
@@ -21,7 +21,7 @@
     {
       "id": "pooler-tradeoffs",
       "title": "When does PgBouncer help?",
-      "html": "<p>A transaction pool can let many client connections take turns using fewer PostgreSQL connections. It helps when clients spend a lot of time idle between queries. A transaction that holds a connection for a long time still occupies one for its duration. Use actual pooler limits across users, databases and replicas when you run the calculation again.</p><p>Sultan Mahmud describes running into the limits of application-level pooling. Miro Engineering’s setup puts PgBouncer in front of database replicas as part of a broader architecture. Before adopting transaction pooling, test features that expect session state, such as session-level locks or temporary tables your code expects to survive between transactions. <a href=\"https://medium.com/%40kazisultanmahmud/scaling-database-connections-from-sqlalchemy-pools-to-pgbouncer-in-a-production-url-shortener-03b780a9467a\">Sultan Mahmud on application pools and PgBouncer</a> · <a href=\"https://medium.com/miro-engineering/implementing-fault-tolerance-postgresql-cluster-with-patroni-f008471a99b1\">Miro Engineering on PgBouncer alongside PostgreSQL replicas</a> · <a href=\"https://www.pgbouncer.org/features.html\">PgBouncer documentation on pooling modes</a></p>"
+      "html": "<p>A transaction pool can let many client connections take turns using fewer PostgreSQL connections. It helps when clients spend a lot of time idle between queries. A transaction that holds a connection for a long time still occupies one for its duration. Use actual pooler limits across users, databases and replicas when you run the calculation again.</p><p>A transaction pool returns the server connection to the pool at transaction end. Before using it, test features that expect session state, including session-level advisory locks and temporary tables intended to survive transactions. The <a href=\"https://www.pgbouncer.org/features.html\">PgBouncer compatibility table</a> lists supported behaviors by pooling mode. Check for connection spikes during <a href=\"/docs/deploy/revisions/\">rollouts</a> as well as steady state.</p>"
     },
     {
       "id": "test-surge",

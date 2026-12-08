@@ -6,7 +6,7 @@
   "description": "Plan a cloud database migration rollback after cutover. Record the write boundary, reconcile changed records and test recovery before going live.",
   "dek": "Before the new database starts accepting writes, rollback can be as simple as returning to the old database. After the first new write, rollback also means preserving everything customers changed on the new side.",
   "published": "2026-11-30",
-  "modified": "2026-11-30",
+  "modified": "2026-12-09",
   "variant": "field-guide",
   "cover": "/assets/blog/database-migration-rollback-after-cutover.webp",
   "socialImage": "/assets/blog/database-migration-rollback-after-cutover.jpg",
@@ -20,7 +20,7 @@
     {
       "id": "replay-and-validate",
       "title": "How do you protect the writes made after cutover?",
-      "html": "<p>A rollback can use a tested reverse replication path or a replay of durable changes into the old system. Verify the replay handles updates and deletes as well as inserts. If the old schema can’t represent a new record, decide how to recover forward before the first production write.</p><p>Airbnb’s key-value store migration describes keeping writes durable and using shadow reads and dual-write modes. project44’s engineering team used change capture to move records without inserting dual-write logic throughout the old service. The common idea is to make the change stream something you can inspect and validate.</p>"
+      "html": "<p>A rollback can use a tested reverse replication path or a replay of durable changes into the old system. Verify the replay handles updates and deletes as well as inserts. If the old schema can’t represent a new record, decide how to recover forward before the first production write.</p><p>Use a change stream your team can inspect and validate. Compare record counts by key range and reconcile a sample of recent, updated and deleted records before switching writes again. If you use AWS DMS, review <a href=\"https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html\">its data validation reports and limitations</a>. For a larger cutover, rehearse <a href=\"/blog/migrate-vercel-railway-supabase-to-aws/\">the service migration</a> separately from the data restore.</p>"
     },
     {
       "id": "test-business-records",

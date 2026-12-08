@@ -1,0 +1,41 @@
+{
+  "slug": "managed-kubernetes-your-account",
+  "category": "Bring your own cloud",
+  "title": "Who runs Kubernetes when the cloud account is yours?",
+  "seoTitle": "Who runs Kubernetes when the cloud account is yours?",
+  "description": "Follow one release through GKE or EKS to see where platform operations end and your engineering team takes over.",
+  "dek": "Follow one release through GKE or EKS to see where platform operations end and your engineering team takes over.",
+  "published": null,
+  "cover": "/assets/blog/managed-kubernetes-your-account.webp",
+  "socialImage": "/assets/blog/managed-kubernetes-your-account.jpg",
+  "socialAlt": "Two purple servers behind an orange rail with a brass padlock and wrench.",
+  "sections": [
+    {
+      "id": "step-1",
+      "title": "Put one service on the whiteboard",
+      "html": "<p>A founder asks who owns production. The cloud invoice goes to the company, the platform runs deployments and a backend engineer gets the alert when checkout slows down. All three answers can be true. The useful question is who can take the next action.</p><p>Draw the path of a checkout request from the gateway to the service and its database. Under each component, write down who can change it and who gets called if it fails. Leave unknowns blank. Those blanks are the agenda for your platform review.</p>"
+    },
+    {
+      "id": "step-2",
+      "title": "Follow a commit into your account",
+      "html": "<p>With Inframan, the Kubernetes cluster runs in your AWS or Google Cloud account on EKS or GKE. Inframan handles platform operations such as the delivery pipeline, gateway and monitoring. Your team chooses the application change and defines what a successful checkout looks like.</p><p>Pick a recent commit. Ask someone to find the build, the running version in the cluster and the gateway route receiving traffic. Then switch to the cloud console and locate the resources behind that route. This connects a developer’s release history to the infrastructure the company pays for.</p>"
+    },
+    {
+      "id": "step-3",
+      "title": "Walk through a failed checkout",
+      "html": "<p>Suppose the gateway reports timeouts after the release. The platform operator checks whether requests reached healthy replicas. The application owner checks whether those replicas are waiting on a database connection. Agree in advance who can move traffic back while that investigation continues.</p><p>Write the escalation contact and the approval owner next to the route. If a support agreement covers only certain hours, assign the remaining hours explicitly.</p>"
+    },
+    {
+      "id": "step-4",
+      "title": "Test the handover",
+      "html": "<p>In a staging account, have an engineer locate the logs, identify the live image and explain how to recover the service if the platform console is unavailable. Record any step that depends on a vendor-only permission.</p><p>Use the <a href=\"/blog/prove-a-byoc-cloud-migration/\">BYOC migration rehearsal</a> to turn those gaps into acceptance checks. A good handover ends with a teammate repeating the exercise unaided.</p><p>Write down which cloud roles your team can revoke, what keeps running after revocation and which operations stop. Review <a href=\"/docs/provision/cloud-comparison/\">the differences between EKS and GKE</a> and the <a href=\"/trust/\">access and audit boundaries</a> during the pilot.</p>"
+    }
+  ],
+  "related": [
+    "prove-a-byoc-cloud-migration",
+    "kubernetes-investigation-agents"
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Book an Inframan demo",
+  "productCopy": "Bring one service and your cloud account structure. We’ll map who deploys it, who gets paged and how to recover it."
+}

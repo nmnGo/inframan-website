@@ -6,7 +6,7 @@
   "description": "Learn how Kubernetes CPU requests affect pod scheduling and Horizontal Pod Autoscaler decisions. Use a worked example to avoid a scaling surprise.",
   "dek": "A Kubernetes CPU request affects where a pod fits and, for a CPU utilization-based Horizontal Pod Autoscaler (HPA), when the app scales. Changing the request can trigger more replicas at the same CPU usage.",
   "published": "2026-11-30",
-  "modified": "2026-11-30",
+  "modified": "2026-12-09",
   "variant": "field-guide",
   "cover": "/assets/blog/kubernetes-cpu-requests-autoscaling.webp",
   "socialImage": "/assets/blog/kubernetes-cpu-requests-autoscaling.jpg",
@@ -25,7 +25,7 @@
     {
       "id": "test-rightsizing",
       "title": "What should you watch during a rightsizing test?",
-      "html": "<p>Change one workload at a time. Compare tail latency, CPU throttling, desired versus ready replicas and node count through a normal period and a burst. If the HPA calls for ten pods but six become ready, check scheduling and node capacity before lowering requests again.</p><p>For a worker, verify that CPU tracks the customer outcome you care about. A worker waiting on a slow service may use little CPU while queue age climbs. Track queue age alongside CPU when evaluating the scaling policy.</p>"
+      "html": "<p>Change one workload at a time. Compare tail latency, CPU throttling, desired versus ready replicas and node count through a normal period and a burst. If the HPA calls for ten pods but six become ready, check scheduling and node capacity before lowering requests again.</p><p>For a worker, verify that CPU tracks the customer outcome you care about. A worker waiting on a slow service may use little CPU while queue age climbs. Track queue age alongside CPU when evaluating the scaling policy.</p><p>Collect the current scaling target, resource requests and observed replicas in a test namespace before editing them. Replace <code>staging</code> and <code>checkout</code> with your values.</p><pre><code class=\"language-bash\">kubectl -n staging describe hpa checkout\nkubectl -n staging get deployment checkout -o yaml\nkubectl -n staging get pods -o wide</code></pre><p>Use the <a href=\"https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#algorithm-details\">Kubernetes HPA formula</a> to predict the new replica count at peak. Compare total CPU requests and latency after the change. Review the <a href=\"/blog/kubernetes-right-sizing-pull-request/\">evidence checklist</a> before proposing the same edit in a shared environment.</p>"
     }
   ],
   "sources": [

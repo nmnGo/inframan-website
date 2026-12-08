@@ -256,6 +256,12 @@
     "mintlifySource": "https://inframan.mintlify.app/get-started/how-it-works"
   },
   {
+    "slug": "get-started/endpoints",
+    "title": "Console, API and MCP endpoints",
+    "description": "Find the hosted console sign-in, CLI origin, machine-readable HTTP API catalog and MCP connection guide.",
+    "short": "Endpoints and API catalog"
+  },
+  {
     "slug": "get-started/sdk",
     "title": "The Go SDK",
     "description": "Call Inframan's API from Go with inframan-go: sign in as a person or a service account, and call any operation by name or through typed methods.",
@@ -545,6 +551,12 @@
     "mintlify": true,
     "source": "https://www.inframan.cloud/docs/provision/landing-zone",
     "mintlifySource": "https://inframan.mintlify.app/provision/landing-zone"
+  },
+  {
+    "slug": "provision/cloud-comparison",
+    "title": "AWS and Google Cloud capabilities",
+    "description": "Compare EKS and GKE provisioning, production node pools, right-sizing, control-plane options and network boundaries.",
+    "short": "AWS and Google Cloud"
   },
   {
     "slug": "provision/node-pools",

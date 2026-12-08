@@ -1,0 +1,41 @@
+{
+  "slug": "release-rollback-traffic",
+  "category": "Platform engineering",
+  "title": "Can the previous release still take traffic?",
+  "seoTitle": "Can the previous release still take traffic?",
+  "description": "A checkout release passes its health checks but fails on real orders. Here’s how to rehearse the route back before you need it.",
+  "dek": "A checkout release passes its health checks but fails on real orders. Here’s how to rehearse the route back before you need it.",
+  "published": null,
+  "cover": "/assets/blog/release-rollback-traffic.webp",
+  "socialImage": "/assets/blog/release-rollback-traffic.jpg",
+  "socialAlt": "A railway switch routes purple release crates along two tracks.",
+  "sections": [
+    {
+      "id": "step-1",
+      "title": "Start with the order that failed",
+      "html": "<p>Imagine the new checkout service answers every health probe. It also rejects addresses with an empty second line. The dashboard stays green while customers abandon their baskets. Which signal would send traffic back?</p><p>Pick a customer action you can repeat. For this release, use a test order with a single-line address and verify that it reaches confirmation exactly once. Run it against the current version before you change anything.</p>"
+    },
+    {
+      "id": "step-2",
+      "title": "Keep a known release available",
+      "html": "<p>Inframan pairs immutable releases with traffic routing. Record the working release identifier, its image digest and the configuration it expects. A fresh build from yesterday’s branch can pick up a different dependency. The guide to <a href=\"/blog/promote-docker-image-digest/\">promoting an image by digest</a> shows how to keep the artifact stable.</p><p>Check whether the previous version can handle the full load. If it has scaled down, measure how long its replicas take to become ready. Include that delay in the recovery estimate.</p>"
+    },
+    {
+      "id": "step-3",
+      "title": "Test what happens to an order in progress",
+      "html": "<p>In staging, create an order through the new version and complete it through the old one. Watch for fields the old reader cannot parse and background jobs it cannot consume. Routing affects incoming requests. It leaves saved rows and queued work in place.</p><p>If the old version fails this exercise, pause the rollout. Keep both formats readable through the rollback window. The <a href=\"/blog/database-migration-rollback-after-cutover/\">database cutover guide</a> covers what to do when writes have already diverged.</p>"
+    },
+    {
+      "id": "step-4",
+      "title": "Time the recovery",
+      "html": "<p>Start the clock when the test order fails. Shift traffic back, confirm which release serves the next request and repeat the order. Stop the clock when the confirmation appears and the payment record shows a single charge. Save the elapsed time and the slowest step in the release notes.</p><p>Record the baseline revision and digest before shifting traffic. After the rollback, verify a known customer action and check traffic volumes for both revisions over the same window. See <a href=\"/docs/deploy/revisions/\">revision traffic controls</a> and the <a href=\"/blog/promote-docker-image-digest/\">immutable release checklist</a>.</p>"
+    }
+  ],
+  "related": [
+    "promote-docker-image-digest",
+    "database-migration-rollback-after-cutover"
+  ],
+  "product": "/book-a-demo/",
+  "productLabel": "Book an Inframan demo",
+  "productCopy": "Bring your last deployment. We’ll trace the route from a failed checkout to a verified recovery."
+}

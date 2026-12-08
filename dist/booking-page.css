@@ -125,6 +125,8 @@
 }
 
 .booking-main .calendar-grid { min-block-size: 15rem; align-content: start; }
+.booking-page :is(#prev-month, #next-month) { min-inline-size: 44px; min-block-size: 44px; }
+.booking-page :is(.booking-step, .calendar-caption, .booking-note) { font-size: .875rem; }
 @media (max-width: 700px) {
   .booking-page .time-options, .briefing .time-options { block-size: auto; overflow: visible; }
 }

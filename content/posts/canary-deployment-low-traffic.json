@@ -6,7 +6,7 @@
   "description": "Evaluate low-traffic canary deployments with a comparable baseline, minimum exposure and a rollback rule for the customer path that changed.",
   "dek": "A canary needs enough traffic on the exact customer path you changed. Set minimum exposure, compare the new release with the stable version, and decide when to hold or roll back before the first request arrives.",
   "published": "2026-11-30",
-  "modified": "2026-11-30",
+  "modified": "2026-12-09",
   "variant": "field-guide",
   "cover": "/assets/blog/canary-deployment-low-traffic.webp",
   "socialImage": "/assets/blog/canary-deployment-low-traffic.jpg",
@@ -15,7 +15,7 @@
     {
       "id": "pick-the-signal",
       "title": "Which metric tells you whether the release worked?",
-      "html": "<p>Suppose the release changes CSV export. The service-wide error chart can stay green while exports fail. Compare the export completion rate and time to download for the canary and stable versions. Segment by relevant factors such as account size or export format if those change how the code runs.</p><p>Adobe’s engineering team describes comparing canary and baseline metrics. Cindy Sridharan puts canarying in the context of deliberately controlling real production exposure. Both ideas help you choose a signal tied to the customer action that changed.</p>"
+      "html": "<p>Suppose the release changes CSV export. The service-wide error chart can stay green while exports fail. Compare the export completion rate and time to download for the canary and stable versions. Segment by relevant factors such as account size or export format if those change how the code runs.</p><p>Choose a metric tied to the customer action that changed. Compare it between the old and new versions over the same window and count the eligible requests. See the <a href=\"https://sre.google/workbook/canarying-releases/\">Google SRE Workbook’s guide to canarying releases</a> for selecting and evaluating signals.</p>"
     },
     {
       "id": "enough-exposure",

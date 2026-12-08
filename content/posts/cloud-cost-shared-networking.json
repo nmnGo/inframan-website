@@ -6,7 +6,7 @@
   "description": "Trace shared AWS network spend to the applications generating it. Split usage-based NAT charges by bytes and give fixed costs an explicit owner.",
   "dek": "When AWS compute spend looks steady and the cloud bill still rises, trace shared network charges to the services generating the traffic. Start with paid bytes and follow the path they actually took.",
   "published": "2026-11-30",
-  "modified": "2026-11-30",
+  "modified": "2026-12-09",
   "variant": "field-guide",
   "cover": "/assets/blog/cloud-cost-shared-networking.webp",
   "socialImage": "/assets/blog/cloud-cost-shared-networking.jpg",
@@ -15,7 +15,7 @@
     {
       "id": "find-the-meter",
       "title": "Which network charges should you look for?",
-      "html": "<p>Start with one week and one line item, such as NAT gateway data processing, cross-zone data transfer or internet egress. Check the account, region and service behind that charge. Draw the path one request or job takes and mark the hops that generate costs. A service pulling the same large object every minute can generate plenty of billed bytes even if its request count looks modest.</p><p>PayU’s engineering team started by examining network traffic patterns. Upstart describes prioritizing its largest opportunities and includes network costs alongside compute and storage. Give yourself one bill line to explain before trying to optimize all three.</p>"
+      "html": "<p>Start with one week and one line item, such as NAT gateway data processing, cross-zone data transfer or internet egress. Check the account, region and service behind that charge. Draw the path one request or job takes and mark the hops that generate costs. A service pulling the same large object every minute can generate plenty of billed bytes even if its request count looks modest.</p><p>Start with one bill line. For Google Cloud, use <a href=\"https://docs.cloud.google.com/nat/docs/monitoring\">Cloud NAT logs and metrics</a> to identify connections and check for allocation errors. For AWS, compare the NAT gateway’s billed data and processing charges with the gateway’s traffic over the same window.</p>"
     },
     {
       "id": "assign-shared-costs",
