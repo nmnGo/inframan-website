@@ -42,7 +42,10 @@ https://getinframan.online/docs/secure/ai-assistants/.
 
 ## Rates
 
-- Compute: $52 per vCPU per month, prorated at $0.001187 per minute.
-- Memory: $24 per GB RAM per month, prorated at $0.000548 per minute.
+- Compute: $13 per vCPU per month.
+- Memory: $6 per GB RAM per month.
+
+The fee is prorated for CPU and RAM requested by customer apps and installed add-ons.
+Inframan’s own platform services are excluded from the standard platform fee.
 The estimator is at https://getinframan.online/pricing/.
 AWS or Google Cloud bills underlying infrastructure separately.

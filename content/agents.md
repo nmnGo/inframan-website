@@ -43,5 +43,8 @@ https://getinframan.online/docs/secure/ai-assistants/.
 ## Rates
 
 <!-- METERED_RATES -->
+
+The fee is prorated for CPU and RAM requested by customer apps and installed add-ons.
+Inframan’s own platform services are excluded from the standard platform fee.
 The estimator is at https://getinframan.online/pricing/.
 AWS or Google Cloud bills underlying infrastructure separately.

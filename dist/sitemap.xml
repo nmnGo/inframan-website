@@ -192,6 +192,24 @@
     <loc>https://getinframan.online/compare/</loc>
   </url>
   <url>
+    <loc>https://getinframan.online/compare/heroku/</loc>
+  </url>
+  <url>
+    <loc>https://getinframan.online/compare/northflank/</loc>
+  </url>
+  <url>
+    <loc>https://getinframan.online/compare/porter/</loc>
+  </url>
+  <url>
+    <loc>https://getinframan.online/compare/qovery/</loc>
+  </url>
+  <url>
+    <loc>https://getinframan.online/compare/railway/</loc>
+  </url>
+  <url>
+    <loc>https://getinframan.online/compare/render/</loc>
+  </url>
+  <url>
     <loc>https://getinframan.online/docs/</loc>
   </url>
   <url>
@@ -325,6 +343,9 @@
   </url>
   <url>
     <loc>https://getinframan.online/docs/monitor/traces/</loc>
+  </url>
+  <url>
+    <loc>https://getinframan.online/docs/monitor/troubleshooting/</loc>
   </url>
   <url>
     <loc>https://getinframan.online/docs/optimize/autoscaling/</loc>
@@ -475,5 +496,8 @@
   </url>
   <url>
     <loc>https://getinframan.online/terms/</loc>
+  </url>
+  <url>
+    <loc>https://getinframan.online/trust/</loc>
   </url>
 </urlset>

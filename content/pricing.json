@@ -1,15 +1,28 @@
 {
   "rates": [
-    {"id": "vcpu", "label": "Compute", "unit": "vCPU", "monthly": 52, "perMinute": "0.001187", "default": 2, "scale": 32},
-    {"id": "ram", "label": "Memory", "unit": "GB RAM", "monthly": 24, "perMinute": "0.000548", "default": 4, "scale": 128}
+    {
+      "id": "vcpu",
+      "label": "Compute",
+      "unit": "vCPU",
+      "monthly": 13,
+      "default": 2,
+      "scale": 32
+    },
+    {
+      "id": "ram",
+      "label": "Memory",
+      "unit": "GB RAM",
+      "monthly": 6,
+      "default": 4,
+      "scale": 128
+    }
   ],
   "features": [
-    "0% markup on AWS and Google Cloud compute",
-    "Unlimited seats, clusters, and environments",
+    "Deployments, rollbacks, and custom domains",
     "One-click app marketplace",
-    "Optional zero-trust networking",
-    "Knative scale-to-zero ($0 on idle non-prod)",
-    "Karpenter and resource rightsizing",
+    "Optional zero-trust networking on eligible Google Cloud clusters",
+    "Scale-to-zero for eligible Knative services",
+    "Karpenter node provisioning on AWS EKS",
     "Managed Prometheus, Loki, and Tempo",
     "Vulnerability scanning and fix pull requests"
   ],
@@ -22,7 +35,7 @@
     {
       "id": "metered-billing",
       "question": "How does metered billing work?",
-      "answer": "The meter follows the CPU and memory requests for your apps, installed add-ons, and Inframan-managed services inside your clusters. Inframan measures those requests by the minute, so a temporary increase in capacity is billed only for the time it was requested."
+      "answer": "The meter follows the CPU and memory requests for your apps and installed add-ons. The fee is prorated based on recorded resource requests over a 730-hour billing month."
     },
     {
       "id": "scale-to-zero-billing",
@@ -32,12 +45,12 @@
     {
       "id": "cluster-and-seat-fees",
       "question": "Are there fees for clusters, environments, or seats?",
-      "answer": "You can add clusters and environments and invite your team without a separate charge for each one. The platform fee is based on the CPU and memory those Inframan-managed workloads request."
+      "answer": "You can add clusters and environments and invite your team without a separate charge for each one. The platform fee follows CPU and memory requested by your apps and installed add-ons."
     },
     {
       "id": "platform-service-billing",
-      "question": "Which platform services count toward the meter?",
-      "answer": "Inframan meters in-cluster services it runs for you, including the ingress gateway, CI/CD, and monitoring. The Inframan control plane, its workers, builder machines, and services run by your cloud provider such as Kubernetes DNS are excluded."
+      "question": "Do Inframan’s own services add to the platform fee?",
+      "answer": "The standard fee excludes Inframan’s gateway, CI/CD, monitoring, control plane, workers, and temporary builders. Cloud infrastructure used by those services can still appear on your cloud provider’s bill."
     }
   ]
 }

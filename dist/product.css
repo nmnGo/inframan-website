@@ -120,6 +120,8 @@
 .architecture-notes p { margin-block: 9px; color: var(--body); }
 .diagram-followup { margin-top: 11px; }
 .telemetry-flow { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, .9fr) 22px minmax(0, 1fr); align-items: center; }
+.telemetry-flow .map-branches { height: auto; width: auto; margin: 0; border: 0; transform: none; }
+.telemetry-flow .map-branches::before { content: none; }
 .map-branches { display: grid; gap: 6px; }
 .map-branches li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 9px; padding-block: 9px; }
 .map-branches li span { color: var(--diagram-muted); font-size: .85rem; }

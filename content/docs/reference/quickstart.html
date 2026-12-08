@@ -5,7 +5,7 @@
 <li>An Inframan console you can sign in to, with the <strong>Admin</strong> role. If your team uses a hosted console, an Admin invites you by email.</li>
 <li>A Google Cloud project with billing enabled, or an AWS account, where you can create IAM roles.</li>
 <li>A GitHub repository with a <code>Dockerfile</code> that starts a web server. No app handy? See <a href="#a-sample-app">A sample app</a>.</li>
-<li>A domain or subdomain whose DNS you control, such as <code>hello.example.com</code>.</li>
+<li>For the custom-domain steps in this guide, a domain or subdomain whose DNS you control, such as <code>hello.example.com</code>.</li>
 </ul>
 <h2 id="1-connect-your-cloud-account">1. Connect your cloud account</h2>
 <ol>
@@ -58,6 +58,7 @@
 </ol>
 <p>Details: <a href="/docs/deploy/connect-github/">Connect GitHub</a>.</p>
 <h2 id="4-point-your-domain-at-the-infrastructure">4. Point your domain at the infrastructure</h2>
+<p>For an eligible public staging service, you can skip custom DNS setup and enable an <a href="/docs/deploy/domains/#automatic-addresses">automatic HTTPS address</a> when configuring the service. Follow the steps below if you need your own hostname.</p>
 <p>Once the infrastructure is <strong>Ready</strong>:</p>
 <ol>
 <li>

@@ -84,14 +84,14 @@ def sidebar(groups, current):
         )
         blocks.append(f'<details{opened}><summary>{esc(title)}</summary><ul>{links}</ul></details>')
     return (
-        '<aside class="manual-sidebar"><details class="manual-navigation" open>'
-        '<summary class="manual-navigation-toggle">Browse documentation</summary>'
-        '<nav aria-label="Documentation chapters"><a class="manual-index-link" href="/docs/"'
+        '<aside class="manual-sidebar"><details class="manual-navigation">'
+        '<summary class="manual-navigation-toggle" aria-controls="chapter-navigation">Browse documentation</summary></details>'
+        '<nav id="chapter-navigation" aria-label="Documentation chapters"><a class="manual-index-link" href="/docs/"'
         + (' aria-current="page"' if current == 'index' else '')
         + '>Documentation home</a><div class="manual-search" data-manual-search hidden>'
         '<label for="manual-query">Search docs</label><input id="manual-query" type="search" placeholder="Search docs" autocomplete="off" aria-keyshortcuts="Control+k Meta+k"><kbd>Ctrl K</kbd>'
         '<p role="status"></p><ul class="manual-search-results" hidden></ul></div>'
-        + ''.join(blocks) + '</nav></details></aside>'
+        + ''.join(blocks) + '</nav></aside>'
     )
 
 
@@ -169,7 +169,7 @@ def screenshot_media(body, sources):
         sizes = '(max-width: 850px) calc(100vw - 54px), '
         sizes += '520px' if shape == 'portrait' else '(max-width: 1280px) calc(100vw - 330px), 880px'
         return (f'<figure class="manual-screenshot" data-capture="{shape}">'
-                f'<a href="{origin}" target="_blank" rel="noopener">'
+                f'<a href="{variants[-1][1]}" target="_blank" rel="noopener">'
                 f'<img src="{variants[-1][1]}" srcset="{options}" sizes="{sizes}" '
                 f'width="{width}" height="{height}"')
 
@@ -267,9 +267,6 @@ def render_manual(root, head, footer, write):
         )
         primary = screenshot_media((reference / (slug + '.html')).read_text(), screenshots)
         primary = primary.replace('href="/docs/index/"', 'href="/docs/"')
-        source_links = f'<a href="{esc(entry["source"])}">Product documentation</a>'
-        if entry.get('mintlifySource'):
-            source_links += f' <a href="{esc(entry["mintlifySource"])}">Mintlify reference</a>'
         sections = headings(primary)
         visual = diagram(slug, stories[slug]) if slug in stories else ''
         if slug == 'get-started/concepts':
@@ -290,10 +287,9 @@ def render_manual(root, head, footer, write):
             '<main id="main" class="manual-layout">' + sidebar(groups, slug) + '<article class="manual-article">'
             + f'<header class="manual-header"><p class="manual-kicker">{esc("Inframan Docs" if home else GROUPS[group][0])}</p>'
             + title_html + f'<p class="manual-dek">{esc(entry["description"])}</p>' + header_links + '</header>'
-            + visual
+            + toc + visual
             + previous_walkthrough + (chapter_links(groups) if home else '')
             + '<div class="manual-reference">' + render_code_blocks(primary) + '</div>'
-            + f'<div class="manual-sources">{source_links}</div>'
             + pager(order, entry) + '</article>' + toc + '</main>'
         )
         crumbs = [(path, 'Docs')] if home else [('/docs/', 'Docs'), (path, title)]

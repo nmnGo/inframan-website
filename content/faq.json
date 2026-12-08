@@ -16,7 +16,7 @@
   {
     "id": "pricing",
     "question": "How does Inframan pricing work?",
-    "answer": "Inframan charges ${vcpu_minute} per vCPU-minute and ${ram_minute} per GB-minute of RAM requested by your apps, add-ons, and Inframan-managed services. AWS or Google Cloud bills you separately for infrastructure.",
+    "answer": "The monthly rates are ${vcpu_month} per vCPU and ${ram_month} per GB of RAM requested by your running apps and installed add-ons. Usage is prorated over a 730-hour month. Your cloud provider bills the underlying infrastructure separately.",
     "href": "/pricing/#calculator",
     "label": "Estimate your monthly platform fee"
   },

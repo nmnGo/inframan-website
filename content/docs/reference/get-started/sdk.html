@@ -61,3 +61,6 @@ err := c.Call(ctx, <span>"get_application"</span>, <span>map</span>[<span>string
 </code></pre>
 <p>It names each operation's method and path, its permission, whether it changes anything, and its parameters. Its <code>ETag</code> is the spec's hash, so a client can tell when it changed. The SDK's typed methods are generated from it; an operation your instance has and your SDK version doesn't can still be called by name, after <code>inframan.RegisterRoute</code> gives its route.</p>
 
+
+<h2 id="api-operation-catalog">Find an API operation</h2>
+<p>The <a href="https://central.inframan.cloud/api/v1/capabilities.json">hosted API capabilities catalog</a> lists the operations exposed by that instance. For an integration, confirm the operation in the catalog of the instance you actually use. Authenticate using the method documented for your SDK and account.</p>

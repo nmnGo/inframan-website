@@ -365,3 +365,22 @@ body:has(.manual-layout) .site-header .frame.nav { max-width: 1520px; width: 100
   .manual-article .manual-toc p { padding-block:0; margin-bottom:4px; }
   .manual-article .manual-toc li a { padding-block:4px; }
 }
+
+@media (min-width: 851px) {
+  .manual-sidebar > .manual-navigation { display: none; }
+}
+@media (max-width: 850px) {
+  .manual-navigation:not([open]) + nav { display: none; }
+}
+@media (max-width: 510px) {
+  .sketch-flow, .sketch-branches ol { flex-direction: column; gap: 8px; }
+  .sketch-edge { flex: none; }
+  .sketch-edge i { width: 24px; margin: 12px auto; transform: rotate(90deg); }
+}
+
+@media (min-width: 1150px) {
+  .manual-article > .manual-toc { display: none; }
+}
+@media (max-width: 1149px) {
+  .manual-layout > .manual-toc { display: none; }
+}

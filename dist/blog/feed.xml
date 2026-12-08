@@ -6,6 +6,14 @@
     <description>Practical guides to cloud automation, delivery, Kubernetes, and BYOC.</description>
     <language>en</language>
     <item>
+      <title>DIY Kubernetes vs Inframan: Who owns the work after deploy?</title>
+      <link>https://getinframan.online/blog/diy-kubernetes-vs-inframan/</link>
+      <guid>https://getinframan.online/blog/diy-kubernetes-vs-inframan/</guid>
+      <description>A build can pass and a release can still stall. Here’s how to compare DIY Kubernetes with Inframan and other platforms using the work your team will actually do after launch.</description>
+      <category>Platform engineering</category>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 +0530</pubDate>
+    </item>
+    <item>
       <title>Why Kafka delivers duplicate messages</title>
       <link>https://getinframan.online/blog/kafka-duplicate-messages/</link>
       <guid>https://getinframan.online/blog/kafka-duplicate-messages/</guid>
@@ -14,11 +22,27 @@
       <pubDate>Thu, 03 Dec 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
+      <title>How many PostgreSQL connections can your Kubernetes rollout afford?</title>
+      <link>https://getinframan.online/blog/kubernetes-postgres-connection-budget/</link>
+      <guid>https://getinframan.online/blog/kubernetes-postgres-connection-budget/</guid>
+      <description>Size PostgreSQL connection pools for the most pods that can be alive at once, including rollout overlap and background workers. A healthy database before the rollout can still run out of usable connections during it.</description>
+      <category>Kubernetes</category>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 +0530</pubDate>
+    </item>
+    <item>
       <title>Measure LLM inference cost per answer that arrives on time</title>
       <link>https://getinframan.online/blog/llm-inference-goodput/</link>
       <guid>https://getinframan.online/blog/llm-inference-goodput/</guid>
       <description>Compare LLM serving setups by the share of requests that meet the latency targets your users need, then divide serving cost by that count. A GPU setup can generate more tokens per second and deliver fewer usable answers per dollar.</description>
       <category>Cloud costs</category>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 +0530</pubDate>
+    </item>
+    <item>
+      <title>Preview environments break when they share the wrong things</title>
+      <link>https://getinframan.online/blog/preview-environments-shared-dependencies/</link>
+      <guid>https://getinframan.online/blog/preview-environments-shared-dependencies/</guid>
+      <description>For each pull request, deploy the code that changed and isolate everything the test can write to. Share read-only dependencies when the versions are compatible. If the test changes a schema or crosses a trust boundary, give it a separate environment.</description>
+      <category>Platform engineering</category>
       <pubDate>Wed, 02 Dec 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -35,22 +59,6 @@
       <guid>https://getinframan.online/blog/sqs-autoscaling-queue-age/</guid>
       <description>Scale SQS consumers using backlog per ready worker, with a target based on job duration and the time a job can wait. Alert on queue age to catch delays when more workers will take time to start or hit a shared bottleneck.</description>
       <category>Cloud automation</category>
-      <pubDate>Wed, 02 Dec 2026 00:00:00 +0530</pubDate>
-    </item>
-    <item>
-      <title>How many PostgreSQL connections can your Kubernetes rollout afford?</title>
-      <link>https://getinframan.online/blog/kubernetes-postgres-connection-budget/</link>
-      <guid>https://getinframan.online/blog/kubernetes-postgres-connection-budget/</guid>
-      <description>Size PostgreSQL connection pools for the most pods that can be alive at once, including rollout overlap and background workers. A healthy database before the rollout can still run out of usable connections during it.</description>
-      <category>Kubernetes</category>
-      <pubDate>Wed, 02 Dec 2026 00:00:00 +0530</pubDate>
-    </item>
-    <item>
-      <title>Preview environments break when they share the wrong things</title>
-      <link>https://getinframan.online/blog/preview-environments-shared-dependencies/</link>
-      <guid>https://getinframan.online/blog/preview-environments-shared-dependencies/</guid>
-      <description>For each pull request, deploy the code that changed and isolate everything the test can write to. Share read-only dependencies when the versions are compatible. If the test changes a schema or crosses a trust boundary, give it a separate environment.</description>
-      <category>Platform engineering</category>
       <pubDate>Wed, 02 Dec 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
@@ -76,14 +84,6 @@
       <description>A canary needs enough traffic on the exact customer path you changed. Set minimum exposure, compare the new release with the stable version, and decide when to hold or roll back before the first request arrives.</description>
       <category>Platform engineering</category>
       <pubDate>Mon, 30 Nov 2026 00:00:00 +0530</pubDate>
-    </item>
-    <item>
-      <title>DIY Kubernetes vs Inframan: Who owns the work after deploy?</title>
-      <link>https://getinframan.online/blog/diy-kubernetes-vs-inframan/</link>
-      <guid>https://getinframan.online/blog/diy-kubernetes-vs-inframan/</guid>
-      <description>A build can pass and a release can still stall. Here’s how to compare DIY Kubernetes with Inframan and other platforms using the work your team will actually do after launch.</description>
-      <category>Platform engineering</category>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 +0530</pubDate>
     </item>
     <item>
       <title>Who owns the cloud bill for traffic that crosses the network?</title>

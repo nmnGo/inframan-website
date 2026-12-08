@@ -1,0 +1,9 @@
+<p>Start with the environment, revision and time of the failure. A build failure, a running service that cannot receive traffic, and a problem inside a healthy container leave evidence in different places.</p>
+<h2 id="build">The build stopped before deployment</h2>
+<p>Open the release and find the first failed pipeline step. Check the commit, build context and error in that step’s logs. A later skipped step is a consequence of the failure. <a href="/docs/deploy/builds/">Inspect a build</a>.</p>
+<h2 id="traffic">The release exists but requests fail</h2>
+<p>Confirm which revision is receiving traffic. Check the service port and the readiness of its pods, then look at application logs around the first failed request. If an older revision was healthy, review its compatibility with the current database before moving traffic back. <a href="/docs/deploy/revisions/">Inspect revisions and traffic</a>.</p>
+<h2 id="address">A new web service has no public address</h2>
+<p>Check whether the service uses a custom domain or an automatic HTTPS address. An automatic address requires an eligible public service, the setting enabled, and the instance certificate ready. For a private service, use its internal connection path. <a href="/docs/deploy/domains/#automatic-addresses">Check address requirements</a>.</p>
+<h2 id="restarts">The application keeps restarting</h2>
+<p>Compare the last working revision with the current configuration. Check the termination reason, memory limit and application logs before increasing resources. For an application fault, assign an owner on your team. <a href="/docs/monitor/logs/">Find the relevant logs</a>.</p>

@@ -1,9 +1,9 @@
 <section class="section product-intro">
   <p class="kicker mono">Compare your options</p>
-  <h1>Own the cloud. <em>Choose who runs the platform.</em></h1>
-  <p>Compare hiring a $60K+/year DevOps engineer to build DIY Kubernetes, paying 40–60% hosted PaaS markups, or running Inframan BYOC inside your AWS or Google Cloud account with 0% compute markup.</p>
+  <h1>Compare BYOC Kubernetes, hosted PaaS and DIY Kubernetes</h1>
+  <p>Start with one service. Decide who will operate the cluster, where its data will live, and which costs your team will see on the cloud bill.</p>
   <div class="product-actions"><a class="btn primary" href="/how-to-connect/#staging">Start with staging</a><a class="btn" href="/pricing/">Estimate your platform fee</a></div>
-  <p class="hero-auth-note">Self-serve console uses Sign in with Google today · $52/vCPU/mo + $24/GB RAM/mo ($200.00/mo baseline).</p>
+  <p class="hero-auth-note">The Inframan console uses Google sign-in. Check that the people running your evaluation can access the cloud account and repository.</p>
 </section>
 <section class="section comparison-section" aria-labelledby="models-title">
   <h2 id="models-title">Three ways to run the same service</h2>
@@ -11,17 +11,26 @@
     <caption>Operating models, engineering overhead, and unit economics for a containerized application</caption>
     <thead><tr><th scope="col">Decision</th><th scope="col">DIY Kubernetes + Hire</th><th scope="col">Inframan BYOC</th><th scope="col">Hosted PaaS</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Cloud account</th><td>Your AWS or Google Cloud account</td><td>Your AWS or Google Cloud account (0% compute markup)</td><td>Usually the provider’s account</td></tr>
-      <tr><th scope="row">Delivery platform</th><td>Months wiring Terraform, EKS/GKE, CI/CD, ingress and monitoring.</td><td>Inframan provisions private EKS/GKE and the platform stack in ~10–15 minutes.</td><td>The provider operates the runtime and its supported integrations.</td></tr>
-      <tr><th scope="row">Infrastructure &amp; fee</th><td>Native cloud bill + $60K+/yr DevOps hire and tooling costs</td><td>Native cloud bill + $52/vCPU/mo &amp; $24/GB RAM/mo ($200.00/mo 2 vCPU/4 GB baseline; $0 scaled-to-zero non-prod)</td><td>Provider plans with 40–60% compute markup</td></tr>
+      <tr><th scope="row">Cloud account</th><td>Your AWS or Google Cloud account</td><td>Your AWS or Google Cloud account</td><td>Usually the provider’s account</td></tr>
+      <tr><th scope="row">Delivery platform</th><td>Your team maintains Terraform, EKS/GKE, CI/CD, ingress and monitoring.</td><td>Inframan provisions private EKS/GKE and the platform stack.</td><td>The provider operates the runtime and its supported integrations.</td></tr>
+      <tr><th scope="row">Infrastructure &amp; fee</th><td>Cloud usage, engineering time and tooling</td><td>Your cloud bill plus the platform fee for requested CPU and memory. <a href="/pricing/#calculator">Estimate a workload</a>.</td><td>Plan charges and metered services such as data transfer, storage and compute</td></tr>
       <tr><th scope="row">Application changes</th><td>Your deployment tooling and approvals</td><td>Git PRs, console (Sign in with Google), CLI, or MCP within your role</td><td>The provider’s deployment workflow</td></tr>
-      <tr><th scope="row">Recovery work</th><td>Your team maintains remediation and escalation.</td><td>Deterministic platform repairs (2–3 min MTTR in pilot). Your team owns app fixes.</td><td>Shared between the provider and your team, according to service scope</td></tr>
-      <tr><th scope="row">First evaluation</th><td>Measure the recurring operational work your team handles.</td><td>Deploy one staging service (~5 min deploy in pilot), inspect logs, and test rollback.</td><td>Check workload fit, quotas, data paths and total usage charges.</td></tr>
+      <tr><th scope="row">Recovery work</th><td>Your team maintains remediation and escalation.</td><td>Deterministic platform repairs. Your team owns app fixes.</td><td>Shared between the provider and your team, according to service scope</td></tr>
+      <tr><th scope="row">First evaluation</th><td>Measure the recurring operational work your team handles.</td><td>Deploy one staging service, inspect logs, and test rollback.</td><td>Check workload fit, quotas, data paths and total usage charges.</td></tr>
     </tbody>
   </table></div>
 </section>
 <section class="section comparison-guides">
-  <h2>Read the detailed comparisons</h2>
+  <h2>Compare deployment platforms</h2>
+  <div class="intent-grid">
+    <a class="intent-card" href="/compare/northflank/"><h3>Inframan vs Northflank</h3><p>Compare node pools and workload placement.</p></a>
+    <a class="intent-card" href="/compare/qovery/"><h3>Inframan vs Qovery</h3><p>Evaluate branch isolation and preview environments.</p></a>
+    <a class="intent-card" href="/compare/heroku/"><h3>Inframan vs Heroku</h3><p>Move a web process from dynos to Kubernetes.</p></a>
+    <a class="intent-card" href="/compare/porter/"><h3>Inframan vs Porter</h3><p>Compare two bring-your-own-cloud platforms.</p></a>
+    <a class="intent-card" href="/compare/railway/"><h3>Inframan vs Railway</h3><p>Compare how a deployment rolls back.</p></a>
+    <a class="intent-card" href="/compare/render/"><h3>Inframan vs Render</h3><p>Compare readiness checks and service addresses.</p></a>
+  </div>
+  <h2>Engineering guides</h2>
   <div class="intent-grid">
     <a class="intent-card" href="/blog/diy-kubernetes-vs-inframan/"><h3>DIY Kubernetes vs Inframan</h3><p>Compare the recurring work, operational control and costs before choosing a platform.</p><span class="intent-link">Read the comparison</span></a>
     <a class="intent-card" href="/blog/first-devops-hire-or-automation/"><h3>First DevOps hire or automation?</h3><p>Track what pulls engineers away from product work and use that workload to decide.</p><span class="intent-link">Read the hiring guide</span></a>

@@ -684,5 +684,11 @@
     "mintlify": true,
     "source": "https://www.inframan.cloud/docs/secure/workload-identity",
     "mintlifySource": "https://inframan.mintlify.app/secure/workload-identity"
+  },
+  {
+    "slug": "monitor/troubleshooting",
+    "title": "Troubleshoot a failed release",
+    "description": "Find the first failing build step, check service readiness and decide when to restore traffic to an earlier revision.",
+    "short": "Troubleshoot a release"
   }
 ]

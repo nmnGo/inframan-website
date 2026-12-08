@@ -1,22 +1,20 @@
-<p>Inframan charges for the CPU and memory that the workloads it runs in your
-clusters <strong>request</strong>, measured every hour. Your cloud provider bills you
+<p>Inframan’s standard fee follows CPU and memory <strong>requests</strong> from
+your running apps and installed add-ons. Your cloud provider bills you
 separately for the machines, disks and network themselves; this page is only
 about Inframan's own charge.</p>
 <h2 id="what-is-charged">What is charged</h2>
-<p>Each hour, every infrastructure of your instance records what its running pods
-requested:</p>
+<p>Standard pricing covers running workloads you deploy or install:</p>
 <ul>
 <li><strong>Your applications</strong>: every service, job and pipeline step you deploy.</li>
-<li><strong>The platform</strong>: the gateway, monitoring, CI/CD and the rest of what keeps
-your infrastructure running.</li>
 <li><strong>Add-ons</strong> you install, such as PostgreSQL and Redis.</li>
 </ul>
-<p>Pods that are waiting or have finished hold nothing and are not counted. The
-cloud's own system pods are never counted. An infrastructure that is asleep
-counts nothing while it sleeps.</p>
+<p>Pods that are waiting or have finished are excluded. Inframan’s own gateway,
+monitoring, and CI/CD services and cloud-provider system pods are excluded
+from the standard platform fee. Their infrastructure may still incur cloud charges.</p>
 <p>A bill is priced at a price per <strong>vCPU-month</strong> and per <strong>GB-month</strong>, a month
-being 730 hours, so an hour costs 1/730 of the monthly price. Your Billing page
-shows the prices that apply to you. What your workloads actually <strong>used</strong> is
+being 730 hours, so an hour costs 1/730 of the monthly price. See <a href="/pricing/">pricing</a>
+for the published standard rates and use your Billing page to see the rates that
+apply to your account. What your workloads actually <strong>used</strong> is
 shown beside what they requested, for reference; it is never charged.</p>
 <h2 id="see-your-bill">See your bill</h2>
 <p>Your organization's <strong>owners and admins</strong> see its bill in the dashboard at

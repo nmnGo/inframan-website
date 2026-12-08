@@ -4,7 +4,7 @@
 
   const total = document.getElementById('pricing-total');
   const help = document.getElementById('pricing-help');
-  const cloudNote = help ? help.textContent : '';
+  const hours = document.getElementById('pricing-hours');
   const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   const controls = Array.from(inputs.querySelectorAll('.pricing-control'), (control) => {
     const number = control.querySelector('input[type="number"]');
@@ -19,30 +19,32 @@
   }).filter(({ number, slider }) => Boolean(number && slider));
 
   const presets = Array.from(document.querySelectorAll('.pricing-preset'));
-  const valid = (number) => number.validity.valid && Number.isFinite(number.valueAsNumber);
+  const vcpu = controls.find(({ key }) => key === 'vcpu');
+  const ram = controls.find(({ key }) => key === 'ram');
+  const valid = (input) => input.validity.valid && Number.isFinite(input.valueAsNumber);
 
   function syncPresetState() {
-    if (!presets.length) return;
-    const vcpuCtrl = controls.find(({ key }) => key === 'vcpu') || controls[0];
-    const ramCtrl = controls.find(({ key }) => key === 'ram') || controls[1];
-    const currentVcpu = vcpuCtrl && valid(vcpuCtrl.number) ? vcpuCtrl.number.valueAsNumber : null;
-    const currentRam = ramCtrl && valid(ramCtrl.number) ? ramCtrl.number.valueAsNumber : null;
     for (const button of presets) {
-      const targetVcpu = Number(button.dataset.vcpu);
-      const targetRam = Number(button.dataset.ram);
-      const matches = Number.isFinite(targetVcpu)
-        && Number.isFinite(targetRam)
-        && currentVcpu === targetVcpu
-        && currentRam === targetRam;
+      const matches = hours.valueAsNumber === 24
+        && vcpu.number.valueAsNumber === Number(button.dataset.vcpu)
+        && ram.number.valueAsNumber === Number(button.dataset.ram);
       button.setAttribute('aria-pressed', String(matches));
     }
   }
 
   function showEstimate() {
-    const ready = controls.every(({ number }) => valid(number));
-    const cost = ready ? controls.reduce((sum, { number, rate }) => sum + number.valueAsNumber * rate, 0) : 0;
-    if (total) total.value = ready ? currency.format(cost) : '—';
-    if (help) help.textContent = ready ? cloudNote : 'Enter a number from 0 to 1,000,000 in each field.';
+    const errors = [];
+    if (!controls.every(({ number }) => valid(number))) {
+      errors.push('Enter vCPU and RAM values from 0 to 1,000,000.');
+    }
+    if (!valid(hours)) errors.push('Enter daily runtime from 0 to 24 hours.');
+    help.textContent = errors.join(' ');
+    if (errors.length) {
+      total.value = '—';
+    } else {
+      const fullMonthFee = controls.reduce((sum, { number, rate }) => sum + number.valueAsNumber * rate, 0);
+      total.value = currency.format(fullMonthFee * (hours.valueAsNumber / 24));
+    }
     syncPresetState();
   }
 
@@ -70,16 +72,14 @@
 
   for (const button of presets) {
     button.addEventListener('click', () => {
-      const vcpuVal = Number(button.dataset.vcpu);
-      const ramVal = Number(button.dataset.ram);
-      const vcpuCtrl = controls.find(({ key }) => key === 'vcpu') || controls[0];
-      const ramCtrl = controls.find(({ key }) => key === 'ram') || controls[1];
-      setControlValue(vcpuCtrl, vcpuVal);
-      setControlValue(ramCtrl, ramVal);
+      setControlValue(vcpu, Number(button.dataset.vcpu));
+      setControlValue(ram, Number(button.dataset.ram));
+      hours.value = '24';
       showEstimate();
     });
   }
 
+  hours.addEventListener('input', showEstimate);
   inputs.disabled = false;
   showEstimate();
 })();

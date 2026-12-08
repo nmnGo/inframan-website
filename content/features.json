@@ -35,8 +35,8 @@
     "optimize": [
       ["Native cloud billing","Your provider charges you for the infrastructure in your account at your own rates and discounts.","native-cloud-pricing","available","aws gcp",""],
       ["Business-hour schedules","Set eligible infrastructure to sleep on a schedule and wake when needed.","business-hours","available","aws gcp",""],
-      ["Karpenter on Google Kubernetes Engine","Pack eligible workloads onto lower-cost Spot nodes that fit their resource requirements.","karpenter-on-gke","beta","gcp","Non-production"],
-      ["Right-sizing pull requests","Review recommended CPU and memory requests for your applications through pull requests.","right-sizing-pull-requests","beta","gcp",""]
+      ["Spot node placement on Google Kubernetes Engine","Pack eligible workloads onto lower-cost Spot nodes that fit their resource requirements.","karpenter-on-gke","beta","gcp","Non-production"],
+      ["Right-sizing pull requests","Check the proposed CPU and memory requests before opening the pull request. Opening it applies the change to running services and can restart pods.","right-sizing-pull-requests","beta","gcp",""]
     ],
     "secure": [
       ["Release image scanning","Scan images for vulnerabilities and embedded secrets with Trivy running in the cluster.","image-scanning","available","aws gcp",""],

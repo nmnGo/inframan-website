@@ -123,3 +123,8 @@
 @media(max-width:900px) {
   .booking-page .time-options, .briefing .time-options { grid-template-columns: repeat(2,minmax(0,1fr)); block-size: 192px; }
 }
+
+.booking-main .calendar-grid { min-block-size: 15rem; align-content: start; }
+@media (max-width: 700px) {
+  .booking-page .time-options, .briefing .time-options { block-size: auto; overflow: visible; }
+}

@@ -113,9 +113,7 @@
     const localDay = new Intl.DateTimeFormat('en-GB', {
       weekday: 'short', day: 'numeric', month: 'short', timeZone
     });
-    const fullLabel = new Intl.DateTimeFormat('en-GB', {
-      dateStyle: 'full', timeStyle: 'short', timeZone
-    });
+    const fullDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeZone });
     for (let minutes = 600; minutes <= 1050; minutes += 30) {
       const hour = String(Math.floor(minutes / 60)).padStart(2, '0');
       const minute = String(minutes % 60).padStart(2, '0');
@@ -129,10 +127,10 @@
         const day = document.createElement('span');
         day.className = 'slot-day';
         day.textContent = localDay.format(start);
-        button.append(day);
+        button.append(' ', day);
       }
       button.setAttribute('aria-pressed', String(selectedStart?.getTime() === start.getTime()));
-      button.setAttribute('aria-label', fullLabel.format(start));
+      button.setAttribute('aria-label', `${button.textContent} · ${fullDate.format(start)} · ${timeZone}`);
       button.addEventListener('click', () => {
         selectedStart = start;
         selectButton(options, button);
@@ -264,5 +262,4 @@
   });
   renderCalendar();
   renderTimes();
-  byId('booking-picker').hidden = false;
 })();

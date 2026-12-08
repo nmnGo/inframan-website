@@ -77,7 +77,7 @@ html[data-theme=light] {
   --sem-warn-ink: #F4834F;
   --sem-warn-bg: rgba(244, 131, 79, 0.12);
   --sem-warn-border: rgba(244, 131, 79, 0.30);
-  --sem-error-ink: #E1567C;
+  --sem-error-ink: #F1809E;
   --sem-error-bg: rgba(225, 86, 124, 0.14);
   --sem-error-border: rgba(225, 86, 124, 0.32);
   --sem-info-ink: #E2ABE0;

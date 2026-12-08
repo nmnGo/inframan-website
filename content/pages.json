@@ -2,7 +2,7 @@
   {
     "slug":"platform", "label":"Platform", "title":"BYOC Cloud Platform for Engineering Teams | Inframan",
     "description":"Explore Inframan’s bring-your-own-cloud platform for provisioning, Git deployments, Kubernetes scaling, and observability inside your cloud account.",
-    "kicker":"THE INFRAMAN PLATFORM", "headline":"One connected platform.<br><em>Your own cloud.</em>",
+    "kicker":"THE INFRAMAN PLATFORM", "headline":"A BYOC deployment platform for <em>AWS and Google Cloud.</em>",
     "lead":"Bring the infrastructure workflow together, from a verified cloud account to a running application. Inframan connects provisioning, delivery, scaling, and operational visibility without moving your workloads to another hosting provider.",
     "introTitle":"The work between code<br><em>and a running product.</em>",
     "intro":["An application needs more than a cluster. It needs a build path, a domain, TLS, scaling rules, operational signals, and someone who understands how those pieces fit together. Inframan provides an opinionated platform for that repeatable work.","The bring-your-own-cloud model keeps application infrastructure in your account. You retain the cloud relationship and pay the provider for resources directly. Evaluate the platform fee and the underlying cloud footprint as separate parts of the decision."],
@@ -32,7 +32,7 @@
   {
     "slug":"application-deployment", "label":"Application deployment", "title":"Git-Based Application Deployment in Your Cloud | Inframan",
     "description":"Connect GitHub and deploy applications inside your own cloud with Inframan. Follow build stages, configure domains, and make releases repeatable.",
-    "kicker":"APPLICATION DELIVERY", "headline":"From a commit<br><em>to a running service.</em>",
+    "kicker":"APPLICATION DELIVERY", "headline":"Automated cloud deployment <em>from GitHub.</em>",
     "lead":"Connect the repository, configure the application, and follow the release in one place. Inframan connects the build and deployment workflow to the infrastructure in your own cloud.",
     "introTitle":"A release path your team<br><em>can follow together.</em>",
     "intro":["A working deployment process needs clear inputs: source, a build definition, runtime configuration, health checks, dependencies, and a route for traffic. Standardizing those inputs makes failures easier to locate and releases easier to repeat.","Inframan’s documented quickstart connects a cloud account, infrastructure, GitHub, a domain, and an application. The console exposes the release stages so engineers can distinguish a source or build problem from a runtime issue."],
@@ -44,7 +44,7 @@
   {
     "slug":"kubernetes-management", "label":"Kubernetes management", "title":"Kubernetes Management for Growing Teams | Inframan",
     "description":"Connect Kubernetes provisioning, application delivery, scaling, and observability with Inframan’s BYOC platform for growing engineering teams.",
-    "kicker":"KUBERNETES MANAGEMENT", "headline":"Use Kubernetes.<br><em>Spend less time wiring it together.</em>",
+    "kicker":"KUBERNETES MANAGEMENT", "headline":"Managed Kubernetes <em>in your cloud account.</em>",
     "lead":"A cluster is one layer of the system. Inframan connects the application platform around it: provisioning, networking, releases, scaling, and operational visibility.",
     "introTitle":"Manage the workflow<br><em>around the cluster.</em>",
     "intro":["Managed Kubernetes handles parts of the underlying infrastructure, but teams still need a coherent way to ship and operate applications. Resource settings, ingress, TLS, runtime signals, and failure handling all affect the developer experience.","Inframan provides an opinionated platform foundation in your cloud. The goal is a repeatable path for supported workloads, with clear boundaries for the engineering work that remains yours."],
@@ -56,7 +56,7 @@
   {
     "slug":"observability", "label":"Observability", "title":"Cloud Observability for Application Teams | Inframan",
     "description":"Bring application metrics, logs, alerts, and release context into your cloud workflow with Inframan’s built-in observability foundation.",
-    "kicker":"CLOUD OBSERVABILITY", "headline":"See the service.<br><em>Understand the change.</em>",
+    "kicker":"CLOUD OBSERVABILITY", "headline":"Logs, metrics and traces <em>for each release.</em>",
     "lead":"Useful operational signals belong beside the application workflow. Inframan connects observability to deployment and runtime operations inside your own cloud account.",
     "introTitle":"A dashboard is useful<br><em>when it answers a question.</em>",
     "intro":["When a service slows down, the first questions are practical: what changed, which users are affected, and where is the failure? Metrics, logs, and alerts are more useful when engineers can connect them to the application and its recent releases.","Inframan includes an observability foundation alongside its platform workflow. Application-specific instrumentation, meaningful thresholds, and an incident response process remain part of your team’s operating design."],
@@ -68,7 +68,7 @@
   {
     "slug":"cloud-cost-optimization", "label":"Cloud cost optimization", "title":"Cloud Cost Optimization Through Better Scaling | Inframan",
     "description":"Review cloud cost drivers with Inframan: resource sizing, application scaling, suitable scale-to-zero workloads, and transparent BYOC infrastructure costs.",
-    "kicker":"CLOUD COST OPTIMIZATION", "headline":"Match capacity to demand.<br><em>Understand the whole bill.</em>",
+    "kicker":"CLOUD COST OPTIMIZATION", "headline":"Kubernetes right-sizing and <em>cloud cost optimization.</em>",
     "lead":"Make resource use part of the operating workflow. Inframan connects application scaling and visibility so teams can evaluate capacity decisions against actual workload behavior.",
     "introTitle":"Start with the workload.<br><em>Then change the capacity.</em>",
     "intro":["A cloud bill is the result of many decisions: resource requests, always-on capacity, storage, networking, data retention, and application architecture. Reducing one line item can increase another or weaken reliability if the workload is not understood.","Inframan’s BYOC model keeps cloud infrastructure billing with your provider. Evaluate the platform fee separately, then measure the full cost of operating the representative workload before expanding the rollout."],
@@ -132,7 +132,7 @@
   {
     "slug":"ai-devops", "label":"AI assistant workflows", "title":"AI DevOps Workflows with MCP, Claude & Cursor | Inframan",
     "description":"Connect Claude or Cursor to Inframan’s MCP server to investigate logs and releases or request platform actions with your permissions and tool approvals.",
-    "kicker":"AI ASSISTANT WORKFLOWS", "headline":"Ask in your workflow.<br><em>Act through your platform.</em>",
+    "kicker":"AI ASSISTANT WORKFLOWS", "headline":"AI DevOps agents and <em>the Inframan MCP server.</em>",
     "lead":"Connect an AI assistant to Inframan’s MCP server. Investigate a release, inspect application signals, and request supported platform actions using the account and role you sign in with.",
     "introTitle":"Platform context<br><em>where you already work.</em>",
     "intro":["An assistant is more useful when it can inspect the application and its operating context. Inframan’s documented MCP connection supports Claude Code, Claude, and Cursor, with access to platform tools through the same API used by the console.","The assistant acts with the signed-in user’s role. Keep tool approvals enabled and review proposed actions, especially those that change traffic or create billable resources. Some operations deliberately remain with a person in the console."],

@@ -150,6 +150,7 @@
 - [Sign-in and roles](https://getinframan.online/docs/secure/sign-in-and-roles/)
 - [Vulnerability scanning](https://getinframan.online/docs/secure/vulnerabilities/)
 - [Workload identity](https://getinframan.online/docs/secure/workload-identity/)
+- [Troubleshoot a failed release](https://getinframan.online/docs/monitor/troubleshooting/)
 
 ## Documentation chapters
 
@@ -231,6 +232,7 @@
 - [Sign-in and roles](https://getinframan.online/docs/secure/sign-in-and-roles/): How people sign in, what each role can do, and how to invite, change and remove members.
 - [Vulnerability scanning](https://getinframan.online/docs/secure/vulnerabilities/): Every release's image and repository scanned in your own cluster, release policies that refuse what you won't ship, fix pull requests, daily rescans of what runs, and signed images.
 - [Workload identity](https://getinframan.online/docs/secure/workload-identity/): Give a service its own Google Cloud or AWS identity, so it can use cloud APIs without a key file.
+- [Troubleshoot a failed release](https://getinframan.online/docs/monitor/troubleshooting/): Find the first failing build step, check service readiness and decide when to restore traffic to an earlier revision.
 - [Deployment walkthrough](https://getinframan.online/docs/deployment-walkthrough/): Interactive release health and traffic examples.
 
 ## AI assistant entry
@@ -238,8 +240,8 @@
 - Read the instance-specific MCP resource inframan://instructions before acting.
 
 ## Metered pricing (USD)
-- Compute: $52 per vCPU per month, prorated at $0.001187 per minute.
-- Memory: $24 per GB RAM per month, prorated at $0.000548 per minute.
+- Compute: $13 per vCPU per month.
+- Memory: $6 per GB RAM per month.
 
 ## Frequently asked questions
 
@@ -253,7 +255,7 @@ You can deploy containerized web apps, APIs, background workers, and supported A
 
 ### How does Inframan pricing work?
 
-Inframan charges $0.001187 per vCPU-minute and $0.000548 per GB-minute of RAM requested by your apps, add-ons, and Inframan-managed services. AWS or Google Cloud bills you separately for infrastructure.
+The monthly rates are $13 per vCPU and $6 per GB of RAM requested by your running apps and installed add-ons. Usage is prorated over a 730-hour month. Your cloud provider bills the underlying infrastructure separately.
 
 ### Do I need coding experience to use Inframan?
 
@@ -269,16 +271,16 @@ You retain ownership of your source code and keep it in your Git repository. Inf
 
 
 ## Engineering guides
+- [DIY Kubernetes vs Inframan: Who owns the work after deploy?](https://getinframan.online/blog/diy-kubernetes-vs-inframan/)
 - [Why Kafka delivers duplicate messages](https://getinframan.online/blog/kafka-duplicate-messages/)
+- [How many PostgreSQL connections can your Kubernetes rollout afford?](https://getinframan.online/blog/kubernetes-postgres-connection-budget/)
 - [Measure LLM inference cost per answer that arrives on time](https://getinframan.online/blog/llm-inference-goodput/)
+- [Preview environments break when they share the wrong things](https://getinframan.online/blog/preview-environments-shared-dependencies/)
 - [The Docker image you tested should be the image you ship](https://getinframan.online/blog/promote-docker-image-digest/)
 - [How to scale SQS workers before jobs miss their deadline](https://getinframan.online/blog/sqs-autoscaling-queue-age/)
-- [How many PostgreSQL connections can your Kubernetes rollout afford?](https://getinframan.online/blog/kubernetes-postgres-connection-budget/)
-- [Preview environments break when they share the wrong things](https://getinframan.online/blog/preview-environments-shared-dependencies/)
 - [Buying BYOC? Follow the data and the invoice.](https://getinframan.online/blog/byoc-cloud-credits-data-ownership/)
 - [Before you buy BYOC, rehearse turning off vendor access](https://getinframan.online/blog/byoc-vendor-access-test/)
 - [A green canary means little if it barely saw traffic](https://getinframan.online/blog/canary-deployment-low-traffic/)
-- [DIY Kubernetes vs Inframan: Who owns the work after deploy?](https://getinframan.online/blog/diy-kubernetes-vs-inframan/)
 - [Who owns the cloud bill for traffic that crosses the network?](https://getinframan.online/blog/cloud-cost-shared-networking/)
 - [Can you roll back a database migration after the first write?](https://getinframan.online/blog/database-migration-rollback-after-cutover/)
 - [Does a small team really need Kubernetes yet?](https://getinframan.online/blog/does-a-small-team-need-kubernetes/)

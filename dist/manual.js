@@ -6,13 +6,6 @@
   }
 
   const drawer = document.querySelector('.manual-navigation');
-  const compact = window.matchMedia('(max-width: 850px)');
-  if (drawer) {
-    const setDrawer = event => { drawer.open = !event.matches; };
-    setDrawer(compact);
-    compact.addEventListener('change', setDrawer);
-  }
-
   document.querySelectorAll('[data-sketch]').forEach(figure => {
     const controls = figure.querySelector('.sketch-controls');
     const buttons = [...controls.querySelectorAll('[data-sketch-view]')];
@@ -52,24 +45,20 @@
     });
   }
 
-  const toc = document.querySelector('.manual-toc');
-  if (toc) {
-    const narrow = matchMedia('(max-width: 1149px)');
-    const placeToc = () => {
-      if (narrow.matches) document.querySelector('.manual-header').after(toc);
-      else document.querySelector('.manual-layout').append(toc);
-    };
-    placeToc();
-    narrow.addEventListener('change', placeToc);
-    const links = [...toc.querySelectorAll('a')];
+  const chapterMenus = [...document.querySelectorAll('.manual-toc')];
+  if (chapterMenus.length) {
+    const menus = chapterMenus.map(menu => [...menu.querySelectorAll('a')]);
+    const links = menus[0];
     const targets = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
-    let active;
+    let active = -1;
     const highlight = () => {
-      const current = links[targets.findLastIndex(el => el && el.getBoundingClientRect().top <= 125)] || links[0];
+      const current = Math.max(0, targets.findLastIndex(el => el && el.getBoundingClientRect().top <= 125));
       if (current === active) return;
-      active?.removeAttribute('aria-current');
+      for (const menu of menus) {
+        menu[active]?.removeAttribute('aria-current');
+        menu[current]?.setAttribute('aria-current', 'location');
+      }
       active = current;
-      active?.setAttribute('aria-current', 'location');
     };
     highlight();
     window.addEventListener('scroll', highlight, {passive: true});

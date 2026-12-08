@@ -78,38 +78,6 @@
     });
   });
 
-  const triageBtn = document.querySelector('[data-toggle-triage]');
-  if (triageBtn) {
-    const approvalLine = document.getElementById('triage-approval-line');
-    const resolvedMsg = document.getElementById('triage-resolved-msg');
-    triageBtn.setAttribute('aria-pressed', 'false');
-    triageBtn.addEventListener('click', () => {
-      const active = triageBtn.classList.toggle('confirmed');
-      triageBtn.setAttribute('aria-pressed', String(active));
-      triageBtn.textContent = active ? '✓ Rollback Approved (#417)' : 'Approve Rollback';
-      if (approvalLine) approvalLine.style.opacity = active ? '1' : '0.78';
-      if (resolvedMsg) resolvedMsg.style.borderColor = active ? 'var(--sem-success-border)' : 'var(--border-l2)';
-    });
-  }
-
-  /* Band 7 Cadence Pills */
-  const cadenceGroup = document.querySelector('[data-cadence-group]');
-  if (cadenceGroup) {
-    const labels = {
-      daily: 'Cadence: Daily · 06:00 AM UTC\nTarget: staging-eks & dev-gke\nOutput: #infra-cost',
-      weekly: 'Cadence: Weekly · Mon 10:00 AM UTC\nTarget: staging-eks & prod-eks\nOutput: #infra-cost',
-      monthly: 'Cadence: Monthly · 1st Day 09:00 UTC\nTarget: all linked AWS / GCP clusters\nOutput: #finops-review',
-    };
-    const readout = document.getElementById('cadence-readout');
-    const buttons = [...cadenceGroup.querySelectorAll('button[data-cadence]')];
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === btn)));
-        if (readout) readout.textContent = labels[btn.dataset.cadence] || labels.weekly;
-      });
-    });
-  }
-
   /* Band 5 Lifecycle Scroll-Spy */
   const lifecycleLinks = [...document.querySelectorAll('.lifecycle-nav a')];
   if (lifecycleLinks.length && 'IntersectionObserver' in window) {
@@ -124,7 +92,7 @@
     document.querySelectorAll('.step-row[id]').forEach((el) => observer.observe(el));
   }
 
-  /* Band 11 Vorflux-Style Interactive Mini-Estimator */
+  /* Homepage pricing estimator */
   const miniEst = document.querySelector('[data-mini-estimator]');
   if (miniEst) {
     const vcpu = document.getElementById('est-vcpu');
@@ -134,16 +102,19 @@
     const ramVal = document.getElementById('est-ram-val');
     const hoursVal = document.getElementById('est-hours-val');
     const totalOut = document.getElementById('est-total');
+    const vcpuRate = Number(miniEst.dataset.vcpuRate);
+    const ramRate = Number(miniEst.dataset.ramRate);
+    const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
     function updateEstimator() {
-      const v = Number(vcpu.value);
-      const r = Number(ram.value);
-      const h = Number(hours.value);
-      vcpuVal.textContent = v + ' vCPU';
-      ramVal.textContent = r + ' GB';
-      hoursVal.textContent = h + 'h' + (h === 24 ? ' (prod)' : h <= 10 ? ' (staging)' : '/day');
-      const monthly = (0.001187 * 60 * h * 30 * v) + (0.000548 * 60 * h * 30 * r);
-      totalOut.textContent = '$' + monthly.toFixed(2) + ' / mo';
+      const requestedVcpu = vcpu.valueAsNumber;
+      const requestedRam = ram.valueAsNumber;
+      const dailyHours = hours.valueAsNumber;
+      vcpuVal.textContent = requestedVcpu + ' vCPU';
+      ramVal.textContent = requestedRam + ' GB';
+      hoursVal.textContent = dailyHours + ' h';
+      const fullMonthFee = requestedVcpu * vcpuRate + requestedRam * ramRate;
+      totalOut.value = currency.format(fullMonthFee * (dailyHours / 24)) + ' / mo';
     }
     [vcpu, ram, hours].forEach((input) => input?.addEventListener('input', updateEstimator));
     updateEstimator();
