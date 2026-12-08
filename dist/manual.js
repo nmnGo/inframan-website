@@ -83,15 +83,48 @@
   let indexRequest;
   let revision = 0;
 
+  function preparePage(page) {
+    const title = (page.title || '').toLowerCase();
+    const sections = (page.sections || []).join(' ').toLowerCase();
+    const description = (page.description || '').toLowerCase();
+    const group = (page.group || '').toLowerCase();
+    const body = (page.body || '').toLowerCase();
+    return {page, title, sections, description, group, body, combined: `${sections} ${description} ${body}`};
+  }
+
   function fetchIndex() {
     indexRequest ??= fetch('/docs/search-index.json').then(response => {
       if (!response.ok) throw new Error('Search index unavailable');
       return response.json();
-    }).catch(error => {
+    }).then(pages => pages.map(preparePage)).catch(error => {
       indexRequest = undefined;
       throw error;
     });
     return indexRequest;
+  }
+
+  function countHits(text, term) {
+    let count = 0;
+    let position = 0;
+    while (count < 4 && (position = text.indexOf(term, position)) !== -1) {
+      count += 1;
+      position += term.length;
+    }
+    return count;
+  }
+
+  function scorePage(entry, query, terms) {
+    const {title, sections, description, group, body, combined} = entry;
+    let score = (title.includes(query) ? 12 : 0)
+      + (sections.includes(query) ? 6 : 0) + (description.includes(query) ? 3 : 0);
+    for (const term of terms) {
+      const points = (title.includes(term) ? 8 : 0) + (sections.includes(term) ? 5 : 0)
+        + (description.includes(term) ? 3 : 0) + (group.includes(term) ? 2 : 0)
+        + (body.includes(term) ? 1 : 0);
+      if (!points) return 0;
+      score += points + countHits(combined, term);
+    }
+    return score;
   }
 
   function renderResult(page) {
@@ -116,41 +149,23 @@
     try {
       const index = await fetchIndex();
       if (current !== revision) return;
-      const terms = query.split(/\s+/).filter(Boolean);
-      const countHits = (haystack, term) => {
-        if (!haystack || !term) return 0;
-        let count = 0;
-        let pos = 0;
-        while ((pos = haystack.indexOf(term, pos)) !== -1 && count < 4) {
-          count += 1;
-          pos += term.length;
-        }
-        return count;
-      };
-      const matches = index.map(page => {
-        const title = (page.title || '').toLowerCase();
-        const sections = (page.sections || []).join(' ').toLowerCase();
-        const description = (page.description || '').toLowerCase();
-        const group = (page.group || '').toLowerCase();
-        const body = (page.body || '').toLowerCase();
-        const combined = `${sections} ${description} ${body}`;
-        const phraseBonus = (title.includes(query) ? 12 : 0) + (sections.includes(query) ? 6 : 0) + (description.includes(query) ? 3 : 0);
-        const ranked = terms.map(term => {
-          let pts = 0;
-          if (title.includes(term)) pts += 8;
-          if (sections.includes(term)) pts += 5;
-          if (description.includes(term)) pts += 3;
-          if (group.includes(term)) pts += 2;
-          if (body.includes(term)) pts += 1;
-          return pts ? pts + countHits(combined, term) : 0;
-        });
-        return {page, score: ranked.every(Boolean) ? phraseBonus + ranked.reduce((a, b) => a + b, 0) : 0};
-      }).filter(item => item.score).sort((a, b) => b.score - a.score || a.page.title.localeCompare(b.page.title));
+      const terms = query.split(/\s+/);
+      const matches = index.map(entry => ({page: entry.page, score: scorePage(entry, query, terms)}))
+        .filter(item => item.score).sort((a, b) => b.score - a.score || a.page.title.localeCompare(b.page.title));
       list.replaceChildren(...matches.slice(0, 8).map(match => renderResult(match.page)));
       list.hidden = !matches.length;
       status.textContent = matches.length ? `${matches.length} result${matches.length === 1 ? '' : 's'}` : 'No matching chapters.';
     } catch {
       if (current === revision) status.textContent = 'Search is unavailable. Browse the chapters below.';
+    }
+  });
+  search.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' && event.target === input && !list.hidden) {
+      event.preventDefault();
+      list.querySelector('a')?.focus();
+    } else if (event.key === 'Escape' && list.contains(event.target)) {
+      event.preventDefault();
+      input.focus();
     }
   });
   search.hidden = false;

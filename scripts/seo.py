@@ -61,7 +61,7 @@ class Page(HTMLParser):
             self.assets.extend(candidate.split()[0] for candidate in attrs.get('srcset', '').split(',') if candidate.strip())
         if tag == 'img':
             self.images.append(attrs)
-            self.assets.extend(attrs[key] for key in ('data-gif', 'data-poster') if attrs.get(key))
+            self.assets.extend(attrs[key] for key in ('data-motion-src', 'data-poster') if attrs.get(key))
         if tag == 'time' and attrs.get('datetime'):
             self.times.append(attrs['datetime'])
         if tag == 'link':

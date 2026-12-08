@@ -1,21 +1,20 @@
 (() => {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   const images = [...document.querySelectorAll('.walkthrough')].filter(
-    img => Boolean(img.dataset.gif && img.dataset.poster)
+    img => Boolean(img.dataset.motionSrc && img.dataset.poster)
   );
   const toggle = document.getElementById('motion-toggle');
   const visibleImages = new Set();
   let paused = media.matches;
   function updateImage(img) {
     const moving = !paused && !document.hidden && visibleImages.has(img);
-    const next = moving ? img.dataset.gif : img.dataset.poster;
-    if (!next) return;
+    const next = moving ? img.dataset.motionSrc : img.dataset.poster;
     if (img.getAttribute('src') !== next) img.src = next;
   }
   function updateMotion() {
     if (toggle) {
       toggle.setAttribute('aria-pressed', String(paused));
-      toggle.innerHTML = paused ? 'Play GIFs <span aria-hidden="true">▷</span>' : 'Pause GIFs <span aria-hidden="true">Ⅱ</span>';
+      toggle.innerHTML = paused ? 'Play animations <span aria-hidden="true">▷</span>' : 'Pause animations <span aria-hidden="true">Ⅱ</span>';
     }
     images.forEach(updateImage);
   }

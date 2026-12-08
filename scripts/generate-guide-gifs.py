@@ -1,13 +1,14 @@
-"""Create schematic, documentation-based GIFs; these are not console recordings.
+"""Create schematic, documentation-based GIF and WebP animations.
 Run with Python 3 and Pillow. All generated assets stay in dist/assets/guides.
 """
 from pathlib import Path
 import math
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageSequence
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'dist/assets/guides'
 OUT.mkdir(parents=True, exist_ok=True)
+WEBP_GUIDES = {'01-connect-cloud', '02-provision', '04-add-domain'}
 W, H, S = 960, 560, 2
 BG='#080a0b'; PANEL='#111517'; LINE='#2a3033'; PURPLE='#59b4c3'; MUTED='#969fa4'; WHITE='#f1f3f4'; GREEN='#94d5b3'
 FONT='/System/Library/Fonts/Supplemental/Arial.ttf'
@@ -152,5 +153,12 @@ for data in DATA:
     for i in range(4):strip.paste(frames[i*5],(0,H*i))
     palette=strip.quantize(colors=192)
     quantized=[f.quantize(palette=palette,dither=Image.Dither.NONE) for f in frames]
-    quantized[0].save(OUT/(data[0]+'.gif'),save_all=True,append_images=quantized[1:],duration=400,loop=0,optimize=True,disposal=1)
-    print(data[0],(OUT/(data[0]+'.gif')).stat().st_size)
+    slug = data[0]
+    gif = OUT / f'{slug}.gif'
+    quantized[0].save(gif,save_all=True,append_images=quantized[1:],duration=400,loop=0,optimize=True,disposal=1)
+    if slug in WEBP_GUIDES:
+        with Image.open(gif) as animation:
+            motion_frames = [frame.convert('RGB') for frame in ImageSequence.Iterator(animation)]
+        motion_frames[0].save(OUT / f'{slug}-motion.webp', save_all=True,
+                              append_images=motion_frames[1:], duration=400, loop=0, lossless=True, method=6)
+    print(slug,gif.stat().st_size)
