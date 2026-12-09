@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import unquote, urldefrag, urljoin, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+from site_config import ORIGIN
 
 
 class Redirect308Handler(HTTPRedirectHandler):
@@ -28,7 +29,6 @@ class Redirect308Handler(HTTPRedirectHandler):
 OPENER = build_opener(Redirect308Handler)
 
 ROOT = Path(__file__).resolve().parents[1]
-CANONICAL = 'https://getinframan.online'
 
 class Document(HTMLParser):
     def __init__(self, text):
@@ -53,7 +53,7 @@ class Document(HTMLParser):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--origin', default=CANONICAL)
+    parser.add_argument('--origin', default=ORIGIN)
     parser.add_argument('--external-only', action='store_true')
     args = parser.parse_args()
     origin = args.origin.rstrip('/')
@@ -69,11 +69,11 @@ def main():
                 continue
             if parsed.scheme and parsed.scheme not in ('http','https'):
                 continue
-            absolute = urljoin(CANONICAL+page_path,href)
+            absolute = urljoin(ORIGIN+page_path,href)
             base,fragment = urldefrag(absolute)
-            internal = urlparse(base).netloc == urlparse(CANONICAL).netloc
+            internal = urlparse(base).netloc == urlparse(ORIGIN).netloc
             if internal and args.external_only: continue
-            fetch_url = origin+base[len(CANONICAL):] if internal else base
+            fetch_url = origin+base[len(ORIGIN):] if internal else base
             destinations.setdefault(fetch_url,set()).add(unquote(fragment))
 
     def check(item):

@@ -7,5 +7,6 @@
 <section class="section section-edge">
   <h2>Compare readiness checks and service addresses</h2>
   <p>Use the same HTTP readiness endpoint on both platforms. Deploy a revision that takes time to start, watch when it first receives traffic, and verify the previous version can still serve requests. Then check how private services are kept off the public network.</p>
-  <div class="product-actions"><a class="btn primary" href="/docs/deploy/domains/#automatic-addresses">Review service address options</a><a class="btn" href="/compare/">Compare operating models</a></div>
+  <p>Send a synthetic request during rollout and record its revision, status and latency. Test the public hostname after the readiness check fails so the team can see which version actually served the request.</p>
+  <div class="product-actions"><a class="btn primary" href="/book-a-demo/">Request a walkthrough</a><a class="btn" href="/docs/deploy/domains/#automatic-addresses">Review service address options</a></div>
 </section>

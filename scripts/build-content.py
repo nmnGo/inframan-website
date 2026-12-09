@@ -11,10 +11,10 @@ from email.utils import format_datetime
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 from manual_docs import render_manual
+from site_config import ORIGIN
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
-ORIGIN = 'https://getinframan.online'
 PUBLICATION_ZONE = ZoneInfo('Asia/Kolkata')
 GOOGLE_TAG = '''<!-- Google Tag Manager -->
 <script>
@@ -53,8 +53,8 @@ BLOG_TOPICS = {
     'Security & operations': 'Security & operations',
 }
 LABELS = {f"/{p['slug']}/":p['label'] for p in PAGES}
-LABELS.update({'/pricing/':'Pricing','/faq/':'Frequently asked questions','/features/':'Features','/architecture/':'Architecture','/roadmap/':'Roadmap','/managed-cloud/':'Managed cloud','/cloud-automation/':'Cloud automation','/for-engineering-leaders/':'For engineering leaders','/how-to-connect/':'Deployment quickstart','/blog/':'Engineering blog','/book-a-demo/':'Book a demo'})
-LABELS.update({'/docs/': 'Documentation', '/no-marketing/': 'Plaintext briefing', '/compare/': 'Compare your options', '/privacy/': 'Privacy Policy', '/terms/': 'Terms of Service', '/changelog/': 'Changelog'})
+LABELS.update({'/pricing/':'Pricing','/faq/':'Frequently asked questions','/features/':'Features','/architecture/':'Architecture','/roadmap/':'Roadmap','/managed-cloud/':'Managed cloud','/cloud-automation/':'Cloud automation','/for-engineering-leaders/':'For engineering leaders','/how-to-connect/':'Deployment quickstart','/blog/':'Engineering blog','/book-a-demo/':'Request a walkthrough'})
+LABELS.update({'/docs/': 'Documentation', '/no-marketing/': 'Plaintext briefing', '/compare/': 'Compare your options', '/privacy/': 'Privacy Policy', '/terms/': 'Terms of Service', '/changelog/': 'Changelog', '/trust/': 'Trust center'})
 LABELS.update({f"/blog/{article['slug']}/": article['title'] for article in ARTICLES})
 LABELS.update({
     f"/docs/{chapter['slug']}/": chapter['title']
@@ -105,13 +105,11 @@ def header(path):
     if path == '/no-marketing/':
         return HIGHLIGHTS + '<header class="site-header"><nav class="frame nav briefing-nav" aria-label="Main navigation">'+brand()+mode_link(path)+'</nav></header>'
     product_items = [
-        ('/platform/', 'Platform', 'Run Kubernetes and CI/CD in your AWS or Google Cloud account'),
-        ('/application-deployment/', 'Deployment', 'Build, scan and roll out releases from GitHub'),
-        ('/observability/', 'Observability', 'Inspect release metrics, logs and traces in your cloud'),
-        ('/cloud-cost-optimization/', 'Cost Optimization', 'Compare scaling options and right-size workloads'),
-        ('/ai-devops/', 'AI & MCP', 'Connect Claude or Cursor and inspect cluster state'),
-        ('/trust/', 'Security & Trust', 'Review cloud permissions, identity and audit coverage'),
-        ('/features/', 'Features & Cloud Parity', 'Explore platform capabilities by cloud provider'),
+        ('/platform/', 'Platform overview', 'Kubernetes and CI/CD in your cloud account'),
+        ('/kubernetes-management/', 'Provision Kubernetes', 'Set up clusters and node pools on EKS or GKE'),
+        ('/application-deployment/', 'Deploy applications', 'Build, scan and roll out releases from GitHub'),
+        ('/observability/', 'Inspect releases', 'Follow a revision through logs, metrics and traces'),
+        ('/cloud-cost-optimization/', 'Optimize resources', 'Review workload requests and scaling options'),
     ]
     dropdown_links = ''.join(
         f'<li><a href="{url}"><strong>{esc(title)}</strong><span>{esc(meta)}</span></a></li>'
@@ -126,21 +124,22 @@ def header(path):
         '</div>'
     )
     center_links = ''
-    for url, label in [('/compare/', 'Compare'), ('/pricing/', 'Pricing'), ('/docs/', 'Docs'), ('/blog/', 'Blog')]:
+    for url, label in [('/compare/', 'Compare'), ('/pricing/', 'Pricing'), ('/docs/', 'Docs')]:
         active = path == url or (url != '/pricing/' and path.startswith(url))
         current = ' aria-current="page"' if active else ''
         center_links += f'<a href="{url}"{current}>{label}</a>'
+    walkthrough = '<a class="btn primary btn-header nav-cta" href="/book-a-demo/">Request a walkthrough</a>'
+    staging = '<a class="btn secondary btn-header staging-utility" href="https://dashboard.inframan.cloud/login">Staging sign-in <small>Invited accounts</small></a>'
     actions = (
         '<div class="header-actions">'
-        '<a class="btn secondary btn-header" href="/book-a-demo/">Book a walkthrough</a>'
-        '<a class="btn primary btn-header nav-cta" href="https://dashboard.inframan.cloud/login">Staging sign-in</a>'
+        + walkthrough + staging +
         '<button class="menu-toggle" type="button" aria-controls="navlinks" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true">☰</span></button>'
         '</div>'
     )
     return (
         HIGHLIGHTS + '<header class="site-header"><nav class="frame nav" aria-label="Main navigation">'
         + brand() + '<div class="navlinks" id="navlinks">' + dropdown + center_links
-        + '<div class="mobile-nav-cta"><a class="btn secondary" href="/book-a-demo/">Book a walkthrough</a><a class="btn primary" href="https://dashboard.inframan.cloud/login">Staging sign-in</a></div></div>'
+        + '<div class="mobile-nav-cta">' + walkthrough + staging + '</div></div>'
         + actions + '</nav></header>'
     )
 
@@ -301,7 +300,7 @@ def related_pages(urls):
     return '<div class="related-pages">'+''.join(link(u,esc(('Pricing FAQ' if u == '/faq/#pricing' else LABELS.get(u,u)))+' <span aria-hidden="true">↗</span>') for u in urls)+'</div>'
 
 def cta(title, copy, secondary='/how-to-connect/', secondary_label='Read the quickstart'):
-    return '<section class="section section-edge landing-cta"><h2>'+esc(title)+'</h2><p>'+esc(copy)+'</p><div class="actions">'+link('/book-a-demo/','Book a walkthrough','btn primary')+link(secondary,secondary_label,'btn')+'</div></section>'
+    return '<section class="section section-edge landing-cta"><h2>'+esc(title)+'</h2><p>'+esc(copy)+'</p><div class="actions">'+link('/book-a-demo/','Request a walkthrough','btn primary')+link(secondary,secondary_label,'btn')+'</div></section>'
 
 def write(path, value):
     target = DIST / path.lstrip('/') / 'index.html'
@@ -319,7 +318,7 @@ def add_product_css(page_head, extra=''):
 
 for p in PAGES:
     path = '/'+p['slug']+'/'
-    body = '<main class="frame" id="main"><section class="section section-edge landing-intro">'+breadcrumb([(None,p['label'])])+'<p class="kicker mono">'+p['kicker']+'</p><h1>'+p['headline']+'</h1><p class="landing-lead">'+esc(p['lead'])+'</p><div class="actions">'+link('/book-a-demo/','Review your setup →','btn primary')+link('/how-to-connect/','Read the quickstart ↗','btn')+'</div></section>'
+    body = '<main class="frame" id="main"><section class="section section-edge landing-intro">'+breadcrumb([(None,p['label'])])+'<p class="kicker mono">'+p['kicker']+'</p><h1>'+p['headline']+'</h1><p class="landing-lead">'+esc(p['lead'])+'</p><div class="actions">'+link('/book-a-demo/','Request a walkthrough','btn primary')+link('/docs/quickstart/','Read the quickstart','btn')+'</div></section>'
     body += '<section class="section section-edge"><div class="content-intro"><h2>'+p['introTitle']+'</h2><div class="editorial-copy">'+''.join('<p>'+esc(t)+'</p>' for t in p['intro'])+'</div></div></section>'
     product_head = head(path, p['title'], p['description'], [(path, p['label'])])
     if path in page_diagrams:
@@ -741,7 +740,7 @@ def assistant_links():
 # A concise homepage leads to detailed pages rather than repeating them.
 home_head = head(
     '/', 'Inframan | BYOC Kubernetes and CI/CD for AWS and Google Cloud',
-    'Deploy from GitHub to Amazon EKS or Google Kubernetes Engine in your own cloud account. Follow each build, inspect release telemetry and control traffic between revisions.',
+    'Deploy from GitHub to Amazon EKS or Google Kubernetes Engine in your own cloud account. Follow each release with metrics, logs, and traces in your VPC.',
     []
 )
 home_head = home_head.replace('</head>','<link rel="stylesheet" href="/home.css"><script src="/home-spec.js" defer></script></head>')
@@ -853,7 +852,7 @@ for chapter in json.loads((DIST / 'docs/search-index.json').read_text()):
     if chapter['path'] != '/docs/':
         chapter_url = ORIGIN + chapter['path']
         llms += f'- [{chapter["title"]}]({chapter_url}): {chapter["description"]} [Markdown]({chapter_url}index.md).\n'
-llms += '\n## AI assistant entry\n- Setup and boundaries: https://getinframan.online/agents.md\n- Read the instance-specific MCP resource inframan://instructions before acting.\n'
+llms += f'\n## AI assistant entry\n- Setup and boundaries: {ORIGIN}/agents.md\n- Read the instance-specific MCP resource inframan://instructions before acting.\n'
 llms += '\n## Metered pricing (USD)\n'
 for rate in PRICING['rates']:
     llms += f'- {rate["label"]}: ${rate["monthly"]} per {rate["unit"]} per month.\n'

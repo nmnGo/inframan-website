@@ -333,7 +333,8 @@ def render_manual(root, origin, head, footer, write):
         if home:
             title_html = '<h1>Inframan <em>documentation.</em></h1>'
             header_links = ('<div class="manual-actions"><a class="btn primary" href="/docs/quickstart/">Start the quickstart</a>'
-                            '<a href="/docs/get-started/how-it-works/">How Inframan works</a></div>')
+                            '<a href="/docs/get-started/how-it-works/">How Inframan works</a>'
+                            '<a href="/trust/">Cloud access and security review</a></div>')
         else:
             title_html = f'<h1>{esc(title)}</h1>'
             header_links = ''

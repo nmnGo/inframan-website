@@ -422,6 +422,8 @@ code, pre, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums;
   align-items: center;
   gap: 10px;
 }
+.site-header .staging-utility { flex-direction: column; gap: 1px; line-height: 1.15; }
+.staging-utility small { font: 400 .75rem/1.25 var(--font); color: var(--ink-secondary); }
 .site-header .menu-toggle {
   display: none;
   place-items: center;
@@ -582,10 +584,11 @@ main:not(.home-spec) :is(input:not([type=range]), select, textarea) {
   .site-footer .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
-  .site-header .btn-header,
-  .site-header .btn-header.nav-cta { display: none; }
+  .header-actions .btn-header,
+  .site-header .header-actions .btn-header.nav-cta { display: none; }
   .site-footer .footer-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.site-header .mobile-nav-cta .btn { display: inline-flex; min-height: 44px; margin-inline: 0; }
 @media (max-width: 420px) {
   .frame, .wrap, .site-header .frame.nav { padding-inline: 16px; }
   .site-header .brand-wordmark { display: inline-block; }

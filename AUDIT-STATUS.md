@@ -79,3 +79,13 @@ The five buyer questions center on whether to book a demo, how a buyer would dis
 | 10. Discovery | Eight comparison guides and Markdown documentation are discoverable. Organization metadata identifies the developer platform and links to its GitHub organization. The SDK guide links to the published source. | Independent listings, reviews, referrals and measured changes in search visibility. |
 
 The scorecard build passed validation for 166 indexable pages, 23,633 internal references and 71 external link destinations. The 44 articles’ dates were reconciled with their source entries, HTML metadata, RSS items and sitemap records.
+
+## Design, search and walkthrough review
+
+The homepage now follows one staging release from provisioning through a failed rollout, investigation and resource review. Example data is labeled, and a console capture shows the preceding healthy revision. The page links to cloud ownership, EKS and GKE capabilities, pricing and migration guidance. The walkthrough is the primary action. Invited users can reach staging from desktop or mobile navigation.
+
+The eight comparison pages retain their URLs and give buyers a platform-specific check to run. The pricing estimator uses the repository's published rates. Production billing reconciliation still requires access to the billing service. The booking form asks for a name, email and optional question. Its analytics distinguish a page visit from opening a calendar or email request. Confirmed meetings and staging activations require records from the corresponding systems.
+
+The static build uses a shared origin for its canonical URLs and checks. Production migration to `inframan.cloud` requires a tested redirect map and installer and sign-in compatibility. The apex currently serves a website and `/install.sh`. Live search performance and field Core Web Vitals require post-release data.
+
+The preview build passed validation for all 166 indexable pages, 23,142 internal references and 71 external link destinations. Local browser checks covered keyboard navigation, release links, the estimate, and the calendar handoff. The homepage, pricing, booking and quickstart pages fit viewports from 320 to 1440 CSS pixels without horizontal overflow.

@@ -162,6 +162,16 @@
     byId('booking-picker').hidden = false; byId('booking-details').hidden = true; byId('continue-booking').focus();
   });
   const form = byId('meeting-form');
+  const entry = location.pathname === '/no-marketing/' ? 'briefing' : 'walkthrough';
+  if (entry === 'walkthrough') {
+    window.dataLayer?.push({event: 'walkthrough_page_view', entry});
+  }
+  function recordHandoff(method) {
+    window.dataLayer?.push({event: 'walkthrough_handoff', method, entry});
+  }
+  document.querySelectorAll('.booking-alternate a[href^="mailto:"]').forEach(link => {
+    link.addEventListener('click', () => recordHandoff('email'));
+  });
   function getRequest() {
     if (!form.reportValidity() || !selectedStart) return null;
     if (selectedStart <= new Date()) {
@@ -169,19 +179,17 @@
       return null;
     }
     const data = new FormData(form);
-    const name = String(data.get('name')).trim(), company = String(data.get('company')).trim();
-    if (!name || !company) {
-      byId('booking-status').textContent = 'Please add your name and company.';
+    const name = String(data.get('name')).trim();
+    if (!name) {
+      byId('booking-status').textContent = 'Please add your name.';
       return null;
     }
-    const title = `Inframan demo · ${company}`;
+    const title = `Inframan walkthrough with ${name}`;
     const details = [
       `Meeting request — awaiting confirmation from Naman.`,
       '',
       `Name: ${name}`,
       `Work email: ${String(data.get('email')).trim()}`,
-      `Company: ${company}`,
-      `Cloud: ${data.get('cloud')}`,
       '',
       `What we would like to discuss:`,
       String(data.get('notes') || 'DevOps automation and our current infrastructure.'),
@@ -226,31 +234,31 @@
     }).toString();
     const calHref = url.toString();
     const mailHref = buildMailtoUrl(request);
-    const popup = window.open(calHref, '_blank', 'noopener,noreferrer');
+    recordHandoff('calendar');
+    window.open(calHref, '_blank', 'noopener,noreferrer');
     const statusEl = byId('booking-status');
     statusEl.replaceChildren();
-    if (!popup) {
-      const msg = document.createTextNode('Your browser blocked the Google Calendar popup. Complete your request using the links below:');
-      const linksWrap = document.createElement('span');
-      linksWrap.className = 'booking-status-links';
-      const calLink = document.createElement('a');
-      calLink.href = calHref;
-      calLink.target = '_blank';
-      calLink.rel = 'noopener noreferrer';
-      calLink.textContent = 'Open Google Calendar invitation ↗';
-      const emailLink = document.createElement('a');
-      emailLink.href = mailHref;
-      emailLink.textContent = `Send email request (${zone})`;
-      linksWrap.append(calLink, emailLink);
-      statusEl.append(msg, linksWrap);
-    } else {
-      statusEl.textContent = 'Complete the invitation in Google Calendar and choose to send it to Naman. This meeting is awaiting confirmation.';
-    }
+    const msg = document.createTextNode('Review and send the invitation in Google Calendar. You can reopen it or use email. Naman will confirm the meeting time.');
+    const linksWrap = document.createElement('span');
+    linksWrap.className = 'booking-status-links';
+    const calLink = document.createElement('a');
+    calLink.href = calHref;
+    calLink.target = '_blank';
+    calLink.rel = 'noopener noreferrer';
+    calLink.textContent = 'Open Google Calendar invitation';
+    calLink.addEventListener('click', () => recordHandoff('calendar'));
+    const emailLink = document.createElement('a');
+    emailLink.href = mailHref;
+    emailLink.textContent = `Send email request (${zone})`;
+    emailLink.addEventListener('click', () => recordHandoff('email'));
+    linksWrap.append(calLink, emailLink);
+    statusEl.append(msg, linksWrap);
   });
   byId('email-request').addEventListener('click', () => {
     const request = getRequest();
     if (!request) return;
     const mailHref = buildMailtoUrl(request);
+    recordHandoff('email');
     window.location.href = mailHref;
     const statusEl = byId('booking-status');
     statusEl.replaceChildren();
@@ -258,6 +266,7 @@
     const retryLink = document.createElement('a');
     retryLink.href = mailHref;
     retryLink.textContent = 'Open email draft again';
+    retryLink.addEventListener('click', () => recordHandoff('email'));
     statusEl.append(retryLink);
   });
   renderCalendar();

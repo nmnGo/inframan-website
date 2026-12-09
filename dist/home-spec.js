@@ -1,46 +1,7 @@
 (() => {
   'use strict';
 
-  /* Band 2 Tabbed Product Stage */
-  document.querySelectorAll('[data-tabs]').forEach((group) => {
-    const tablist = group.querySelector('[role=tablist]');
-    if (!tablist) return;
-    const tabs = [...tablist.querySelectorAll('[role=tab]')];
-    const panel = group.querySelector('[role=tabpanel]');
-
-    function select(index, focus = false) {
-      const active = tabs[index];
-      tabs.forEach((tab, at) => {
-        tab.setAttribute('aria-selected', String(at === index));
-        tab.tabIndex = at === index ? 0 : -1;
-      });
-      if (panel && active) panel.setAttribute('aria-labelledby', active.id);
-      if (group.dataset.tabs === 'hero-stage' && panel) {
-        panel.querySelectorAll('.hero-stage-pane').forEach((item, at) => { item.hidden = at !== index; });
-      }
-      if (focus && active) active.focus();
-    }
-
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => select(index));
-      tab.addEventListener('keydown', (event) => {
-        let next;
-        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-        if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
-        if (event.key === 'Home') next = 0;
-        if (event.key === 'End') next = tabs.length - 1;
-        if (next === undefined) return;
-        event.preventDefault();
-        select(next, true);
-      });
-    });
-
-    group.querySelectorAll('[data-stage-nav]').forEach((btn) => {
-      btn.addEventListener('click', () => select(Number(btn.dataset.stageNav), true));
-    });
-  });
-
-  /* Band 5 Lifecycle Scroll-Spy */
+  /* Follow the visible release step as the reader scrolls. */
   const lifecycleLinks = [...document.querySelectorAll('.lifecycle-nav a')];
   if (lifecycleLinks.length && 'IntersectionObserver' in window) {
     const map = new Map(lifecycleLinks.map((a) => [a.getAttribute('href').slice(1), a]));

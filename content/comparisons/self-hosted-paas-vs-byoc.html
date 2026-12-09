@@ -2,8 +2,7 @@
   <p class="kicker mono">Platform comparison</p>
   <h1>Self-hosted PaaS vs BYOC Kubernetes</h1>
   <p>Coolify and Dokploy simplify Docker deployments on servers you control. Inframan provisions private EKS or GKE in your cloud account. Compare the work you want to keep on your team and whether your applications need Kubernetes.</p>
-  <div class="product-actions"><a class="btn primary" href="https://dashboard.inframan.cloud/login">Sign in to staging</a><a class="btn" href="/compare/">Compare operating models</a></div>
-  <p class="hero-auth-note">Staging requires an invited Google account. <a href="/how-to-connect/#staging">Review the staging setup</a> or <a href="/book-a-demo/">request a walkthrough</a>.</p>
+  <div class="product-actions"><a class="btn primary" href="/book-a-demo/">Request a walkthrough</a><a class="btn" href="/compare/">Compare operating models</a></div>
 </section>
 <section class="section comparison-section">
   <h2>Compare the runtime and the work it needs</h2>
@@ -22,4 +21,5 @@
   <h2>Move one stateless service first</h2>
   <p>Extract the image or Dockerfile, startup command, ports, health checks and environment variables. Keep existing volumes and databases in place until you have decided which workloads to move and how to back up and restore their data.</p>
   <p>Run the same release on staging, validate readiness and telemetry, and move traffic back to the previous revision once. Compare capacity and recovery effort before choosing which environment should serve production. <a href="/docs/migrate/#inventory">Use the Docker Compose migration checklist</a>.</p>
+  <p>Have a second engineer restore one staging service from its image, configuration and backup. Time the handover and record which permissions or platform components required the original operator.</p>
 </section>

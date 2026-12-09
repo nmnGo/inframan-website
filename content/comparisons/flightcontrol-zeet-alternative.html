@@ -2,8 +2,7 @@
   <p class="kicker mono">Platform comparison</p>
   <h1>A Flightcontrol or Zeet alternative for EKS and GKE</h1>
   <p>When you replace a deployment platform, start by listing the resources that must stay in your account. Keep the current service, database and DNS in place while you test one container on Inframan.</p>
-  <div class="product-actions"><a class="btn primary" href="https://dashboard.inframan.cloud/login">Sign in to staging</a><a class="btn" href="/docs/migrate/">Read the migration checklist</a></div>
-  <p class="hero-auth-note">Staging requires an invited Google account. <a href="/book-a-demo/">Request a walkthrough</a> to evaluate a migration.</p>
+  <div class="product-actions"><a class="btn primary" href="/book-a-demo/">Request a walkthrough</a><a class="btn" href="/docs/migrate/">Read the migration checklist</a></div>
 </section>
 <section class="section comparison-section">
   <h2>Compare the operating models</h2>
@@ -22,4 +21,5 @@
   <h2>Run a side-by-side release</h2>
   <p>Deploy the same revision in staging with its usual start command and readiness check. Compare deploy and rollback behavior, log access, egress, and any private database connections. Record resources your source platform creates or manages before you plan to transfer or replace them.</p>
   <p>Estimate the full monthly cost with the same baseline traffic and resource requests. Include cluster minimums, load balancers, database, storage, data transfer and engineering hours. <a href="/pricing/#calculator">Estimate the Inframan platform fee</a>.</p>
+  <p>Before the walkthrough, make a resource inventory with the account owner. Identify the current controller of DNS, database backups and the image registry so the team knows which resources must survive a platform change.</p>
 </section>

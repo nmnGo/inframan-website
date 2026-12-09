@@ -14,10 +14,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse, urljoin
 from urllib.robotparser import RobotFileParser
+from site_config import ORIGIN
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'dist'
-ORIGIN = 'https://getinframan.online'
 
 class Page(HTMLParser):
     def __init__(self, path):
