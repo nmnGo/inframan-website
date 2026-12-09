@@ -1,6 +1,6 @@
 # Quickstart
 
-Go from a cloud account to a running application on its own domain, with builds, TLS and monitoring.
+Deploy a staging application with builds, TLS and monitoring. Use its automatic HTTPS address or connect a domain you own.
 
 [Read on the web](https://getinframan.online/docs/quickstart/)
 

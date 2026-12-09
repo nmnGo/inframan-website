@@ -19,6 +19,12 @@
   <p>The activity log covers operations such as deployments. It excludes console sign-ins, role changes, edits to infrastructure secrets or environment groups, and kubectl sessions. Review the activity log alongside the AWS or Google Cloud logs your organization enables. <a href="/docs/secure/data-and-audit/">Audit coverage</a></p>
   <p>Hosted control planes connect through public Kubernetes API endpoints restricted to Inframan’s outbound addresses. The optional Google Cloud zero-trust setup uses permissive mutual TLS. Review those boundaries and your cloud’s access controls before using production data. <a href="/docs/secure/network/">Network security</a></p>
   <h2>Recovery and security review</h2>
-  <p>Platform self-healing covers supported infrastructure components. Your team investigates application failures and decides when to restore an earlier revision. <a href="/docs/monitor/self-healing/">Self-healing scope</a></p>
+  <p>Platform self-healing covers supported infrastructure components. The hosted control plane records a platform escalation without sending an external notification. Decide who will monitor it during your pilot. Application alerts have their own notification settings. <a href="/docs/monitor/self-healing/">Platform recovery</a> · <a href="/docs/monitor/notifications/">Application notifications</a></p>
+  <h2>Before approving production</h2>
+  <ul>
+    <li><strong>Changes to running pods.</strong> On Google Cloud, opening an optimizer pull request can apply resource changes immediately and restart pods. Teams that require approval first can edit resource requests in Git and deploy the reviewed revision. <a href="/docs/optimize/right-sizing/">Review the right-sizing workflow</a>.</li>
+    <li><strong>Upgrades and exit.</strong> Ask who schedules cluster and add-on upgrades, how you would restore data, and how your team would keep serving traffic after ending the service. Rehearse that handover with a staging workload. <a href="/docs/migrate/#handover">Plan a handover rehearsal</a>.</li>
+    <li><strong>Procurement.</strong> If approval depends on an audit report, data processing agreement, subprocessor list or service-level agreement, identify the evidence you need and request it for your deployment.</li>
+  </ul>
   <p>For a security report or procurement review, contact <a href="mailto:naman@inframan.cloud">naman@inframan.cloud</a> and identify the product or deployment involved. Send a summary with secrets and customer data removed. <a href="/.well-known/security.txt">Machine-readable security contact</a></p>
 </section>

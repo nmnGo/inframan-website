@@ -32,12 +32,40 @@
       "html": "<p>Use hourly requested resources for the software fee and billable hours for infrastructure. For illustration, two continuously running pods each requesting one vCPU and two GB of RAM cost $50 per 730-hour month at the published platform rates. If both pods instead run for 240 of those hours and truly reach zero the rest of the time, the example fee falls to $16.44. Always-on add-ons and separate cloud resources remain separate line items.</p><pre><code>Monthly platform fee for the two pods\n(2 × 1 × $13 + 2 × 2 × $6) × (240 / 730) = $16.44</code></pre><p>Add four rows to compare the baseline and candidate: provider subtotal before credits, credit balance and expiry, monthly platform fee, and continuing operator time. In the month after expiry, enter zero for credits and hold request volume steady in both columns. Then rerun the model with a peak week, fewer hours eligible for idle scaling, or a higher egress bill. Record a limit that would stop the rollout, such as cold-start latency above the staging service target.</p>"
     },
     {
+      "id": "credit-runway",
+      "title": "Find the month your credit balance runs out",
+      "html": "<p>Two dates matter to the budget owner. One is the expiry date in the credit agreement. The other is the month the remaining balance can no longer cover eligible usage. Ask whoever owns billing to record the balance on a named date, the currency, the expiry, the eligible projects or accounts, and any excluded services. Put taxes and one-off adjustments in their own rows so finance can reconcile the forecast to the invoice.</p><p>Suppose a team begins January with $9,000 in credits. It expects $6,000 of eligible usage and $1,500 of other charges each month. If the agreement covers that usage in full until the balance runs out, the January cash bill is $1,500 and $3,000 of credits carry forward. February costs $4,500 in cash. March costs $7,500. The service consumed the same resources each month. That distinction matters when someone attributes February’s increase to a release. Recalculate the balance using actual eligible usage each time an invoice closes.</p>"
+    },
+    {
+      "id": "unit-cost",
+      "title": "Choose a unit customers would recognize",
+      "html": "<p>A bill per request can be misleading when a product serves both lightweight status reads and expensive document conversions. Choose one output that represents useful work, such as a completed conversion. Record successful outputs alongside failed attempts and retries. Dividing the compute bill by every attempt can make a retry storm look like a unit-cost improvement. State the time window, region, included charges and output definition directly beside the number.</p><p>For example, a worker fleet costs $1,200 in a week and completes 60,000 conversions. Its compute cost is two cents per completion. If the next week costs $1,350 for 75,000 completions, compute spend rose while unit cost fell to 1.8 cents. Check that input size, processing quality and queue delay stayed comparable. If the fleet processed smaller files in the second week, segment both weeks by file size before projecting the difference across the month. Keep shared storage and networking in the forecast even if you cannot yet attribute them per conversion.</p>"
+    },
+    {
+      "id": "capacity-test",
+      "title": "Test whether a smaller workload changes the invoice",
+      "html": "<p>Start a staging experiment by recording a full business cycle, including a scheduled build or batch run and its idle period. Note requested CPU and memory, actual usage, replica counts, node counts, and the largest queued job. Change one service at a time so the effect can be traced back to its release. Follow the application through the next peak and record any changes to response time, queue depth and restarts. An idle-hour snapshot cannot establish whether the new request fits the busiest hour.</p><p>Now ask billing a different question. Did a charge disappear, shrink, or move to another line? Smaller pod requests may reduce the platform fee immediately while a fixed node pool continues to cost the same. A later consolidation may retire a node, or the spare capacity may let the team absorb another workload without adding one. Record a retired node as observed savings and unused headroom as capacity. For AWS, inspect the relevant service and usage type in Cost Explorer. For Google Cloud, use the billing export available for the project and compare the same service, SKU and period.</p>"
+    },
+    {
+      "id": "decision-sheet",
+      "title": "Set a break-even point for the change",
+      "html": "<p>Use the same time horizon for engineering effort and recurring cash charges. Consider an illustrative migration that needs 36 engineer hours at an internal planning rate of $100 per hour. If its measured provider savings are $700 per month and it adds $250 per month in platform fees, the $3,600 migration effort takes eight months to recover at $450 per month. If the same provider savings fall to $400, the monthly difference is $150 and recovery takes 24 months. These estimates assume stable usage and exclude tax. Replace each input when a real invoice or timesheet becomes available.</p><p>Write down which assumption could reverse the decision. It might be a database that must run in two environments during migration, log retention required by a customer, or credits expiring halfway through the pilot. Assign one owner and a date for checking each assumption. Give finance the example invoice, credit balance, usage export, and forecast with formulas intact. That gives the next person enough information to explain a surprise on a bill without reconstructing the experiment from memory.</p>"
+    },
+    {
       "id": "first-change",
       "title": "Check what stays on overnight",
       "html": "<p>Find a preview environment nobody uses after work or a service that waits hours between requests. Test a schedule or scale-to-zero where supported. Measure the first request after it wakes and check the remaining bill for disks and load balancers. Use the result in your forecast.</p><p>Compare the offer’s eligible services and expiry terms against your most expensive line items. Start with <a href=\"https://aws.amazon.com/startups/credits/\">AWS Activate Credits</a> or <a href=\"https://cloud.google.com/startup\">Google for Startups</a>, then check the terms issued to your account. For cluster changes, review <a href=\"/docs/optimize/scale-to-zero/\">scale to zero</a> and repeat the calculation using actual hours and provider charges.</p>"
     }
   ],
   "sources": [
+    [
+      "AWS Cost Explorer",
+      "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html"
+    ],
+    [
+      "Google Cloud Billing export to BigQuery",
+      "https://cloud.google.com/billing/docs/how-to/export-data-bigquery"
+    ],
     [
       "AWS Activate Credits",
       "https://aws.amazon.com/startups/credits/"

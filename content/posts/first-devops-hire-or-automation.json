@@ -33,12 +33,36 @@
       "html": "<p>Pick one staging service that has a Dockerfile, a health endpoint, and a known owner. Give the team a documented route from a pull request to a healthy staging revision. Record who can provision its cloud access, approve a production traffic change, or revoke a credential. Keep a tested rollback and a human owner for the application. <a href=\"/docs/deploy/pipelines/\">Review the release pipeline</a> and save the instructions beside the repository.</p><p>Run a second release with a different engineer driving. Check whether they can tell which revision is serving, find the first error, and restore the previous revision. If a schema or upstream dependency would break the rollback, record who owns that recovery. Revisit the hire decision after the trial. Platform fees belong next to operator time, and onboarding, incident response, and on-call coverage still need assigned owners. Compare the hours returned against the full cost of running the workflow.</p>"
     },
     {
+      "id": "separate-demand",
+      "title": "Find out why a request keeps coming back",
+      "html": "<p>Take the most frequent item in the log and follow one example from the first request to completion. A ticket called “create staging” may include approval for a new cloud account, a DNS update, a database copy, a deploy and a handover. Those steps have different owners. A reusable deployment template can address one of them while the service still waits two days for a data owner. Ask the requester which moment actually prevented them from testing their change.</p><p>For each step, record the input, the decision and the evidence of completion. A missing repository name is a form-design problem. Permission to use customer data is an authorization decision. A build that usually succeeds after somebody presses retry is a reliability issue. These need different responses. Google’s SRE guidance on toil describes repetitive operational work that grows with service demand. Use that distinction to identify the steps that will recur with the next ten services, and keep decisions requiring judgment with a named owner.</p>"
+    },
+    {
+      "id": "worked-capacity",
+      "title": "Calculate what the team would actually get back",
+      "html": "<p>Consider a hypothetical team that handles 24 staging requests in four weeks. Each request consumes 15 minutes of an engineer’s time, for six hours in total. Suppose self-service reduces the usual request to three minutes, but four requests still need a separate 15-minute intervention. The new total is 72 minutes of routine work plus 60 minutes of exceptions, or two hours and twelve minutes. The four-week saving is three hours and forty-eight minutes before maintenance. Subtract time spent reviewing permissions, updating templates and helping new developers.</p><p>If that first version took twenty engineering hours to deliver, a team recovering three hours per four-week period after maintenance needs nearly seven such periods to recover the build effort. That may still be worthwhile if a blocked release loses a days-long customer testing window. Write that benefit in its own column and ask the product owner to substantiate it. If the economic case depends on time nobody can redeploy to useful work, budget the pilot as a reliability or delivery investment and agree how to evaluate it.</p>"
+    },
+    {
+      "id": "failure-rehearsal",
+      "title": "Give the second operator an unfamiliar release",
+      "html": "<p>Prepare a staging release with a deliberately incorrect health endpoint and synthetic data. Give a colleague the repository, the short release instructions and the same access a normal operator receives. Start the clock when they begin the release. Watch whether they can identify the failing revision, retrieve the relevant logs, explain which revision is serving, and return staging to a healthy state. Record the point where they need help and what information would have let them proceed. The author of the automation should observe without driving the keyboard.</p><p>A useful failure report is specific enough to fix. “Only the original author could see the cluster logs” leads to a review of roles and documentation. “Rollback succeeded but the worker kept reading test jobs” leads to a review of consumers and queues. Repeat the exercise after each change. Use a small number of representative failures and keep the expected result next to the instructions. Share the findings with the person covering evenings so the pilot includes the conditions under which the team will actually rely on it.</p>"
+    },
+    {
+      "id": "choose-a-path",
+      "title": "Use the pilot to choose an owner and a budget",
+      "html": "<p>At the end of the pilot, review the open work with the person accountable for uptime. If the remaining tasks are mostly recurring releases that app owners now complete independently, assign maintenance of the workflow to an existing team and reserve time for it. If incidents repeatedly cross applications, networks and data stores with no clear decision maker, a platform or reliability hire may have a specific mandate. Name the first service they would own and the incident decisions they would be expected to make.</p><p>A team can combine both approaches. For example, it can adopt a repeatable staging pipeline while hiring someone to own recovery exercises, access reviews and the production release process. Estimate the budget for both, write the escalation contact, and record who covers an absence. Revisit the decision after a cycle that includes a failed release and a busy week. A single smooth demo gives little evidence about whether the arrangement will work when two engineers are away and a customer is waiting for a fix.</p>"
+    },
+    {
       "id": "scope-the-hire",
       "title": "Write the job around work that needs an owner",
       "html": "<p>Look at what’s left after automating the repeatable work. A network redesign, recovery targets, and recurring incidents all need judgment and ownership. Put those real examples in the job description. Candidates can tell you how they’d handle the work your team will actually hand them.</p><p>For one week, track deploy wait time, repeated requests such as certificate changes, and the number of incidents that require a specific engineer. Record who owns recovery and access reviews. Repeat the same exercise after one <a href=\"/cloud-automation/\">automated workflow</a> goes live. If time shifts from routine deploys to reliability work and nobody can take ownership of it, use that list to define the hire.</p><p>Compare annual platform and cloud fees with the time you actually recover. For example, four hours returned per week over 48 working weeks is 192 hours. Multiply by your internal loaded rate and account for time you will still spend on incidents, access decisions and migrations. <a href=\"/for-engineering-leaders/\">See the engineering evaluation checklist.</a></p>"
     }
   ],
   "sources": [
+    [
+      "Google SRE Book, Eliminating Toil",
+      "https://sre.google/sre-book/eliminating-toil/"
+    ],
     [
       "DORA: A history of software delivery metrics",
       "https://dora.dev/insights/dora-metrics-history/"

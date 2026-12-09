@@ -125,6 +125,10 @@
 }
 
 .booking-main .calendar-grid { min-block-size: 15rem; align-content: start; }
+.booking-main .time-panel h3 { min-block-size: 1.5em; }
+.booking-main .time-panel > p { min-block-size: 3lh; }
+.booking-page .booking-host > .kicker,
+.booking-page .calendar-week { font-size: .75rem; }
 .booking-page :is(#prev-month, #next-month) { min-inline-size: 44px; min-block-size: 44px; }
 .booking-page :is(.booking-step, .calendar-caption, .booking-note) { font-size: .875rem; }
 @media (max-width: 700px) {

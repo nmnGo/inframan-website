@@ -14,3 +14,11 @@
   <li>Decide who owns database backups and data consistency during a switch. Test restoration before planning a production data move.</li>
   <li>Rehearse a failed release and <a href="/docs/deploy/revisions/">moving traffic between revisions</a>. Validate logs and metrics before redirecting any live traffic.</li>
 </ol>
+<h2 id="handover">Rehearse handover before production</h2>
+<p>Choose a staging service your team could redeploy independently. Record the image digest, startup command, resource requests, secret references, DNS ownership, database backup location and the person who can restore each dependency. Keep secret values in their existing secret manager.</p>
+<ol>
+  <li>Deploy the recorded image into a second test environment. Use a new hostname, staging credentials and a restored copy of the data. Ask a second engineer to verify a read, a write and a background job.</li>
+  <li>For a Kubernetes upgrade, agree with the cluster operator on supported versions, add-on compatibility, the maintenance window, disruption limits and a recovery environment. Exercise readiness checks, traffic routing and storage recovery there before booking a production window.</li>
+  <li>For an exit, list resources and identities that the next operator must manage. Confirm ownership of DNS, backups, encryption keys, images and billing with the account owner. Record the tested restoration time and the final data timestamp before making a production plan.</li>
+</ol>
+<p>Review <a href="/docs/provision/cluster-access/">cluster access</a> and <a href="/docs/provision/destroy-infrastructure/">what infrastructure deletion removes</a> while planning the handover. Keep the original environment available until the replacement has passed the agreed checks.</p>

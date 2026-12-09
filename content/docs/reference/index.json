@@ -620,7 +620,7 @@
   {
     "slug": "quickstart",
     "title": "Quickstart",
-    "description": "Go from a cloud account to a running application on its own domain, with builds, TLS and monitoring.",
+    "description": "Deploy a staging application with builds, TLS and monitoring. Use its automatic HTTPS address or connect a domain you own.",
     "short": "Quickstart",
     "mintlify": true,
     "source": "https://www.inframan.cloud/docs/quickstart",

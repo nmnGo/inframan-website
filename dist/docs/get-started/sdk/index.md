@@ -6,7 +6,7 @@ Call Inframan's API from Go with inframan-go: sign in as a person or a service a
 
 `inframan-go` is Inframan's open-source client for Go, under the Apache 2.0 licence. It calls every operation the console, the CLI and AI assistants use, so you can build your own tools and platforms on Inframan: a program can make applications, release them, run agents and read logs as a [service account](https://getinframan.online/docs/secure/service-accounts/), with no key stored anywhere.
 
-It uses Go's standard library alone.
+The client uses Go’s standard library. [Browse the Go SDK source on GitHub](https://github.com/inframan-tech/inframan-go).
 
 ## Install
 

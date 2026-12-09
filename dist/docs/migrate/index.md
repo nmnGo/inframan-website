@@ -22,3 +22,17 @@ Terraform| Document the owner of each existing cloud resource and the proposed s
   2. [Deploy your repository](https://getinframan.online/docs/deploy/create-application/) and confirm the same version starts and passes readiness checks. Inject sensitive values through the [supported secret settings](https://getinframan.online/docs/deploy/environment-variables/).
   3. Decide who owns database backups and data consistency during a switch. Test restoration before planning a production data move.
   4. Rehearse a failed release and [moving traffic between revisions](https://getinframan.online/docs/deploy/revisions/). Validate logs and metrics before redirecting any live traffic.
+
+
+
+## Rehearse handover before production
+
+Choose a staging service your team could redeploy independently. Record the image digest, startup command, resource requests, secret references, DNS ownership, database backup location and the person who can restore each dependency. Keep secret values in their existing secret manager.
+
+  1. Deploy the recorded image into a second test environment. Use a new hostname, staging credentials and a restored copy of the data. Ask a second engineer to verify a read, a write and a background job.
+  2. For a Kubernetes upgrade, agree with the cluster operator on supported versions, add-on compatibility, the maintenance window, disruption limits and a recovery environment. Exercise readiness checks, traffic routing and storage recovery there before booking a production window.
+  3. For an exit, list resources and identities that the next operator must manage. Confirm ownership of DNS, backups, encryption keys, images and billing with the account owner. Record the tested restoration time and the final data timestamp before making a production plan.
+
+
+
+Review [cluster access](https://getinframan.online/docs/provision/cluster-access/) and [what infrastructure deletion removes](https://getinframan.online/docs/provision/destroy-infrastructure/) while planning the handover. Keep the original environment available until the replacement has passed the agreed checks.

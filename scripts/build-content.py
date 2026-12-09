@@ -23,7 +23,6 @@ GOOGLE_TAG = '''<!-- Google Tag Manager -->
 </script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KHB7TK94"></script>
 <!-- End Google Tag Manager -->'''
-PUBLISHED = '2026-11-01'
 PAGES = json.loads((ROOT / 'content/pages.json').read_text())
 PRICING = json.loads((ROOT / 'content/pricing.json').read_text())
 ARTICLES = json.loads((ROOT / 'content/articles.json').read_text())
@@ -64,7 +63,7 @@ LABELS.update({
 today = datetime.now(PUBLICATION_ZONE).date()
 for a in ARTICLES:
     a['category'] = BLOG_TOPICS[a['category']]
-    a['published'] = a.get('published', PUBLISHED)
+    a['published'] = a.get('published')
     published = date.fromisoformat(a['published']) if a['published'] else None
     modified = date.fromisoformat(a['modified']) if a.get('modified') else published
     if (published and published > today) or (modified and (modified > today or published and modified < published)):
@@ -134,14 +133,14 @@ def header(path):
     actions = (
         '<div class="header-actions">'
         '<a class="btn secondary btn-header" href="/book-a-demo/">Book a walkthrough</a>'
-        '<a class="btn primary btn-header nav-cta" href="/how-to-connect/#staging">Start on staging</a>'
+        '<a class="btn primary btn-header nav-cta" href="https://dashboard.inframan.cloud/login">Staging sign-in</a>'
         '<button class="menu-toggle" type="button" aria-controls="navlinks" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true">☰</span></button>'
         '</div>'
     )
     return (
         HIGHLIGHTS + '<header class="site-header"><nav class="frame nav" aria-label="Main navigation">'
         + brand() + '<div class="navlinks" id="navlinks">' + dropdown + center_links
-        + '<div class="mobile-nav-cta"><a class="btn secondary" href="/book-a-demo/">Book a walkthrough</a><a class="btn primary" href="/how-to-connect/#staging">Start on staging</a></div></div>'
+        + '<div class="mobile-nav-cta"><a class="btn secondary" href="/book-a-demo/">Book a walkthrough</a><a class="btn primary" href="https://dashboard.inframan.cloud/login">Staging sign-in</a></div></div>'
         + actions + '</nav></header>'
     )
 
@@ -193,9 +192,11 @@ def head(path, title, description, crumbs, article=None, listing=False):
     theme_color = '#1F1633'
     social_image = ORIGIN + (article.get('socialImage', '/assets/inframan-social.png') if article else '/assets/inframan-social.png')
     social_alt = article.get('socialAlt', 'Inframan: managed cloud and cloud automation in your own account') if article else 'Inframan: managed cloud and cloud automation in your own account'
-    org = {'@type':'Organization','@id':ORIGIN+'/#organization','name':'Inframan Private Limited','url':ORIGIN+'/','sameAs':['https://www.linkedin.com/company/inframan-hq/'],'logo':{'@type':'ImageObject','url':ORIGIN+'/assets/inframan-logo.png','width':193,'height':193},'email':'naman@inframan.cloud'}
+    org = {'@type':'Organization','@id':ORIGIN+'/#organization','name':'Inframan Private Limited','url':ORIGIN+'/','logo':{'@type':'ImageObject','url':ORIGIN+'/assets/inframan-logo.png','width':193,'height':193},'email':'naman@inframan.cloud'}
     org.update({
         'alternateName': 'Inframan',
+        'disambiguatingDescription': 'The developer platform that provisions Kubernetes and runs release tooling in a customer’s AWS or Google Cloud account.',
+        'sameAs': ['https://www.linkedin.com/company/inframan-hq/', 'https://github.com/inframan-tech'],
         'description': 'Bring-your-own-cloud Kubernetes and CI/CD software for teams running AWS EKS or Google Kubernetes Engine.',
         'knowsAbout': ['Bring your own cloud', 'Kubernetes', 'CI/CD', 'Observability'],
     })

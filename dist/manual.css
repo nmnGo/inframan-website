@@ -205,6 +205,11 @@ html[data-theme=light] .manual-screenshot { --shot-matte: color-mix(in srgb, var
   color: var(--diagram-ink); font-size: .99rem; font-weight: 600; line-height: 1.45;
 }
 .sketch-controls { display: flex; gap: 5px; flex-wrap: wrap; background: var(--diagram-panel); padding: 0 clamp(12px, 3vw, 24px) 12px; }
+/* Reserve the controls' natural height until the diagram handlers are ready. */
+@media (scripting: enabled) {
+  .manual-sketch .sketch-controls[hidden] { display: flex !important; visibility: hidden; }
+  .manual-code-toolbar [data-copy-code][hidden] { display: block !important; visibility: hidden; }
+}
 .sketch-controls button {
   min-height: var(--control-height); padding: 6px 9px; border: 1px solid var(--control-line); border-radius: var(--radius-control);
   color: var(--diagram-ink); background: var(--surface); cursor: pointer; font: 500 .83rem/1.2 var(--font);

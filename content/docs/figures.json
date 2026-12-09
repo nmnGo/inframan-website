@@ -78,7 +78,7 @@
       },
       {
         "label": "Verify HTTPS",
-        "caption": "After the first release is healthy, test the hostname you pointed at the infrastructure.",
+        "caption": "After the first release is healthy, open its automatic HTTPS address or the custom hostname you configured.",
         "nodes": [
           [
             "repo",

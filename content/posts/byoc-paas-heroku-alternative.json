@@ -32,12 +32,36 @@
       "html": "<p>Before changing DNS, compare the same requests on both staging endpoints and inspect the resulting status codes, timings, and application logs. Check certificate coverage and issuer, health checks, job execution, and write permissions. If upstream clients use hostname allowlists or outbound IP restrictions, test those from the new runtime. Keep the old application available while traffic and in-flight jobs move.</p><p>Agree on when to stop or reverse traffic, such as increased errors, stuck jobs, or inconsistent database writes. Rollback of the running image is only one part of recovery. Confirm whether both versions can read the data left by the newer release and document when restoring a backup would lose writes. Once the rehearsal passes, record the cloud resources, credentials, and monitoring someone on your team would need to own after cutover. Price the shared provider infrastructure and the platform fee with the projected traffic volume.</p>"
     },
     {
+      "id": "release-inventory",
+      "title": "Follow one release beyond the Git push",
+      "html": "<p>Choose the most recent release that changed something outside the web process. Look at how it was built, which command ran before it served traffic, where the result was recorded, and who noticed if it failed. A deployment that updates a database schema and starts a worker is a better rehearsal than a static landing page. Record the source revision, image or build identifier, startup commands, release command and the expected number of consumers. Keep an example of a successful response and a completed background job.</p><p>The Heroku release phase can run a command before a new release is deployed. Give that command an explicit owner and place in the destination workflow. For example, a schema migration shared by four web replicas needs one coordinated execution. Running it during the startup of every replica can introduce contention and make recovery harder. Rehearse both a successful migration and an interrupted one on disposable data. Record whether it can be rerun, how completion is recognized, and which application versions can read the resulting schema.</p>"
+    },
+    {
+      "id": "dependency-ledger",
+      "title": "Track the dependencies a healthy HTTP check misses",
+      "html": "<p>Give each external dependency a row in the migration plan. Include the owner, endpoint, authentication method, outbound network requirements, test credentials, and the operation that proves it works. A health endpoint that returns a fixed response can pass while the app has no access to object storage. Use a staging upload with a unique identifier, read it back from the worker, and verify its size or checksum. Let test credentials expire or rotate them once to check that the next release picks up the change.</p><p>Review any work that can have effects outside your test environment. An email queue, webhook, payment callback or scheduled cleanup may wake up as soon as its worker starts. Give the rehearsal an isolated queue and test recipients, disable production schedules there, and count the messages received, retried and completed. If both old and new workers share one queue during a cutover, write down which team controls each consumer and how an in-flight job will be acknowledged. A clean web traffic switch alone gives no evidence that those jobs moved safely.</p>"
+    },
+    {
+      "id": "data-rehearsal",
+      "title": "Prove that restoring a revision preserves the right data",
+      "html": "<p>Use two synthetic records to test the data boundary. Create the first with the older application and confirm that the candidate release can read it. Create the second with the candidate and try to read it using the older release. Pick a field affected by the migration, such as an order state, and compare its value in both versions. A successful HTTP status is weak evidence when the customer’s view silently dropped a new value. Include a worker reading the same records if it can remain active across releases.</p><p>Measure the time needed to restore a disposable snapshot into a separate database and reconnect the staging app to it. Note the snapshot timestamp and every test write made afterward. This makes the potential loss window visible. If the team cannot tolerate that window, decide how writes will be paused, synchronized, replayed or reconciled before scheduling a move. A revision switch can restore application code quickly while the data recovery decision still belongs to the database owner. Record who can authorize each action and who communicates the resulting state to the rest of the team.</p>"
+    },
+    {
+      "id": "cutover-record",
+      "title": "Write the record the on-call engineer will use",
+      "html": "<p>Give the traffic owner a short sequence with observable checkpoints. Before switching, record the current destination, certificate status, last completed job, queue depth and most recent successful write. Then run the same synthetic transaction on the candidate address. The person changing routing should be able to describe what will happen to requests already in flight, cached DNS results and long-lived connections. Pick a time when the application owner and data owner can both attend the rehearsal.</p><p>After the switch, sample the old and new environments separately. A combined success rate can hide a failing low-traffic destination. Compare errors, latency and job completion at similar request volumes, and check which environment performed each write. If the tested reversal threshold is reached, the traffic owner restores the prior route and the data owner checks whether reconciliation is needed. Keep the old service and its recovery credentials available through the agreed observation period. Remove unused resources only after the owners confirm that traffic, jobs, data and backups are accounted for.</p>"
+    },
+    {
       "id": "cloud-fit",
       "title": "Count the work that moves with you",
       "html": "<p>Include database maintenance, incident response, and the bill after credits expire. If the pilot gives you the account control you want and releases are still easy for your team, try the next service. <a href=\"/architecture/\">Inframan’s architecture</a> shows how that setup works on AWS and Google Cloud.</p>"
     }
   ],
   "sources": [
+    [
+      "Heroku Dev Center, Release Phase",
+      "https://devcenter.heroku.com/articles/release-phase"
+    ],
     [
       "Heroku Dev Center: Deploying with Git",
       "https://devcenter.heroku.com/articles/git"
