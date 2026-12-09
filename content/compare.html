@@ -14,11 +14,13 @@
       <tr><th scope="row">Cloud account</th><td>Your AWS or Google Cloud account</td><td>Your AWS or Google Cloud account</td><td>Usually the provider’s account</td></tr>
       <tr><th scope="row">Delivery platform</th><td>Your team maintains Terraform, EKS/GKE, CI/CD, ingress and monitoring.</td><td>Inframan provisions private EKS/GKE and the platform stack.</td><td>The provider operates the runtime and its supported integrations.</td></tr>
       <tr><th scope="row">Infrastructure &amp; fee</th><td>Cloud usage, engineering time and tooling</td><td>Your cloud bill plus the platform fee for requested CPU and memory. <a href="/pricing/#calculator">Estimate a workload</a>.</td><td>Plan charges and metered services such as data transfer, storage and compute</td></tr>
-      <tr><th scope="row">Application changes</th><td>Your deployment tooling and approvals</td><td>Git PRs, console (Sign in with Google), CLI, or MCP within your role</td><td>The provider’s deployment workflow</td></tr>
+      <tr><th scope="row">Application changes</th><td>Your deployment tooling and approvals</td><td>GitHub pushes, the console, and supported MCP tools within your role. The CLI signs in and opens a kubectl tunnel.</td><td>The provider’s deployment workflow</td></tr>
       <tr><th scope="row">Recovery work</th><td>Your team maintains remediation and escalation.</td><td>Deterministic platform repairs. Your team owns app fixes.</td><td>Shared between the provider and your team, according to service scope</td></tr>
       <tr><th scope="row">First evaluation</th><td>Measure the recurring operational work your team handles.</td><td>Deploy one staging service, inspect logs, and test rollback.</td><td>Check workload fit, quotas, data paths and total usage charges.</td></tr>
     </tbody>
   </table></div>
+  <h3>Calculate the full monthly cost</h3>
+  <p>Use the same workload and traffic for every option. Add its provider bill or hosting charges, tooling and platform fees, plus the hours your engineers spend on releases, upgrades, and incidents multiplied by your own hourly cost. Include the cost of operating databases and telemetry. Compare those totals after a staging run.</p>
 </section>
 <section class="section comparison-guides">
   <h2>Compare deployment platforms</h2>
@@ -29,6 +31,8 @@
     <a class="intent-card" href="/compare/porter/"><h3>Inframan vs Porter</h3><p>Compare two bring-your-own-cloud platforms.</p></a>
     <a class="intent-card" href="/compare/railway/"><h3>Inframan vs Railway</h3><p>Compare how a deployment rolls back.</p></a>
     <a class="intent-card" href="/compare/render/"><h3>Inframan vs Render</h3><p>Compare readiness checks and service addresses.</p></a>
+    <a class="intent-card" href="/compare/flightcontrol-zeet-alternative/"><h3>Flightcontrol and Zeet alternatives</h3><p>Plan a side-by-side release when changing deployment platforms.</p></a>
+    <a class="intent-card" href="/compare/self-hosted-paas-vs-byoc/"><h3>Self-hosted PaaS vs BYOC Kubernetes</h3><p>Compare server operations, Docker and managed Kubernetes.</p></a>
   </div>
   <h2>Engineering guides</h2>
   <div class="intent-grid">

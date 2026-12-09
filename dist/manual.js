@@ -5,7 +5,6 @@
     return;
   }
 
-  const drawer = document.querySelector('.manual-navigation');
   document.querySelectorAll('[data-sketch]').forEach(figure => {
     const controls = figure.querySelector('.sketch-controls');
     const buttons = [...controls.querySelectorAll('[data-sketch-view]')];
@@ -157,12 +156,11 @@
       input.focus();
     }
   });
-  search.hidden = false;
+  input.disabled = false;
   if (/Mac/.test(navigator.platform)) search.querySelector('kbd').textContent = '⌘ K';
   document.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      drawer.open = true;
       input.focus();
       input.select();
     }

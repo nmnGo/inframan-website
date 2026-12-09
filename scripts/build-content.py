@@ -87,13 +87,17 @@ def brand():
 def mode_link(path):
     if path == '/no-marketing/':
         return '<a class="nav-mode" href="/">Full website</a>'
-    return '<a class="nav-mode" href="/no-marketing/">No marketing</a>'
+    return '<a class="nav-mode" href="/no-marketing/">2-minute briefing</a>'
 
 HIGHLIGHTS = (
     '<aside class="header-highlights" aria-label="Platform highlights">'
-    '<span>Use MCP with Claude or Cursor <a href="/docs/get-started/ai-assistants/">Setup guide <span aria-hidden="true">→</span></a></span>'
-    '<span>Kubernetes in your AWS or Google Cloud account</span>'
-    '<span>In-cluster metrics, logs and traces</span>'
+    '<div class="header-highlight-window">'
+    '<span>Use MCP with Claude or Cursor</span>'
+    '<span hidden>Kubernetes in your AWS or Google Cloud</span>'
+    '<span hidden>In-cluster metrics, logs, and traces</span>'
+    '</div>'
+    '<a href="/docs/">Docs <span aria-hidden="true">→</span></a>'
+    '<button class="header-highlights-toggle" type="button" aria-label="Pause announcements" hidden></button>'
     '</aside>'
 )
 
@@ -101,11 +105,13 @@ def header(path):
     if path == '/no-marketing/':
         return HIGHLIGHTS + '<header class="site-header"><nav class="frame nav briefing-nav" aria-label="Main navigation">'+brand()+mode_link(path)+'</nav></header>'
     product_items = [
-        ('/platform/', 'Platform Overview', 'Provision EKS/GKE, deployments, observability & scaling'),
-        ('/cloud-automation/', 'Cloud Automation', 'Automated provisioning, TLS, ingress & sleep schedules'),
-        ('/ai-devops/', 'MCP & AI Assistants', 'Read cluster state and propose fixes from Claude or Cursor'),
-        ('/observability/', 'Observability', 'Prometheus, Loki and Tempo pre-wired inside your VPC'),
-        ('/security/', 'Security & IAM', 'Cloud permissions, identity and audit coverage'),
+        ('/platform/', 'Platform', 'Run Kubernetes and CI/CD in your AWS or Google Cloud account'),
+        ('/application-deployment/', 'Deployment', 'Build, scan and roll out releases from GitHub'),
+        ('/observability/', 'Observability', 'Inspect release metrics, logs and traces in your cloud'),
+        ('/cloud-cost-optimization/', 'Cost Optimization', 'Compare scaling options and right-size workloads'),
+        ('/ai-devops/', 'AI & MCP', 'Connect Claude or Cursor and inspect cluster state'),
+        ('/trust/', 'Security & Trust', 'Review cloud permissions, identity and audit coverage'),
+        ('/features/', 'Features & Cloud Parity', 'Explore platform capabilities by cloud provider'),
     ]
     dropdown_links = ''.join(
         f'<li><a href="{url}"><strong>{esc(title)}</strong><span>{esc(meta)}</span></a></li>'
@@ -120,13 +126,13 @@ def header(path):
         '</div>'
     )
     center_links = ''
-    for url, label in [('/features/', 'Features'), ('/pricing/', 'Pricing'), ('/blog/', 'Blog'), ('/docs/', 'Docs')]:
-        active = path == url or (url in ('/blog/', '/docs/') and path.startswith(url))
+    for url, label in [('/compare/', 'Compare'), ('/pricing/', 'Pricing'), ('/docs/', 'Docs'), ('/blog/', 'Blog')]:
+        active = path == url or (url != '/pricing/' and path.startswith(url))
         current = ' aria-current="page"' if active else ''
         center_links += f'<a href="{url}"{current}>{label}</a>'
     actions = (
         '<div class="header-actions">'
-        '<a class="btn secondary btn-header" href="/book-a-demo/">Book a demo</a>'
+        '<a class="btn secondary btn-header" href="/book-a-demo/">Book a walkthrough</a>'
         '<a class="btn primary btn-header nav-cta" href="/how-to-connect/#staging">Start on staging</a>'
         '<button class="menu-toggle" type="button" aria-controls="navlinks" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true">☰</span></button>'
         '</div>'
@@ -134,7 +140,7 @@ def header(path):
     return (
         HIGHLIGHTS + '<header class="site-header"><nav class="frame nav" aria-label="Main navigation">'
         + brand() + '<div class="navlinks" id="navlinks">' + dropdown + center_links
-        + '<div class="mobile-nav-cta"><a class="btn secondary" href="/book-a-demo/">Book a demo</a><a class="btn primary" href="/how-to-connect/#staging">Start on staging</a></div></div>'
+        + '<div class="mobile-nav-cta"><a class="btn secondary" href="/book-a-demo/">Book a walkthrough</a><a class="btn primary" href="/how-to-connect/#staging">Start on staging</a></div></div>'
         + actions + '</nav></header>'
     )
 
@@ -144,9 +150,38 @@ def booking_header():
 
 def footer(extra=""):
     groups = [
-      ('PLATFORM',[('/platform/','Overview'),('/features/','Features'),('/architecture/','Architecture'),('/application-deployment/','Application deployment'),('/kubernetes-management/','Kubernetes management'),('/observability/','Observability'),('/cloud-cost-optimization/','Cloud cost optimization'),('/ai-devops/','AI / MCP workflows')]),
-      ('SOLUTIONS & COMPANY',[('/managed-cloud/','Managed cloud'),('/cloud-automation/','Cloud automation'),('/aws/','AWS'),('/google-cloud/','Google Cloud'),('/for-engineering-leaders/','For engineering leaders'),('/compare/','Compare options'),('/about/','About Inframan'),('/pricing/','Pricing'),('/security/','Security & access'),('/trust/','Trust and security review'),('/book-a-demo/','Book a demo'),('/privacy/','Privacy Policy'),('/terms/','Terms of Service')]),
-      ('RESOURCES',[('/docs/','Documentation'),('/how-to-connect/','Deployment quickstart'),('/faq/','FAQ'),('/roadmap/','Roadmap'),('/changelog/','Changelog'),('/blog/','Engineering blog'),('/blog/diy-kubernetes-vs-inframan/','DIY K8s vs Inframan'),('/blog/first-devops-hire-or-automation/','First DevOps hire or automation'),('/blog/byoc-paas-heroku-alternative/','BYOC or hosted PaaS'),('/blog/feed.xml','RSS feed ↗'),('/no-marketing/','Plaintext briefing'),('https://www.linkedin.com/company/inframan-hq/','LinkedIn ↗')])
+        ('Platform', [
+            ('/platform/', 'Platform overview'), ('/features/', 'Features and cloud parity'),
+            ('/architecture/', 'Architecture'), ('/aws/', 'AWS EKS'), ('/google-cloud/', 'Google Cloud GKE'),
+            ('/application-deployment/', 'Application deployment'), ('/kubernetes-management/', 'Kubernetes management'),
+            ('/observability/', 'Observability'), ('/cloud-cost-optimization/', 'Cloud cost optimization'),
+            ('/ai-devops/', 'AI and MCP'), ('/pricing/', 'Pricing'),
+        ]),
+        ('Compare and use cases', [
+            ('/compare/', 'Compare operating models'), ('/compare/porter/', 'Inframan vs Porter'),
+            ('/compare/qovery/', 'Inframan vs Qovery'), ('/compare/northflank/', 'Inframan vs Northflank'),
+            ('/compare/heroku/', 'Heroku alternative'), ('/compare/railway/', 'Railway alternative'),
+            ('/compare/render/', 'Render alternative'), ('/compare/flightcontrol-zeet-alternative/', 'Flightcontrol and Zeet alternatives'),
+            ('/compare/self-hosted-paas-vs-byoc/', 'Self-hosted PaaS or BYOC Kubernetes'), ('/managed-cloud/', 'Managed cloud'),
+            ('/cloud-automation/', 'Cloud automation'), ('/for-engineering-leaders/', 'For engineering leaders'),
+            ('/blog/first-devops-hire-or-automation/', 'First DevOps hire or automation'),
+        ]),
+        ('Developers and docs', [
+            ('/docs/', 'Documentation'), ('/docs/quickstart/', 'Quickstart'),
+            ('/docs/deployment-walkthrough/', 'Deployment walkthrough'), ('/docs/api/', 'REST API reference'),
+            ('/docs/troubleshooting/', 'Troubleshooting'), ('/docs/migrate/', 'Migration guides'),
+            ('/docs/get-started/cli/', 'CLI'), ('/docs/get-started/sdk/', 'Go SDK'),
+            ('/llms.txt', 'llms.txt'), ('/agents.md', 'agents.md'),
+            ('/changelog/', 'Changelog'), ('/roadmap/', 'Roadmap'),
+        ]),
+        ('Company and trust', [
+            ('/about/', 'About Inframan'), ('/trust/', 'Trust center'),
+            ('/security/', 'Security and IAM'), ('/no-marketing/', '2-minute briefing'),
+            ('/faq/', 'FAQ'), ('/how-to-connect/', 'Staging setup'), ('/book-a-demo/', 'Book a walkthrough'),
+            ('/blog/', 'Engineering blog'), ('/blog/feed.xml', 'RSS feed'),
+            ('/privacy/', 'Privacy policy'), ('/terms/', 'Terms of service'),
+            ('https://www.linkedin.com/company/inframan-hq/', 'LinkedIn'),
+        ]),
     ]
     body = ''.join('<div class="footer-column"><span class="mono">'+name+'</span><ul>'+''.join('<li>'+link(u,esc(t))+'</li>' for u,t in items)+'</ul></div>' for name,items in groups)
     return '<footer class="site-footer"><div class="wrap"><div class="footer-grid"><div class="footer-brand-col">'+brand()+'<p>Cloud operations, connected. Engineering time, protected.</p><a class="footer-email" href="mailto:naman@inframan.cloud">naman@inframan.cloud</a></div>'+body+'</div>'+extra+'<div class="footer-bottom"><span>© <span id="year">2026</span> Inframan Private Limited · Single-Tenant BYOC Platform for AWS &amp; Google Cloud</span><span>Singasandra, Bengaluru, India</span></div></div></footer>'
@@ -158,6 +193,11 @@ def head(path, title, description, crumbs, article=None, listing=False):
     social_image = ORIGIN + (article.get('socialImage', '/assets/inframan-social.png') if article else '/assets/inframan-social.png')
     social_alt = article.get('socialAlt', 'Inframan: managed cloud and cloud automation in your own account') if article else 'Inframan: managed cloud and cloud automation in your own account'
     org = {'@type':'Organization','@id':ORIGIN+'/#organization','name':'Inframan Private Limited','url':ORIGIN+'/','sameAs':['https://www.linkedin.com/company/inframan-hq/'],'logo':{'@type':'ImageObject','url':ORIGIN+'/assets/inframan-logo.png','width':193,'height':193},'email':'naman@inframan.cloud'}
+    org.update({
+        'alternateName': 'Inframan',
+        'description': 'Bring-your-own-cloud Kubernetes and CI/CD software for teams running AWS EKS or Google Kubernetes Engine.',
+        'knowsAbout': ['Bring your own cloud', 'Kubernetes', 'CI/CD', 'Observability'],
+    })
     web = {'@type':'WebSite','@id':ORIGIN+'/#website','name':'Inframan','url':ORIGIN+'/','publisher':{'@id':org['@id']},'inLanguage':'en'}
     page = {'@type':'WebPage','@id':url+'#webpage','url':url,'name':title,'description':description,'isPartOf':{'@id':web['@id']},'publisher':{'@id':org['@id']},'inLanguage':'en','breadcrumb':{'@id':url+'#breadcrumb'},'primaryImageOfPage':{'@type':'ImageObject','url':ORIGIN+'/assets/inframan-social.png','width':1200,'height':630}}
     breadcrumb = {'@type':'BreadcrumbList','@id':url+'#breadcrumb','itemListElement':[{'@type':'ListItem','position':i+1,'name':name,'item':ORIGIN+u} for i,(u,name) in enumerate([('/','Inframan')]+crumbs)]}
@@ -176,6 +216,12 @@ def head(path, title, description, crumbs, article=None, listing=False):
             'publisher': {'@id': org['@id']}, 'inLanguage': 'en'
         })
     faq_items = {'/faq/': FAQS, '/pricing/': PRICING['faq']}.get(path)
+    if path == '/ai-devops/':
+        assistant_page = next(item for item in PAGES if item['slug'] == 'ai-devops')
+        faq_items = [
+            {'id': f'assistant-question-{index}', 'question': question, 'answer': answer}
+            for index, (question, answer) in enumerate(assistant_page['faq'], start=1)
+        ]
     if faq_items:
         page['@type'] = ['WebPage', 'FAQPage']
         page['mainEntity'] = [
@@ -183,12 +229,37 @@ def head(path, title, description, crumbs, article=None, listing=False):
              'acceptedAnswer': {'@type': 'Answer', 'text': item['answer']}}
             for item in faq_items
         ]
-    if path == '/':
-        graph.append({'@type': 'SoftwareApplication', '@id': ORIGIN + '/#platform',
-                      'name': 'Inframan', 'applicationCategory': 'DeveloperApplication',
-                      'operatingSystem': 'AWS EKS and Google Kubernetes Engine',
-                      'description': description, 'url': url, 'publisher': {'@id': org['@id']}})
-        page['mainEntity'] = {'@id': ORIGIN + '/#platform'}
+    if path == '/about/':
+        org['founder'] = [
+            {'@type': 'Person', 'name': 'Prakhar Gupta', 'jobTitle': 'Co-founder and CEO'},
+            {'@type': 'Person', 'name': 'Naman Goyal', 'jobTitle': 'Co-founder and COO'},
+        ]
+    if path in ('/', '/pricing/'):
+        platform_id = ORIGIN + '/#platform'
+        graph.append({
+            '@type': 'SoftwareApplication',
+            '@id': platform_id,
+            'name': 'Inframan',
+            'applicationCategory': 'DeveloperApplication',
+            'operatingSystem': 'AWS EKS and Google Kubernetes Engine',
+            'description': org['description'],
+            'url': ORIGIN + '/',
+            'publisher': {'@id': org['@id']},
+            'offers': {
+                '@type': 'Offer',
+                'url': ORIGIN + '/pricing/',
+                'description': 'Metered platform usage. Cloud provider infrastructure is billed separately.',
+                'priceSpecification': [{
+                    '@type': 'UnitPriceSpecification',
+                    'price': rate['monthly'],
+                    'priceCurrency': 'USD',
+                    'billingDuration': 'P1M',
+                    'unitText': rate['unit'],
+                } for rate in PRICING['rates']],
+            },
+        })
+        if path == '/':
+            page['mainEntity'] = {'@id': platform_id}
     if article:
         graph.append({'@type':'BlogPosting','@id':url+'#article','headline':article['title'],'description':description,'url':url,'mainEntityOfPage':{'@id':page['@id']},'author':{'@id':org['@id']},'publisher':{'@id':org['@id']},'articleSection':article['category'],'wordCount':article['words'],'inLanguage':'en','image':[social_image]})
         if article['published']:
@@ -214,8 +285,9 @@ def head(path, title, description, crumbs, article=None, listing=False):
         if article.get('modified'):
             metahtml += f'<meta property="article:modified_time" content="{esc(article["modified"])}">'
     schema = json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':'))
+    robots = 'noindex,follow' if path == '/no-marketing/' else 'index,follow,max-image-preview:large'
     content_styles = '' if path.startswith('/docs/') or path == '/book-a-demo/' else '<link rel="stylesheet" href="/content.css">'
-    return f'''<!doctype html><html lang="en" data-theme="{theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="{theme_color}"><link rel="canonical" href="{url}"><link rel="icon" type="image/png" sizes="193x193" href="/assets/inframan-logo.png"><link rel="preload" href="/assets/fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Geist-SemiBold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/GeistMono-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="alternate" type="application/rss+xml" title="Inframan engineering blog" href="/blog/feed.xml"><link rel="stylesheet" href="/theme.css">{content_styles}<script src="/site.js" defer></script>{metahtml}<script type="application/ld+json">{schema}</script></head><body><a class="skip" href="#main">Skip to content</a>{booking_header() if path == '/book-a-demo/' else header(path)}'''
+    return f'''<!doctype html><html lang="en" data-theme="{theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(description)}"><meta name="robots" content="{robots}"><meta name="theme-color" content="{theme_color}"><link rel="canonical" href="{url}"><link rel="icon" type="image/png" sizes="193x193" href="/assets/inframan-logo.png"><link rel="alternate" type="application/rss+xml" title="Inframan engineering blog" href="/blog/feed.xml"><link rel="stylesheet" href="/theme.css">{content_styles}<script src="/site.js" defer></script>{metahtml}<script type="application/ld+json">{schema}</script></head><body><a class="skip" href="#main">Skip to content</a>{booking_header() if path == '/book-a-demo/' else header(path)}'''
 
 def breadcrumb(items):
     return '<nav class="breadcrumb" aria-label="Breadcrumb">'+link('/','Inframan')+''.join('<span aria-hidden="true">/</span>'+ (link(u,esc(t)) if u else f'<span>{esc(t)}</span>') for u,t in items)+'</nav>'
@@ -260,7 +332,7 @@ for p in PAGES:
     if p['slug'] in ('platform','application-deployment'):
         body += '<section class="section section-edge content-screen"><div class="section-intro"><p class="kicker mono">INSIDE THE PRODUCT</p><h2>A release you can <em>follow.</em></h2></div><figure><div class="content-screen-viewport"><img src="/assets/docs/release-run.webp" srcset="/assets/docs/release-run-640.webp 640w, /assets/docs/release-run.webp 1120w" sizes="(max-width: 700px) 660px, (max-width: 1300px) 85vw, 1090px" decoding="async" alt="Inframan console showing generate pipeline, build image, scan image, sign image, and deploy stages" width="1120" height="700" loading="lazy"></div><figcaption class="mono">Actual Inframan console · Deployment pipeline</figcaption></figure></section>'
     body += '<section class="section section-edge"><div class="section-intro"><p class="kicker mono">A PRACTICAL FIRST STEP</p><h2>' + p.get('stepsTitle', 'Evaluate with <em>a real workload.</em>') + '</h2></div><ol class="numbered-steps">'+''.join('<li><h3>'+esc(t)+'</h3><p>'+esc(c)+'</p></li>' for t,c in p['steps'])+'</ol></section>'
-    body += '<section class="section section-edge"><div class="section-intro"><p class="kicker mono">BEFORE YOU START</p><h2>Your questions, <em>answered.</em></h2></div><div class="faq-list">'+''.join('<details'+(' open' if i==0 else '')+'><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>' for i,(q,a) in enumerate(p['faq']))+'</div><div class="related-heading mono">KEEP EXPLORING</div>'+related_pages(p['related'])+'</section>'
+    body += '<section class="section section-edge"><div class="section-intro"><p class="kicker mono">BEFORE YOU START</p><h2>Your questions, <em>answered.</em></h2></div><div class="faq-list">'+''.join('<details'+(f' id="assistant-question-{i + 1}"' if path == '/ai-devops/' else '')+(' open' if i==0 else '')+'><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>' for i,(q,a) in enumerate(p['faq']))+'</div><div class="related-heading mono">KEEP EXPLORING</div>'+related_pages(p['related'])+'</section>'
     body += cta(p['cta'],p['ctaCopy'])+'</main>'
     write(path, product_head + body + footer() + '</body></html>')
 
@@ -348,7 +420,8 @@ body = f"""
       </div>
     </div>
     <p class="journal-status" id="blog-result-count" role="status" aria-live="polite"></p>
-    <div class="blog-grid">{''.join(article_card(a, featured=a is featured) for a in ARTICLES)}</div>
+    <div class="blog-grid" id="blog-results">{''.join(article_card(a, featured=a is featured) for a in ARTICLES)}</div>
+    <button type="button" class="btn secondary blog-more" id="blog-more" aria-controls="blog-results" hidden>Show more articles</button>
     <div class="blog-empty" id="blog-empty" hidden><h3>No articles match that search.</h3>
       <button type="button" class="btn" id="blog-reset">Clear search and filters</button>
     </div>
@@ -605,16 +678,18 @@ for path, (label, title, description) in product_pages.items():
           + breadcrumb([(None, label)]) + body + '</main>' + footer() + '</body></html>')
 
 comparison_pages = {
-    'northflank': ('Northflank', 'Compare BYOC workload placement, node pool requirements and staging capacity.'),
-    'qovery': ('Qovery', 'Evaluate pull request previews, release revisions and application isolation.'),
-    'heroku': ('Heroku', 'Compare Heroku dynos with containers running in your own Kubernetes cluster.'),
-    'porter': ('Porter', 'Compare cloud support, permissions and operational workflows for two BYOC platforms.'),
-    'railway': ('Railway', 'Compare deployment rollback, configuration recovery and traffic controls.'),
-    'render': ('Render', 'Compare service addresses, readiness checks and traffic during a deployment.'),
+    'northflank': ('Inframan vs Northflank', 'Compare BYOC workload placement, node pool requirements and staging capacity.'),
+    'qovery': ('Inframan vs Qovery', 'Evaluate pull request previews, release revisions and application isolation.'),
+    'heroku': ('Inframan vs Heroku', 'Compare Heroku dynos with containers running in your own Kubernetes cluster.'),
+    'porter': ('Inframan vs Porter', 'Compare cloud support, permissions and operational workflows for two BYOC platforms.'),
+    'railway': ('Inframan vs Railway', 'Compare deployment rollback, configuration recovery and traffic controls.'),
+    'render': ('Inframan vs Render', 'Compare service addresses, readiness checks and traffic during a deployment.'),
+    'flightcontrol-zeet-alternative': ('Flightcontrol and Zeet Alternative', 'Compare Flightcontrol, Ravion, Zeet and Inframan, then plan a side-by-side release on EKS or GKE.'),
+    'self-hosted-paas-vs-byoc': ('Self-Hosted PaaS vs BYOC Kubernetes', 'Compare Coolify, Dokploy and Inframan on workload placement, operating effort, and the costs of a staging migration.'),
 }
-for slug, (vendor, description) in comparison_pages.items():
+for slug, (title, description) in comparison_pages.items():
     path = f'/compare/{slug}/'
-    title = f'Inframan vs {vendor}'
+    LABELS[path] = title
     page_head = head(path, title + ' | Deployment platform comparison', description,
                      [('/compare/', 'Compare platforms'), (path, title)])
     body = (ROOT / f'content/comparisons/{slug}.html').read_text()
@@ -629,7 +704,7 @@ compare_head = add_product_css(head(
 write('/compare/', compare_head + '<main class="frame product-page" id="main">'
       + (ROOT / 'content/compare.html').read_text() + '</main>' + footer() + '</body></html>')
 
-docs_paths = render_manual(ROOT, head, footer, write)
+docs_paths = render_manual(ROOT, ORIGIN, head, footer, write)
 
 
 def assistant_links():
@@ -685,7 +760,7 @@ write('/book-a-demo/',book_head+'<main class="frame booking-page" id="main">'+bo
 
 briefing_path = '/no-marketing/'
 briefing_head = head(briefing_path, 'Inframan | No-marketing Product Briefing',
-    'See the cloud operations problem Inframan solves, how deployments work in your AWS or Google Cloud account, and book a walkthrough.', [(briefing_path, 'No marketing')])
+    'See the cloud operations problem Inframan solves, how deployments work in your AWS or Google Cloud account, and book a walkthrough.', [(briefing_path, '2-minute briefing')])
 briefing_head = briefing_head.replace('</head>',booking_assets+'<link rel="stylesheet" href="/briefing.css"></head>')
 briefing = (ROOT/'content/briefing.html').read_text()
 briefing_widget = booking_widget.replace('<h1>Let’s talk about<br><em>your cloud.</em></h1>', '<h3>30-minute video call</h3>')
@@ -714,15 +789,11 @@ for target in DIST.rglob('*.html'):
     text = text.replace('href="/#contact"','href="/book-a-demo/"').replace('href="#contact"','href="/book-a-demo/"')
     # Refresh retained pages as well as generated ones without duplicating the container.
     text = re.sub(r'<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->', '', text, flags=re.S)
-    text = text.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + GOOGLE_TAG, 1)
+    text = text.replace('</head>', GOOGLE_TAG + '</head>', 1)
     text = text.replace('content="#0a0a0a"', 'content="#1F1633"').replace('content="#211632"', 'content="#1F1633"').replace('content="#faf7ff"', 'content="#1F1633"')
     text = text.replace('data-theme="light"', 'data-theme="dark"')
     text = re.sub(r'<link rel="preload" href="/assets/fonts/[^>]*>', '', text)
-    font_preloads = (
-        '<link rel="preload" href="/assets/fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>'
-        '<link rel="preload" href="/assets/fonts/Geist-SemiBold.woff2" as="font" type="font/woff2" crossorigin>'
-        '<link rel="preload" href="/assets/fonts/GeistMono-Regular.woff2" as="font" type="font/woff2" crossorigin>'
-    )
+    font_preloads = '<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
     preload_anchor = '<link rel="stylesheet"' if '<link rel="stylesheet"' in text else '</head>'
     text = text.replace(preload_anchor, font_preloads + preload_anchor, 1)
     if ('data-screen=' in text or 'data-workflow=' in text) and 'src="/tours.js"' not in text:
@@ -762,7 +833,7 @@ resource_details = {
     '/roadmap/': 'Product work in development and planned next.',
     '/pricing/': 'Metered vCPU and RAM rates, monthly fee calculator, and separate AWS or Google Cloud charges.',
     '/compare/': 'Compare DIY Kubernetes, Inframan BYOC, and hosted PaaS operating models.',
-    '/faq/': 'Six answers covering setup, deployments, pricing, technical requirements, and code and data ownership.',
+    '/faq/': 'Buyer questions about setup, deployments, pricing, permissions, AI assistants, and offboarding.',
     '/security/': 'Cloud permissions, secret handling, and responsibilities.',
     '/trust/': 'Cloud identity scope, audit coverage, network boundaries, and security contact.',
     '/privacy/': 'Data residency in your cloud account vs. control plane storage and retention.',
@@ -774,10 +845,12 @@ for path, label in [('/', 'Overview')] + list(LABELS.items()):
         continue
     summary = f": {resource_details[path]}" if path in resource_details else ''
     llms += f'- [{label}]({ORIGIN}{path}){summary}\n'
+llms += f'\n- [Full documentation export]({ORIGIN}/llms-full.txt)\n- [AI assistant quick reference]({ORIGIN}/SKILL.md)\n'
 llms += '\n## Documentation chapters\n\n'
 for chapter in json.loads((DIST / 'docs/search-index.json').read_text()):
     if chapter['path'] != '/docs/':
-        llms += f'- [{chapter["title"]}]({ORIGIN}{chapter["path"]}): {chapter["description"]}\n'
+        chapter_url = ORIGIN + chapter['path']
+        llms += f'- [{chapter["title"]}]({chapter_url}): {chapter["description"]} [Markdown]({chapter_url}index.md).\n'
 llms += '\n## AI assistant entry\n- Setup and boundaries: https://getinframan.online/agents.md\n- Read the instance-specific MCP resource inframan://instructions before acting.\n'
 llms += '\n## Metered pricing (USD)\n'
 for rate in PRICING['rates']:
@@ -796,5 +869,11 @@ agent_rates = '\n'.join(
 )
 agent_guide = (ROOT / 'content/agents.md').read_text()
 (DIST / 'agents.md').write_text(agent_guide.replace('<!-- METERED_RATES -->', agent_rates))
+(DIST / 'SKILL.md').write_text(
+    '---\nname: inframan\n'
+    'description: Use the Inframan docs and your instance’s approved MCP connection for Kubernetes and CI/CD workflows.\n'
+    '---\n\n' + agent_guide.replace('<!-- METERED_RATES -->', agent_rates),
+    encoding='utf-8',
+)
 
 print(json.dumps({'product_pages_rendered':len(PAGES),'blog_articles_rendered':len(ARTICLES),'article_word_counts':{a['slug']:a['words'] for a in ARTICLES},'blog_rss_items':len(ARTICLES)}))

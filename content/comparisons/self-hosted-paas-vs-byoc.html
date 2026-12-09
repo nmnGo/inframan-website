@@ -1,0 +1,24 @@
+<section class="section product-intro">
+  <p class="kicker mono">Platform comparison</p>
+  <h1>Self-hosted PaaS vs BYOC Kubernetes</h1>
+  <p>Coolify and Dokploy simplify Docker deployments on servers you control. Inframan provisions private EKS or GKE in your cloud account. Compare the work you want to keep on your team and whether your applications need Kubernetes.</p>
+  <div class="product-actions"><a class="btn primary" href="/how-to-connect/#staging">Run a staging test</a><a class="btn" href="/compare/">Compare operating models</a></div>
+</section>
+<section class="section comparison-section">
+  <h2>Compare the runtime and the work it needs</h2>
+  <div class="table-scroll"><table class="comparison-table">
+    <caption>Deployment architecture and operating responsibilities</caption>
+    <thead><tr><th scope="col">Platform</th><th scope="col">Runtime</th><th scope="col">What to budget for</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Coolify</th><td>Docker resources on servers you connect. The control plane can be self-hosted or hosted by Coolify.</td><td>Servers, storage, network and upkeep. If you self-host, include control-plane maintenance and recovery.</td></tr>
+      <tr><th scope="row">Dokploy</th><td>Docker on the server running Dokploy, independent remote servers, or Docker Swarm nodes for replicated workloads.</td><td>Hosts, backups and storage. For Swarm, include a container registry and cluster operations.</td></tr>
+      <tr><th scope="row">Inframan</th><td>Private EKS or GKE with GitHub builds, deployment revisions, an ingress gateway, and metrics, logs and traces.</td><td>Cloud-provider charges, the platform fee, and your team’s application operations. Price the cluster baseline as well as the application.</td></tr>
+    </tbody>
+  </table></div>
+  <p><a href="https://coolify.io/docs/core/what-is-coolify">Coolify architecture</a> · <a href="https://docs.dokploy.com/docs/core/deployment-options">Dokploy deployment options</a> · <a href="/pricing/">Inframan pricing and provider charges</a></p>
+</section>
+<section class="section section-edge">
+  <h2>Move one stateless service first</h2>
+  <p>Extract the image or Dockerfile, startup command, ports, health checks and environment variables. Keep existing volumes and databases in place until you have decided which workloads to move and how to back up and restore their data.</p>
+  <p>Run the same release on staging, validate readiness and telemetry, and move traffic back to the previous revision once. Compare capacity and recovery effort before choosing which environment should serve production. <a href="/docs/migrate/#inventory">Use the Docker Compose migration checklist</a>.</p>
+</section>

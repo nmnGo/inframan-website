@@ -209,6 +209,9 @@
     <loc>https://getinframan.online/compare/</loc>
   </url>
   <url>
+    <loc>https://getinframan.online/compare/flightcontrol-zeet-alternative/</loc>
+  </url>
+  <url>
     <loc>https://getinframan.online/compare/heroku/</loc>
   </url>
   <url>
@@ -225,6 +228,9 @@
   </url>
   <url>
     <loc>https://getinframan.online/compare/render/</loc>
+  </url>
+  <url>
+    <loc>https://getinframan.online/compare/self-hosted-paas-vs-byoc/</loc>
   </url>
   <url>
     <loc>https://getinframan.online/docs/</loc>
@@ -252,6 +258,9 @@
   </url>
   <url>
     <loc>https://getinframan.online/docs/agents/tools-and-approvals/</loc>
+  </url>
+  <url>
+    <loc>https://getinframan.online/docs/api/</loc>
   </url>
   <url>
     <loc>https://getinframan.online/docs/deploy/app-store-items/</loc>
@@ -308,6 +317,9 @@
     <loc>https://getinframan.online/docs/deployment-walkthrough/</loc>
   </url>
   <url>
+    <loc>https://getinframan.online/docs/get-started/</loc>
+  </url>
+  <url>
     <loc>https://getinframan.online/docs/get-started/ai-assistants/</loc>
   </url>
   <url>
@@ -327,6 +339,9 @@
   </url>
   <url>
     <loc>https://getinframan.online/docs/get-started/sdk/</loc>
+  </url>
+  <url>
+    <loc>https://getinframan.online/docs/migrate/</loc>
   </url>
   <url>
     <loc>https://getinframan.online/docs/monitor/alerts/</loc>
@@ -476,6 +491,9 @@
     <loc>https://getinframan.online/docs/secure/workload-identity/</loc>
   </url>
   <url>
+    <loc>https://getinframan.online/docs/troubleshooting/</loc>
+  </url>
+  <url>
     <loc>https://getinframan.online/faq/</loc>
   </url>
   <url>
@@ -495,9 +513,6 @@
   </url>
   <url>
     <loc>https://getinframan.online/managed-cloud/</loc>
-  </url>
-  <url>
-    <loc>https://getinframan.online/no-marketing/</loc>
   </url>
   <url>
     <loc>https://getinframan.online/observability/</loc>

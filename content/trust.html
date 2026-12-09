@@ -8,6 +8,13 @@
   <p>The console uses Google sign-in. Review what each instance role can change before inviting someone with production responsibilities. <a href="/docs/secure/sign-in-and-roles/">Sign-in and roles</a></p>
   <h2>Workload data and credentials</h2>
   <p>Application workloads run in your cloud account. Review separately how the control plane handles repository credentials, configuration and environment variables, and how a workload receives a secret from your cloud provider. <a href="/privacy/">Data handling</a> · <a href="/docs/secure/secrets/">Secret management</a></p>
+  <h2>Official service addresses</h2>
+  <ul>
+    <li><code>getinframan.online</code> hosts this website and the documentation.</li>
+    <li><code>dashboard.inframan.cloud</code> hosts console sign-in for invited Google accounts.</li>
+    <li><code>central.inframan.cloud</code> serves the hosted API catalog and the documented CLI sign-in flow.</li>
+  </ul>
+  <p>Use the MCP configuration from your own instance. A self-hosted instance uses its own origin. <a href="/docs/get-started/endpoints/">Review the console and API endpoints</a>.</p>
   <h2>Audit and network coverage</h2>
   <p>The activity log covers operations such as deployments. It excludes console sign-ins, role changes, edits to infrastructure secrets or environment groups, and kubectl sessions. Review the activity log alongside the AWS or Google Cloud logs your organization enables. <a href="/docs/secure/data-and-audit/">Audit coverage</a></p>
   <p>Hosted control planes connect through public Kubernetes API endpoints restricted to Inframan’s outbound addresses. The optional Google Cloud zero-trust setup uses permissive mutual TLS. Review those boundaries and your cloud’s access controls before using production data. <a href="/docs/secure/network/">Network security</a></p>

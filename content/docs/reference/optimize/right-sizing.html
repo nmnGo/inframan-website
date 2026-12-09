@@ -35,6 +35,7 @@
 <aside class="manual-callout"><strong>Tip</strong><p>With <code>hpa</code> scaling, the CPU target is a percentage of the request. Lowering a request makes the autoscaler add replicas sooner, so adjust <code>cpu</code> with it.</p></aside>
 <h2 id="recommendations-for-your-services">Recommendations for your services</h2>
 <p>On Google Cloud, the optimizer watches each service of an active application and recommends a CPU and a memory request close to what it uses. A recommendation appears once a service has been watched for about a day, and a new release doesn't start it over.</p>
+<aside class="manual-callout"><strong>Opening the pull request applies changes to running pods.</strong><p>Depending on the change, the service can restart before the pull request is merged. If your workflow requires approval before touching live workloads, edit <code>inframan.yaml</code> in Git and use your normal release process.</p></aside>
 <p>It never changes your service by itself. You choose what to apply:</p>
 <ol>
 <li>

@@ -1,0 +1,16 @@
+<p>Start with one representative staging service. Keep the current platform serving production until the team has tested reachability, release recovery, ownership and cloud charges in the new environment.</p>
+<h2 id="inventory">Inventory what you run today</h2>
+<div class="manual-table" tabindex="0"><table><thead><tr><th scope="col">Current setup</th><th scope="col">Check before you move</th></tr></thead><tbody>
+<tr><th scope="row">Heroku</th><td>Map Procfile web and worker processes to container commands. Record add-on connections and what runs during the release phase. See the <a href="/compare/heroku/">Heroku comparison</a>.</td></tr>
+<tr><th scope="row">Render</th><td>Record health checks, service addresses and which traffic moves only after readiness. See the <a href="/compare/render/">Render comparison</a>.</td></tr>
+<tr><th scope="row">Railway</th><td>Record environment variables, volumes and the configuration you would need to restore an earlier release. See the <a href="/compare/railway/">Railway comparison</a>.</td></tr>
+<tr><th scope="row">Docker Compose</th><td>Inventory service images, ports, network names, health checks and volume data. Convert these individually using the <a href="/docs/deploy/inframan-yaml/">configuration reference</a> and <a href="/docs/deploy/connections/">connection settings</a>.</td></tr>
+<tr><th scope="row">Terraform</th><td>Document the owner of each existing cloud resource and the proposed staging boundary. Choose a dedicated staging account or project where feasible and review <a href="/docs/provision/permissions/">Inframan’s provisioning permissions</a> before applying any configuration.</td></tr>
+</tbody></table></div>
+<h2 id="rehearse">Rehearse the first release</h2>
+<ol>
+  <li>Choose the cloud account and read the <a href="/docs/quickstart/">quickstart</a>. Start with non-production data.</li>
+  <li><a href="/docs/deploy/create-application/">Deploy your repository</a> and confirm the same version starts and passes readiness checks. Inject sensitive values through the <a href="/docs/deploy/environment-variables/">supported secret settings</a>.</li>
+  <li>Decide who owns database backups and data consistency during a switch. Test restoration before planning a production data move.</li>
+  <li>Rehearse a failed release and <a href="/docs/deploy/revisions/">moving traffic between revisions</a>. Validate logs and metrics before redirecting any live traffic.</li>
+</ol>

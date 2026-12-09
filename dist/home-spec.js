@@ -1,33 +1,6 @@
 (() => {
   'use strict';
 
-  /* Band 1 Copyable CLI Pill */
-  document.querySelectorAll('[data-copy-cli]').forEach((cli) => {
-    const tag = cli.querySelector('.cli-copy-tag');
-    let timer;
-    cli.addEventListener('click', async () => {
-      clearTimeout(timer);
-      try {
-        await navigator.clipboard.writeText(cli.dataset.copyCli);
-      } catch {
-        const area = document.createElement('textarea');
-        area.value = cli.dataset.copyCli;
-        area.setAttribute('readonly', '');
-        area.style.cssText = 'position:fixed;opacity:0';
-        document.body.append(area);
-        area.select();
-        try { document.execCommand('copy'); } catch {}
-        area.remove();
-      }
-      cli.dataset.copied = 'true';
-      if (tag) tag.textContent = 'Copied ✓';
-      timer = setTimeout(() => {
-        cli.dataset.copied = 'false';
-        if (tag) tag.textContent = 'Copy';
-      }, 2000);
-    });
-  });
-
   /* Band 2 Tabbed Product Stage */
   document.querySelectorAll('[data-tabs]').forEach((group) => {
     const tablist = group.querySelector('[role=tablist]');
@@ -64,17 +37,6 @@
 
     group.querySelectorAll('[data-stage-nav]').forEach((btn) => {
       btn.addEventListener('click', () => select(Number(btn.dataset.stageNav), true));
-    });
-  });
-
-  /* Stateful Mockup Buttons (Band 2, Band 4, Band 5, Band 6) */
-  document.querySelectorAll('[data-toggle-state]').forEach((btn) => {
-    const original = btn.textContent;
-    btn.setAttribute('aria-pressed', 'false');
-    btn.addEventListener('click', () => {
-      const active = btn.classList.toggle('confirmed');
-      btn.setAttribute('aria-pressed', String(active));
-      btn.textContent = active ? btn.dataset.toggleState : original;
     });
   });
 

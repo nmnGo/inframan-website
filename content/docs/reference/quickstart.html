@@ -1,4 +1,4 @@
-<p>This guide takes you from nothing to an application running on your own infrastructure, reachable over HTTPS on your own domain. Most of the time is spent waiting for the cluster to be created.</p>
+<p>Deploy a staging service to your AWS or Google Cloud account and open it over HTTPS. Use an automatic HTTPS address or attach a domain you manage.</p>
 <h2 id="before-you-begin">Before you begin</h2>
 <p>You need:</p>
 <ul>
@@ -30,7 +30,7 @@
 <figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-create-infrastructure-1.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-create-infrastructure-1.webp" alt="The Infrastructure page with New Infrastructure boxed" loading="lazy" decoding="async"></a><figcaption>The Infrastructure page with New Infrastructure boxed</figcaption></figure>
 </li>
 <li>
-<p>Choose the cloud account, enter a name, and pick a region. The defaults are fine for everything else.</p>
+<p>Choose the cloud account, name the infrastructure, pick a region, and select the <strong>non-prod</strong> tag for this walkthrough.</p>
 <figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-create-infrastructure-5.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-create-infrastructure-5.webp" alt="The Configure Your Infrastructure form with Infrastructure name filled in as staging and the Region selector boxed" loading="lazy" decoding="async"></a><figcaption>The Configure Your Infrastructure form with Infrastructure name filled in as staging and the Region selector boxed</figcaption></figure>
 </li>
 <li>
@@ -57,7 +57,7 @@
 </li>
 </ol>
 <p>Details: <a href="/docs/deploy/connect-github/">Connect GitHub</a>.</p>
-<h2 id="4-point-your-domain-at-the-infrastructure">4. Point your domain at the infrastructure</h2>
+<h2 id="4-point-your-domain-at-the-infrastructure">4. Choose the service’s HTTPS address</h2>
 <p>For an eligible public staging service, set <code>auto_domain: true</code> under that service in <code>inframan.yaml</code> to request an <a href="/docs/deploy/domains/#automatic-addresses">automatic HTTPS address</a>. Then skip to <a href="#5-deploy-the-repository">deploying the repository</a>. Follow the steps below for a custom hostname.</p>
 <p>Once the infrastructure is <strong>Ready</strong>:</p>
 <ol>
@@ -92,7 +92,7 @@
 <figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-14.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-14.webp" alt="The repository form with the application name and the selected pipelines boxed" loading="lazy" decoding="async"></a><figcaption>The repository form with the application name and the selected pipelines boxed</figcaption></figure>
 </li>
 <li>
-<p>On your service's card, choose your domain under <strong>Domain</strong>, and check the <strong>Port</strong> your server listens on.</p>
+<p>On the service’s card, check the <strong>Port</strong> your server listens on. Enable <strong>Automatic HTTPS address</strong> for the platform-provided address, or select your custom hostname under <strong>Domain</strong>.</p>
 <figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-15.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-15.webp" alt="A service card with a domain chosen and the Port field boxed" loading="lazy" decoding="async"></a><figcaption>A service card with a domain chosen and the Port field boxed</figcaption></figure>
 </li>
 <li>
@@ -105,10 +105,11 @@
 <figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-18.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-18.webp" alt="The Create config PR dialog with the default base branch and Create PR boxed" loading="lazy" decoding="async"></a><figcaption>The Create config PR dialog with the default base branch and Create PR boxed</figcaption></figure>
 </li>
 </ol>
-<p>Inframan opens a pull request that adds <code>inframan.yaml</code> to your repository. Details: <a href="/docs/deploy/create-application/">Deploy a repository</a>.</p>
+<p>Inframan opens a pull request that adds <code>inframan.yaml</code> to your repository. If you use the automatic address, confirm that the service includes <code>auto_domain: true</code>. Details: <a href="/docs/deploy/create-application/">Deploy a repository</a>.</p>
+<aside class="manual-callout"><strong>Check memory before you merge</strong><p>A non-production service defaults to a <code>128Mi</code> memory request and a <code>256Mi</code> limit per replica. Kubernetes can terminate and restart a container that exceeds its memory limit. Set appropriate <a href="/docs/deploy/services/#resources">resource requests and limits</a> for your app.</p></aside>
 <h2 id="6-merge-and-watch-it-ship">6. Merge, and watch it ship</h2>
 <p>Merge the pull request. The merge is a push, so it starts your first release.</p>
-<p>Open the deployment's <strong>Releases</strong> tab to follow it: clone, build, deploy. When it's done, open <code>https://&lt;your-domain&gt;</code>.</p>
+<p>Open the deployment’s <strong>Releases</strong> tab to follow the clone, build, and deploy stages. When the release finishes, open the automatic address next to the service in the deployment, or visit your custom HTTPS hostname.</p>
 <figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-19.webp"><img src="https://www.inframan.cloud/shots/docs/steps/provision-quickstart-19.webp" alt="An application's Releases tab with its Deployments view boxed, each release with its status" loading="lazy" decoding="async"></a><figcaption>An application's Releases tab with its Deployments view boxed, each release with its status</figcaption></figure>
 <figure class="manual-screenshot"><a href="https://www.inframan.cloud/shots/docs/app-overview.webp"><img src="https://www.inframan.cloud/shots/docs/app-overview.webp" alt="An application: its last release (revision 198, 14 services), a right-sizing hint, and every service with the commit it serves" loading="lazy" decoding="async"></a><figcaption>An application: its last release (revision 198, 14 services), a right-sizing hint, and every service with the commit it serves</figcaption></figure>
 <h2 id="what-you-have-now">What you have now</h2>
@@ -119,6 +120,8 @@
 </ul>
 <h2 id="next-steps">Next steps</h2>
 <div class="manual-component"><div class="manual-card"><strong><a href="/docs/provision/add-ons/postgresql/">Add a database</a></strong><p>Install PostgreSQL and connect it to your service in one line.</p></div><div class="manual-card"><strong><a href="/docs/get-started/ai-assistants/">Connect an AI assistant</a></strong><p>Let Claude or Cursor deploy, debug and read your logs with your permissions.</p></div><div class="manual-card"><strong><a href="/docs/deploy/inframan-yaml/">Tune inframan.yaml</a></strong><p>Scaling, resources, health checks, secrets and per-environment settings.</p></div><div class="manual-card"><strong><a href="/docs/optimize/overview/">Save money</a></strong><p>Scale to zero, sleep at night, and right-size what you run.</p></div></div>
+<h2 id="clean-up">Clean up after the walkthrough</h2>
+<p>Cloud resources such as nodes, networking, and disks may still incur charges after you stop the app. If the infrastructure was created for this test, export any data you need, verify the target account and cluster, then follow the <a href="/docs/provision/destroy-infrastructure/">infrastructure removal guide</a>. Destroying the cluster also deletes its application volumes. Check for any resources listed for manual cleanup and confirm the result in your cloud account.</p>
 <h2 id="a-sample-app">A sample app</h2>
 <p>A minimal Node.js server and <code>Dockerfile</code>, if you need something to deploy:</p>
 <div class="manual-component"><pre><code class="language-js"><span>const</span> http = <span>require</span>(<span>"http"</span>);

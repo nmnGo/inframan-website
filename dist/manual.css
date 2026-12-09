@@ -370,7 +370,9 @@ body:has(.manual-layout) .site-header .frame.nav { max-width: 1520px; width: 100
   .manual-sidebar > .manual-navigation { display: none; }
 }
 @media (max-width: 850px) {
-  .manual-navigation:not([open]) + nav { display: none; }
+  .manual-navigation:not([open]) + nav > :not(.manual-search) { display: none; }
+  .manual-navigation:not([open]) + nav { padding: 12px 0 0; }
+  .manual-sidebar .manual-search { margin-bottom: 0; }
 }
 @media (max-width: 510px) {
   .sketch-flow, .sketch-branches ol { flex-direction: column; gap: 8px; }

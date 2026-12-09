@@ -3,6 +3,7 @@ import re
 from html import escape, unescape
 from pathlib import Path
 
+from html2text import HTML2Text
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
@@ -13,6 +14,9 @@ GROUPS = {
     'get-started': ('Get started', 'Go from a cloud account to a working release.'),
     'provision': ('Provision', 'Set up accounts, clusters, node pools and add-ons.'),
     'deploy': ('Deploy', 'Build services and control which revision receives traffic.'),
+    'api': ('API reference', 'Integrate with the REST API and use the live catalog for your instance.'),
+    'troubleshooting': ('Troubleshooting', 'Diagnose provisioning, builds, domains and API errors.'),
+    'migrate': ('Migration', 'Rehearse moving an existing service into your cloud account.'),
     'monitor': ('Monitor', 'Move from a symptom to the logs, metrics and traces behind it.'),
     'secure': ('Secure', 'Understand who can act, what access they have and where data lives.'),
     'optimize': ('Optimize', 'Manage resources, scaling and the cost of idle capacity.'),
@@ -20,7 +24,7 @@ GROUPS = {
 }
 
 FIRST = {
-    'get-started': ['quickstart', 'get-started/how-it-works', 'get-started/concepts'],
+    'get-started': ['get-started', 'quickstart', 'deployment-walkthrough', 'get-started/how-it-works', 'get-started/concepts'],
     'provision': ['provision/overview', 'provision/cloud-accounts', 'provision/create-infrastructure', 'provision/landing-zone'],
     'deploy': ['deploy/overview', 'deploy/deployments', 'deploy/connect-github', 'deploy/create-application', 'deploy/revisions'],
     'monitor': ['monitor/overview', 'monitor/releases-and-activity', 'monitor/metrics', 'monitor/logs', 'monitor/traces'],
@@ -59,13 +63,13 @@ def route(slug):
 
 
 def topic_group(slug):
-    return 'get-started' if slug in ('index', 'quickstart') else slug.split('/')[0]
+    return 'get-started' if slug in ('index', 'quickstart', 'deployment-walkthrough') else slug.split('/')[0]
 
 
 def assemble_groups(entries):
     result = {}
     for group, (name, summary) in GROUPS.items():
-        first = FIRST[group]
+        first = FIRST.get(group, [])
         members = [entry for entry in entries if entry['slug'] != 'index' and topic_group(entry['slug']) == group]
         members.sort(key=lambda entry: (first.index(entry['slug']), '') if entry['slug'] in first else (len(first), entry['slug']))
         result[group] = (name, summary, members)
@@ -88,8 +92,8 @@ def sidebar(groups, current):
         '<summary class="manual-navigation-toggle" aria-controls="chapter-navigation">Browse documentation</summary></details>'
         '<nav id="chapter-navigation" aria-label="Documentation chapters"><a class="manual-index-link" href="/docs/"'
         + (' aria-current="page"' if current == 'index' else '')
-        + '>Documentation home</a><div class="manual-search" data-manual-search hidden>'
-        '<label for="manual-query">Search docs</label><input id="manual-query" type="search" placeholder="Search docs" autocomplete="off" aria-keyshortcuts="Control+k Meta+k"><kbd>Ctrl K</kbd>'
+        + '>Documentation home</a><div class="manual-search" data-manual-search>'
+        '<label for="manual-query">Search docs</label><input id="manual-query" type="search" placeholder="Search docs" autocomplete="off" aria-keyshortcuts="Control+k Meta+k" disabled><kbd>Ctrl K</kbd>'
         '<p role="status"></p><ul class="manual-search-results" hidden></ul></div>'
         + ''.join(blocks) + '</nav></aside>'
     )
@@ -236,25 +240,73 @@ def pager(order, current):
     return '<nav class="manual-pager" aria-label="Chapter navigation">' + ''.join(links) + '</nav>'
 
 
-def render_manual(root, head, footer, write):
+def api_operations(catalog):
+    rows = []
+    for operation in catalog['capabilities']:
+        parameters = []
+        for parameter in operation['params']:
+            required = 'required' if parameter['required'] else 'optional'
+            choices = ', '.join(str(choice) for choice in parameter['enum'])
+            constraints = f'; values: {esc(choices)}' if choices else ''
+            parameters.append(
+                f'<li><code>{esc(parameter["name"])}</code> ({esc(parameter["type"])}, '
+                f'{esc(parameter["in"])}, {required}{constraints})</li>'
+            )
+        inputs = '<ul>' + ''.join(parameters) + '</ul>' if parameters else 'None'
+        surfaces = ', '.join(operation['surfaces'])
+        mode = 'Write' if operation['mutating'] else 'Read'
+        endpoint = catalog['base_path'] + operation['path']
+        rows.append(
+            f'<tr><th scope="row"><code>{esc(operation["name"])}</code></th>'
+            f'<td><code>{esc(operation["method"])} {esc(endpoint)}</code></td>'
+            f'<td>{mode}<br><code>{esc(operation["permission"] or "No permission listed")}</code></td>'
+            f'<td>{esc(operation["summary"])}<p>Surfaces: {esc(surfaces)}</p>{inputs}</td></tr>'
+        )
+    count = len(rows)
+    return (
+        f'<p>{count} operations in catalog version {esc(str(catalog["spec_version"]))}. '
+        f'Snapshot retrieved on <time datetime="{esc(catalog["retrieved_on"])}">{esc(catalog["retrieved_on"])}</time>.</p>'
+        '<div class="manual-table" tabindex="0" role="region" aria-label="API operations and parameters">'
+        '<table class="manual-api-table"><thead><tr><th scope="col">Operation</th><th scope="col">Method and path</th>'
+        '<th scope="col">Permission</th><th scope="col">Purpose and parameters</th></tr></thead>'
+        '<tbody>' + ''.join(rows) + '</tbody></table></div>'
+    )
+
+
+def docs_markdown(origin, path, title, description, body):
+    converter = HTML2Text(baseurl=origin + path, bodywidth=0)
+    converter.unicode_snob = True
+    converter.skip_internal_links = False
+    markdown = '\n'.join(line.rstrip() for line in converter.handle(body).expandtabs(4).strip().splitlines())
+    return f'# {title}\n\n{description}\n\n[Read on the web]({origin}{path})\n\n{markdown}\n'
+
+
+def render_manual(root, origin, head, footer, write):
     directory = root / 'content/docs'
     reference = directory / 'reference'
+    public = root / 'dist'
     entries = json.loads((reference / 'index.json').read_text())
     stories = json.loads((directory / 'figures.json').read_text())
     screenshots = json.loads((directory / 'media.json').read_text())
-    groups = assemble_groups(entries)
+    catalog = json.loads((directory / 'api-capabilities.json').read_text())
+    walkthrough = {'slug': 'deployment-walkthrough', 'title': 'Deployment walkthrough', 'short': 'Interactive walkthrough'}
+    groups = assemble_groups(entries + [walkthrough])
     order = [entry for _, _, members in groups.values() for entry in members]
     assets = '<link rel="stylesheet" href="/manual.css"><link rel="stylesheet" href="/manual-syntax.css"><script src="/manual.js" defer></script>'
     guide_path = '/docs/deployment-walkthrough/'
     guide_head = head(guide_path, 'Deployment Walkthrough | Inframan Docs',
                       'Follow a change from GitHub into Kubernetes and experiment with traffic, release health and rollback.',
                       [('/docs/', 'Docs'), (guide_path, 'Deployment walkthrough')])
-    guide_assets = '<link rel="stylesheet" href="/visual-docs.css"><script src="/visual-docs.js" defer></script>'
+    guide_assets = (
+        '<link rel="stylesheet" href="/visual-docs.css"><script src="/visual-docs.js" defer></script>'
+        f'<link rel="alternate" type="text/markdown" href="{guide_path}index.md">'
+    )
     guide_html = (root / 'content/visual-docs.html').read_text()
     write(guide_path, guide_head.replace('</head>', guide_assets + '</head>')
           + guide_html + footer() + '</body></html>')
 
     search_index = []
+    documents = []
     for entry in entries:
         slug = entry['slug']
         path = route(slug)
@@ -267,6 +319,8 @@ def render_manual(root, head, footer, write):
         )
         primary = screenshot_media((reference / (slug + '.html')).read_text(), screenshots)
         primary = primary.replace('href="/docs/index/"', 'href="/docs/"')
+        if slug == 'api':
+            primary = primary.replace('<!-- API_OPERATIONS -->', api_operations(catalog))
         sections = headings(primary)
         visual = diagram(slug, stories[slug]) if slug in stories else ''
         if slug == 'get-started/concepts':
@@ -295,14 +349,19 @@ def render_manual(root, head, footer, write):
         crumbs = [(path, 'Docs')] if home else [('/docs/', 'Docs'), (path, title)]
         page_head = head(path, title + ' | Inframan Docs' if not home else 'Inframan Documentation | Cloud, Kubernetes and Deployment',
                          entry['description'], crumbs)
-        write(path, page_head.replace('</head>', assets + '</head>') + layout + footer() + '</body></html>')
+        markdown_path = path + 'index.md'
+        markdown_asset = f'<link rel="alternate" type="text/markdown" href="{markdown_path}">'
+        write(path, page_head.replace('</head>', assets + markdown_asset + '</head>') + layout + footer() + '</body></html>')
+        markdown = docs_markdown(origin, path, title, entry['description'], (chapter_links(groups) if home else '') + primary)
+        (public / markdown_path.lstrip('/')).write_text(markdown, encoding='utf-8')
+        documents.append(markdown)
         search_index.append({
             'title': title,
             'path': path,
             'description': entry['description'],
             'group': GROUPS[group][0],
             'sections': all_headings(primary),
-            'body': clean_body_text(primary),
+            'body': clean_body_text(primary.split('<table class="manual-api-table">', 1)[0]) if slug == 'api' else clean_body_text(primary),
         })
     walkthrough_keywords = (
         'deployment walkthrough github push revision canary traffic split rollback '
@@ -317,5 +376,13 @@ def render_manual(root, head, footer, write):
         'sections': all_headings(guide_html),
         'body': clean_body_text(guide_html) + ' ' + walkthrough_keywords,
     })
-    (root / 'dist/docs/search-index.json').write_text(json.dumps(search_index, ensure_ascii=False, separators=(',', ':')) + '\n')
+    guide_markdown = docs_markdown(origin, guide_path, walkthrough['title'], 'Interactive release health and traffic examples.', guide_html)
+    (public / 'docs/deployment-walkthrough/index.md').write_text(guide_markdown, encoding='utf-8')
+    documents.append(guide_markdown)
+    (public / 'docs/search-index.json').write_text(json.dumps(search_index, ensure_ascii=False, separators=(',', ':')) + '\n')
+    (public / 'llms-full.txt').write_text(
+        f'# Inframan documentation\n\n> Full documentation export. For the resource index, see {origin}/llms.txt.\n\n'
+        + '\n\n---\n\n'.join(document.rstrip() for document in documents) + '\n',
+        encoding='utf-8',
+    )
     return [route(entry['slug']) for entry in entries] + [guide_path]

@@ -1,5 +1,29 @@
 [
   {
+    "slug": "get-started",
+    "title": "Get started with Inframan",
+    "description": "Find the staging quickstart, release walkthrough, cloud capability matrix, and developer tools for your first Inframan deployment.",
+    "short": "Getting started"
+  },
+  {
+    "slug": "api",
+    "title": "REST API reference",
+    "description": "Find Inframan operations by method, path, required permission, and parameters using the hosted capabilities catalog.",
+    "short": "REST operations"
+  },
+  {
+    "slug": "troubleshooting",
+    "title": "Troubleshooting",
+    "description": "Diagnose cloud provisioning, IAM, failed builds, OOMKills, domains, TLS, and API errors before escalating an Inframan issue.",
+    "short": "Troubleshooting guide"
+  },
+  {
+    "slug": "migrate",
+    "title": "Migrate an application",
+    "description": "Plan a staging migration from Heroku, Render, Railway, Docker Compose, or existing Terraform-managed infrastructure.",
+    "short": "Migration checklist"
+  },
+  {
     "slug": "agents/always-on",
     "title": "Always-on agents",
     "description": "An agent kept running at an address: its instructions and knowledge, the conversation API a client calls, visitor limits, budgets, and what's kept of each conversation.",

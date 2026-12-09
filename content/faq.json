@@ -22,8 +22,8 @@
   },
   {
     "id": "coding-experience",
-    "question": "Do I need coding experience to use Inframan?",
-    "answer": "An engineering team usually connects the cloud account and configures the first service. After setup, developers can use the console for routine deployments, rollbacks, and monitoring. Teams still own the application code and should understand its dependencies and production requirements.",
+    "question": "Do we need Kubernetes expertise on our team?",
+    "answer": "Developers can use the console for routine releases, rollbacks, and monitoring. Have someone on your team who can review cloud permissions, resource limits, and network changes, and troubleshoot production incidents when they cross the application and cluster boundary.",
     "href": "/how-to-connect/",
     "label": "Read the deployment quickstart"
   },
@@ -31,14 +31,91 @@
     "id": "how-is-inframan-different",
     "question": "How is Inframan different from other deployment platforms?",
     "answer": "With Inframan, workloads run in your AWS account or Google Cloud project. Inframan runs the Kubernetes platform services in that account, including CI/CD, the gateway, and monitoring. Your team keeps control of cloud permissions, application releases, and traffic routing.",
-    "href": "/features/",
-    "label": "Browse platform features"
+    "href": "/compare/",
+    "label": "Compare the operating models"
   },
   {
     "id": "code-and-data-ownership",
     "question": "What happens to my code and data when I deploy with Inframan?",
-    "answer": "You retain ownership of your source code and keep it in your Git repository. Inframan uses the access you grant to build and deploy your applications. Your workloads, container registry, secrets, and monitoring stores run in your AWS or Google Cloud account, where you control access.",
+    "answer": "You keep your Git repository and cloud account. Workloads, registry images, and monitoring stores run in that account. The control plane uses the repository credentials and configuration you grant to build and deploy. Review how it handles credentials and environment variables before connecting production.",
     "href": "/security/",
     "label": "Review security and access"
+  },
+  {
+    "id": "staging-access",
+    "question": "How do we start with a staging service?",
+    "answer": "Use a dedicated non-production account or project and one representative service. The hosted console uses an invited Google account. An Admin verifies the cloud account, provisions a cluster, and connects your GitHub repository.",
+    "href": "/how-to-connect/#staging",
+    "label": "Follow the staging guide"
+  },
+  {
+    "id": "cloud-differences",
+    "question": "What differs between Amazon EKS and Google Kubernetes Engine?",
+    "answer": "AWS uses Karpenter for node provisioning. Google Cloud uses GKE autoscaling and offers options such as Identity-Aware Proxy and a self-hosted control plane for one GKE infrastructure. The production GKE node pools keep the machine types chosen at creation.",
+    "href": "/docs/provision/cloud-comparison/",
+    "label": "Compare AWS and Google Cloud capabilities"
+  },
+  {
+    "id": "cloud-permissions",
+    "question": "Which permissions does Inframan need?",
+    "answer": "AWS uses an account role with permissions across services such as EC2, EKS, and load balancing. Google Cloud uses an impersonated service account with project-level roles. Review the generated setup script in the account you intend to connect.",
+    "href": "/docs/provision/permissions/",
+    "label": "Review cloud roles and revocation"
+  },
+  {
+    "id": "team-access",
+    "question": "How do we control who can change an environment?",
+    "answer": "The console applies roles at the Inframan instance level. Review what each role can do before granting access. Keep staging and production access requirements in mind when deciding how to organize instances.",
+    "href": "/docs/secure/sign-in-and-roles/",
+    "label": "Review sign-in and roles"
+  },
+  {
+    "id": "platform-repairs",
+    "question": "Which incidents can Inframan repair automatically?",
+    "answer": "Deterministic self-healing applies to supported platform components. Your engineers investigate application exceptions, decide whether to roll back, and own application and database recovery.",
+    "href": "/docs/monitor/self-healing/",
+    "label": "See what self-healing covers"
+  },
+  {
+    "id": "production-data",
+    "question": "Where should production databases run?",
+    "answer": "The PostgreSQL and Redis add-ons are for non-production use. For production, choose a database you operate or a managed database such as Amazon RDS or Cloud SQL. Your team owns its private connectivity, credentials, backups, and recovery tests.",
+    "href": "/docs/provision/cloud-comparison/#production-databases",
+    "label": "Plan production database connectivity"
+  },
+  {
+    "id": "mcp-permissions",
+    "question": "What can Claude or Cursor do with MCP access?",
+    "answer": "The connected assistant uses the role of the signed-in Inframan user. It can inspect release context and request supported actions under that role. Keep tool approvals enabled and review requests that change traffic or create resources.",
+    "href": "/docs/secure/ai-assistants/",
+    "label": "Review assistant access and approval boundaries"
+  },
+  {
+    "id": "agent-runtime",
+    "question": "How do in-cluster agents differ from the MCP connection?",
+    "answer": "The MCP connection gives an existing assistant access through your signed-in role. An agent declared in inframan.yaml runs on your infrastructure with its own tools, budgets, and permissions.",
+    "href": "/docs/agents/overview/",
+    "label": "Explore the agent runtime"
+  },
+  {
+    "id": "audit-records",
+    "question": "What does the activity log record?",
+    "answer": "It records operations such as deployments and revision changes. Sign-ins, role changes, infrastructure secret or environment group edits, and kubectl sessions sit outside its current coverage. Review where your cloud-provider logs add evidence.",
+    "href": "/docs/secure/data-and-audit/",
+    "label": "Read the audit coverage"
+  },
+  {
+    "id": "exit-plan",
+    "question": "What should we test before disconnecting?",
+    "answer": "Verify cluster access that your team controls. Record who owns DNS, images, secrets, and database backups, and test a restore. Review cloud-role revocation and control-plane licensing before disconnecting or destroying any infrastructure.",
+    "href": "/docs/secure/licensing/",
+    "label": "Review behavior when the license expires"
+  },
+  {
+    "id": "cloud-bill",
+    "question": "Which cloud charges can stay when app traffic drops?",
+    "answer": "The cloud provider can still charge for cluster services, baseline nodes, load balancers, NAT, storage, and data transfer. Check the production topology and compare that bill with the separate Inframan fee.",
+    "href": "/pricing/#cloud-provider-costs",
+    "label": "Review pricing and baseline cloud costs"
   }
 ]

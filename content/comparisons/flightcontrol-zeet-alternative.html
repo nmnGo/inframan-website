@@ -1,0 +1,24 @@
+<section class="section product-intro">
+  <p class="kicker mono">Platform comparison</p>
+  <h1>A Flightcontrol or Zeet alternative for EKS and GKE</h1>
+  <p>When you replace a deployment platform, start by listing the resources that must stay in your account. Keep the current service, database and DNS in place while you test one container on Inframan.</p>
+  <div class="product-actions"><a class="btn primary" href="/how-to-connect/#staging">Start on staging</a><a class="btn" href="/docs/migrate/">Read the migration checklist</a></div>
+</section>
+<section class="section comparison-section">
+  <h2>Compare the operating models</h2>
+  <div class="table-scroll"><table class="comparison-table">
+    <caption>The first decision for teams evaluating a deployment platform</caption>
+    <thead><tr><th scope="col">Platform</th><th scope="col">What to evaluate</th><th scope="col">What to carry into staging</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Flightcontrol and Ravion</th><td>Flightcontrol deploys AWS workloads. Its successor Ravion documents first-party AWS modules and Terraform automation.</td><td>Container port, build arguments, IAM boundaries, scheduled jobs and dependencies on AWS services.</td></tr>
+      <tr><th scope="row">Zeet</th><td>Zeet published deployment tooling for connected clouds and Kubernetes. Check current account and service availability before planning a migration.</td><td>Project type, container or Helm configuration, permissions, secrets, custom domains and storage.</td></tr>
+      <tr><th scope="row">Inframan</th><td>Managed platform tooling for private EKS or GKE in your cloud account, with GitHub builds, revision traffic and in-cluster telemetry.</td><td>A representative container, a small staging account or project, and an owner for rollout and recovery.</td></tr>
+    </tbody>
+  </table></div>
+  <p><a href="https://www.flightcontrol.dev/docs/concepts/services">Flightcontrol services</a> · <a href="https://www.ravion.com/about">Ravion architecture and supported clouds</a> · <a href="https://github.com/zeet-dev">Zeet’s public repositories</a> · <a href="/docs/provision/cloud-comparison/">Inframan cloud capability matrix</a></p>
+</section>
+<section class="section section-edge">
+  <h2>Run a side-by-side release</h2>
+  <p>Deploy the same revision in staging with its usual start command and readiness check. Compare deploy and rollback behavior, log access, egress, and any private database connections. Record resources your source platform creates or manages before you plan to transfer or replace them.</p>
+  <p>Estimate the full monthly cost with the same baseline traffic and resource requests. Include cluster minimums, load balancers, database, storage, data transfer and engineering hours. <a href="/pricing/#calculator">Estimate the Inframan platform fee</a>.</p>
+</section>

@@ -1,0 +1,10 @@
+<p>Use the API for integrations that need to read or operate on an Inframan instance. Requests use the console origin for that instance. The entries below combine the catalog’s <code>base_path</code> with each operation’s path.</p>
+<h2 id="connect">Connect to an instance</h2>
+<ul>
+  <li>Find the addresses for hosted and self-hosted instances in the <a href="/docs/get-started/endpoints/">console and API endpoints</a> guide.</li>
+  <li>Use the <a href="/docs/get-started/sdk/">Go SDK</a> for request authentication and typed errors. For unattended integrations, use the grant that matches your <a href="/docs/secure/service-accounts/">service account</a>.</li>
+  <li>Copy the instance’s MCP configuration from the console. The <a href="/docs/get-started/ai-assistants/">AI assistant setup guide</a> covers authorization and the supported clients.</li>
+</ul>
+<h2 id="operations">REST operations</h2>
+<p>This reference is generated from a snapshot of the <a href="https://central.inframan.cloud/api/v1/capabilities.json">public hosted catalog</a>. Check your current instance’s catalog before integrating. Use the declared permission and read or write classification to distinguish operations, since some read operations use POST.</p>
+<!-- API_OPERATIONS -->

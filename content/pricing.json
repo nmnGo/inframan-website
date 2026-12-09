@@ -19,8 +19,8 @@
   ],
   "features": [
     "Deployments, rollbacks, and custom domains",
-    "One-click app marketplace",
-    "Optional zero-trust networking on eligible Google Cloud clusters",
+    "PostgreSQL and Redis add-ons for non-production clusters",
+    "Optional Google Cloud network policies with permissive mTLS",
     "Scale-to-zero for eligible Knative services",
     "Karpenter node provisioning on AWS EKS",
     "Managed Prometheus, Loki, and Tempo",

@@ -22,6 +22,8 @@
 .journal-status { font: .86rem/1.5 var(--font); color: var(--muted); }
 .journal-status:not(:empty) { margin: -8px 0 16px; }
 .blog-main .blog-grid { gap: 32px 24px; }
+.blog-more { margin-top: 24px; }
+.blog-more[hidden] { display: none; }
 .blog-main .blog-card { background: transparent; border: 0; border-radius: 0; overflow: visible; }
 .blog-main .blog-card > a { padding: 0; min-height: 0; }
 .blog-main .blog-card-image { margin: 0 0 14px; border-radius: var(--radius-media); }
