@@ -9,6 +9,7 @@
   "description": "A practical NGINX2Root response guide: identify exposure, apply fixed NGINX builds, replace old processes, verify container rollouts, and investigate warning signs.",
   "dek": "A package update can leave the old NGINX process serving traffic. Here’s how to check that the fixed build is the one running.",
   "variant": "incident-guide",
+  "cover": "/assets/blog/nginx2root-social.png",
   "socialImage": "/assets/blog/nginx2root-social.png",
   "socialAlt": "NGINX2Root: patch, restart, verify. An Inframan operations guide.",
   "featuredHeadline": "NGINX2Root.<br><em>Finish the patch.</em>",

@@ -1,6 +1,9 @@
 [
   {
     "slug": "bring-your-own-cloud-explained",
+    "cover": "/assets/blog/byoc-boundary.webp",
+    "socialImage": "/assets/blog/byoc-boundary.jpg",
+    "socialAlt": "A server cabinet, a key and a bill inside the same boundary.",
     "category": "Cloud strategy",
     "number": "01",
     "title": "What is Bring Your Own Cloud (BYOC)?",
@@ -53,6 +56,9 @@
   },
   {
     "slug": "managed-cloud-vs-managed-services",
+    "cover": "/assets/blog/managed-kubernetes-your-account.webp",
+    "socialImage": "/assets/blog/managed-kubernetes-your-account.jpg",
+    "socialAlt": "Two purple servers behind an orange rail with a brass padlock and wrench.",
     "category": "Cloud strategy",
     "number": "02",
     "title": "Managed cloud platform or managed service: which operating model fits?",
@@ -100,6 +106,9 @@
   },
   {
     "slug": "cloud-automation-checklist",
+    "cover": "/assets/blog/devops-automation-after-the-merge.webp",
+    "socialImage": "/assets/blog/devops-automation-after-the-merge.jpg",
+    "socialAlt": "A row of deployment tiles waiting beside a turnstile and a green status light.",
     "category": "Automation",
     "number": "03",
     "title": "A cloud automation checklist for growing engineering teams",
@@ -152,6 +161,9 @@
   },
   {
     "slug": "gcp-deployment-checklist",
+    "cover": "/assets/blog/promote-docker-image-digest.webp",
+    "socialImage": "/assets/blog/promote-docker-image-digest.jpg",
+    "socialAlt": "A sealed violet cartridge between two matching metal fixtures.",
     "category": "Deployment",
     "number": "04",
     "title": "A GCP deployment checklist: from cloud project to healthy service",
@@ -208,6 +220,9 @@
   },
   {
     "slug": "kubernetes-without-a-platform-team",
+    "cover": "/assets/blog/kubernetes-team.webp",
+    "socialImage": "/assets/blog/kubernetes-team.jpg",
+    "socialAlt": "A modular server, a toolkit and a maintenance notebook on a workbench.",
     "category": "Platform engineering",
     "number": "05",
     "title": "Running Kubernetes without a platform team",
@@ -260,6 +275,9 @@
   },
   {
     "slug": "kubernetes-cost-optimization",
+    "cover": "/assets/blog/kubernetes-right-sizing-pull-request.webp",
+    "socialImage": "/assets/blog/kubernetes-right-sizing-pull-request.jpg",
+    "socialAlt": "Orange calipers measure a purple server beside an approval stamp.",
     "category": "Cloud costs",
     "number": "06",
     "title": "How to lower Kubernetes costs without slowing down your apps",

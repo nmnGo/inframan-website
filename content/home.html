@@ -60,7 +60,7 @@
                 </article>
                 <article class="l2-card">
                   <div class="l2-card-top"><strong>EKS node provisioning</strong><span class="ui-pill success">Lean</span></div>
-                  <p>Consolidates idle nodes, bin-packs Spot/On-Demand capacity, and enforces non-prod sleep schedules.</p>
+                  <p>Karpenter selects nodes for pending pods and can consolidate underused EKS nodes.</p>
                 </article>
                 <article class="l2-card">
                   <div class="l2-card-top"><strong>Security &amp; IAM Guard</strong><span class="ui-pill">Shield</span></div>
@@ -152,8 +152,8 @@
     <div class="wrap">
       <div class="section-header">
         <p class="eyebrow">ONE CONNECTED PLATFORM</p>
-        <h2 id="lifecycle-title">Provisioned in one run. Then it runs itself.</h2>
-        <p class="sub">Most tools own one slice—provisioning, CI/CD, or monitoring. Inframan connects the entire lifecycle inside your own cloud account.</p>
+        <h2 id="lifecycle-title">From cloud setup to a running service.</h2>
+        <p class="sub">Follow a service from its first cluster to a deployment, a release investigation and a scaling decision.</p>
       </div>
       <nav class="lifecycle-nav" aria-label="Lifecycle stages">
         <a href="#step-01" aria-current="true">01 Provision</a>
@@ -247,7 +247,7 @@
       <div class="bento-3x2">
         <article class="bento-card">
           <div class="bento-mini"><div class="l2-card-top"><span class="ui-pill success">Built-in</span><span style="font:500 11px var(--mono);color:var(--ink-muted);">AWS · GCP</span></div><div class="bento-well">Data Plane: Your VPC · Active</div></div>
-          <div><h3>Single-Tenant BYOC</h3><p style="margin-top:6px;">Runs completely inside your AWS or Google Cloud account. Traffic enters your VPC directly.</p></div>
+          <div><h3>Single-Tenant BYOC</h3><p style="margin-top:6px;">Application workloads run in your AWS or Google Cloud account. Inframan can host the control plane, or you can run it in your Google Cloud project.</p></div>
         </article>
         <article class="bento-card">
           <div class="bento-mini"><div class="l2-card-top"><span class="ui-pill success">Built-in</span><span style="font:500 11px var(--mono);color:var(--ink-muted);">AWS · GCP</span></div><div class="bento-well">$ git push origin main · inframan tunnel ✓</div></div>
@@ -255,11 +255,11 @@
         </article>
         <article class="bento-card">
           <div class="bento-mini"><div class="l2-card-top"><span class="ui-pill">Built-in</span><span style="font:500 11px var(--mono);color:var(--ink-muted);">AWS · GCP</span></div><div class="bento-well">Metrics · Logs · Traces · Healthy</div></div>
-          <div><h3>Built-In Observability</h3><p style="margin-top:6px;">Prometheus, Loki, and Tempo pre-installed, self-healed, and linked directly to every release.</p></div>
+          <div><h3>Built-In Observability</h3><p style="margin-top:6px;">Use Prometheus for metrics, Loki for logs and Tempo for traces when investigating a release.</p></div>
         </article>
         <article class="bento-card">
           <div class="bento-mini"><div class="l2-card-top"><span class="ui-pill success">Built-in</span><span style="font:500 11px var(--mono);color:var(--ink-muted);">AWS · GCP</span></div><div class="bento-well">Cloud access via a federated role</div></div>
-          <div><h3>Federated cloud access</h3><p style="margin-top:6px;">Authenticate via cloud identities you control; every action records directly in your cloud audit log.</p></div>
+          <div><h3>Federated cloud access</h3><p style="margin-top:6px;">Inframan uses a role or service account you control. Cloud audit coverage depends on the service and your logging settings.</p></div>
         </article>
         <article class="bento-card">
           <div class="bento-mini"><div class="l2-card-top"><span class="ui-pill">Built-in</span><span style="font:500 11px var(--mono);color:var(--ink-muted);">AWS · GCP</span></div><div class="bento-well">Compute: EKS nodes · Idle Pods: 0</div></div>
@@ -285,9 +285,9 @@
         <article class="surface-card">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z M20 2v4m-2-2h4"/></svg>
           <h3>Claude Code &amp; Cursor</h3>
-          <p>Deploy services and inspect live pod logs via scoped MCP tools with audit logging.</p>
-          <pre class="log-well"><code>✓ inframan.deploy_revision("api", "staging")
-✓ inframan.tail_logs(lines=50)</code></pre>
+          <p>Ask about a release using the permissions of your connected account.</p>
+          <pre class="log-well"><code>Which revision is serving staging traffic?
+Show recent errors and the matching logs.</code></pre>
         </article>
         <article class="surface-card">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l6 6-6 6m9 0h7"/></svg>

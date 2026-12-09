@@ -89,9 +89,17 @@ def mode_link(path):
         return '<a class="nav-mode" href="/">Full website</a>'
     return '<a class="nav-mode" href="/no-marketing/">No marketing</a>'
 
+HIGHLIGHTS = (
+    '<aside class="header-highlights" aria-label="Platform highlights">'
+    '<span>Use MCP with Claude or Cursor <a href="/docs/get-started/ai-assistants/">Setup guide <span aria-hidden="true">→</span></a></span>'
+    '<span>Kubernetes in your AWS or Google Cloud account</span>'
+    '<span>In-cluster metrics, logs and traces</span>'
+    '</aside>'
+)
+
 def header(path):
     if path == '/no-marketing/':
-        return '<header class="site-header"><nav class="frame nav briefing-nav" aria-label="Main navigation">'+brand()+mode_link(path)+'</nav></header>'
+        return HIGHLIGHTS + '<header class="site-header"><nav class="frame nav briefing-nav" aria-label="Main navigation">'+brand()+mode_link(path)+'</nav></header>'
     product_items = [
         ('/platform/', 'Platform Overview', 'Provision EKS/GKE, deployments, observability & scaling'),
         ('/cloud-automation/', 'Cloud Automation', 'Automated provisioning, TLS, ingress & sleep schedules'),
@@ -119,20 +127,20 @@ def header(path):
     actions = (
         '<div class="header-actions">'
         '<a class="btn secondary btn-header" href="/book-a-demo/">Book a demo</a>'
-        '<a class="btn primary btn-header nav-cta" href="/how-to-connect/#staging">Staging guide</a>'
+        '<a class="btn primary btn-header nav-cta" href="/how-to-connect/#staging">Start on staging</a>'
         '<button class="menu-toggle" type="button" aria-controls="navlinks" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true">☰</span></button>'
         '</div>'
     )
     return (
-        '<header class="site-header"><nav class="frame nav" aria-label="Main navigation">'
+        HIGHLIGHTS + '<header class="site-header"><nav class="frame nav" aria-label="Main navigation">'
         + brand() + '<div class="navlinks" id="navlinks">' + dropdown + center_links
-        + '<div class="mobile-nav-cta"><a class="btn secondary" href="/book-a-demo/">Book a demo</a><a class="btn primary" href="/how-to-connect/#staging">Staging guide</a></div></div>'
+        + '<div class="mobile-nav-cta"><a class="btn secondary" href="/book-a-demo/">Book a demo</a><a class="btn primary" href="/how-to-connect/#staging">Start on staging</a></div></div>'
         + actions + '</nav></header>'
     )
 
 
 def booking_header():
-    return '<header class="site-header"><nav class="frame booking-nav" aria-label="Booking navigation">'+brand()+'<a class="booking-home-link" href="/">← Back to website</a>'+'</nav></header>'
+    return HIGHLIGHTS + '<header class="site-header"><nav class="frame booking-nav" aria-label="Booking navigation">'+brand()+'<a class="booking-home-link" href="/">← Back to website</a>'+'</nav></header>'
 
 def footer(extra=""):
     groups = [
@@ -258,17 +266,19 @@ for p in PAGES:
 
 def cover_image(article, sizes, *, lazy=False, decorative=False):
     cover = article['cover']
-    stem = cover.removesuffix('.webp')
-    sources = [(stem + '-640.webp', 640), (cover, 1200)]
-    medium = stem + '-800.webp'
-    if (DIST / medium.lstrip('/')).is_file():
-        sources.insert(1, (medium, 800))
-    srcset = ', '.join(f'{path} {width}w' for path, width in sources)
+    responsive = ''
+    if cover.endswith('.webp'):
+        stem = cover.removesuffix('.webp')
+        sources = [(stem + '-640.webp', 640), (cover, 1200)]
+        medium = stem + '-800.webp'
+        if (DIST / medium.lstrip('/')).is_file():
+            sources.insert(1, (medium, 800))
+        srcset = ', '.join(f'{path} {width}w' for path, width in sources)
+        responsive = f' srcset="{esc(srcset)}" sizes="{esc(sizes)}"'
     alt = '' if decorative else article['socialAlt']
     priority = 'loading="lazy"' if lazy else 'fetchpriority="high"'
     return (
-        f'<img src="{esc(cover)}" srcset="{esc(srcset)}" '
-        f'sizes="{esc(sizes)}" width="1200" height="630" alt="{esc(alt)}" '
+        f'<img src="{esc(cover)}"{responsive} width="1200" height="630" alt="{esc(alt)}" '
         f'decoding="async" {priority}>'
     )
 
@@ -691,7 +701,7 @@ for target in DIST.rglob('*.html'):
     path = '/' if relative == 'index.html' else '/'+target.parent.relative_to(DIST).as_posix()+'/'
     if relative in generated or relative.startswith('blog/'):
         continue
-    text = re.sub(r'(?:<div class="marquee-strip".*?</div>\s*</div>\s*)?<header class="site-header">.*?</header>',lambda m:header(path),text,count=1,flags=re.S)
+    text = re.sub(r'(?:<aside class="header-highlights"[^>]*>.*?</aside>\s*)?(?:<div class="marquee-strip".*?</div>\s*</div>\s*)?<header class="site-header">.*?</header>',lambda m:header(path),text,count=1,flags=re.S)
     text = re.sub(r'<footer\b.*?</footer>',lambda m:footer(),text,count=1,flags=re.S)
     if 'href="/content.css"' not in text:
         text = text.replace('</head>','<link rel="stylesheet" href="/content.css"><link rel="alternate" type="application/rss+xml" title="Inframan engineering blog" href="/blog/feed.xml"></head>')

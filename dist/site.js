@@ -22,10 +22,13 @@
       menu.setAttribute('aria-expanded', String(open));
       menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
       nav.classList.toggle('open', open);
+      if (open) nav.querySelector('button, a')?.focus();
+      else closeMenu();
     });
     nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && nav.classList.contains('open')) {
+        if (nav.querySelector('.nav-dropdown-trigger[aria-expanded="true"]')) return;
         closeMenu();
         menu.focus();
       }
@@ -34,6 +37,9 @@
       if (!nav.classList.contains('open')) return;
       if (nav.contains(event.target) || menu.contains(event.target)) return;
       closeMenu();
+    });
+    document.addEventListener('focusin', (event) => {
+      if (nav.classList.contains('open') && event.target !== menu && !nav.contains(event.target)) closeMenu();
     });
     const desktopMedia = window.matchMedia('(min-width: 961px)');
     const handleViewport = () => {
@@ -71,7 +77,10 @@
       }
     });
     drop.addEventListener('pointerleave', (e) => {
-      if (wide.matches && e.pointerType !== 'touch') setOpen(false);
+      if (wide.matches && e.pointerType !== 'touch' && !panel?.contains(document.activeElement)) setOpen(false);
+    });
+    drop.addEventListener('focusout', (e) => {
+      if (!drop.contains(e.relatedTarget)) setOpen(false);
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && trigger?.getAttribute('aria-expanded') === 'true') {

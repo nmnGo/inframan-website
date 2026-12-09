@@ -18,3 +18,12 @@ All eight supplied audits were reviewed against the GitHub build, the live site 
 The public feed and the GitHub build now have the same 44 article URLs. Docker’s post-quantum article retains its published December 7, 2026 date. The right-sizing, rollback, investigation agents and managed Kubernetes posts appeared live with dates in November or December 2027. Their build omits those dates from the visible page, structured data and feed until original dates can be confirmed. The other 39 articles retain the publication dates recorded in GitHub.
 
 GitHub write access and Sites publishing access are separate. Production publication at https://getinframan.online/ requires editor access to the Site attached to that domain. The audit's proposed domain migration and new commercial tiers require separate owner decisions.
+
+## December 9 verification
+
+- Compared the live desktop and mobile wordmark, navigation positions and staging button with the updated header. The announcement strip uses stationary text and one setup link. The mobile menu supports keyboard focus, Escape and scrolling on short screens.
+- Checked the homepage and eight additional pages at 360, 390, 430, 768, 1024, 1440 and 1920 CSS pixels. None had horizontal overflow. All 162 HTML documents, including the 404 page, have a single site header.
+- The static validator found all 161 sitemap URLs reachable from the homepage and passed 20,264 local reference checks. All 65 external link destinations responded, including two redirects.
+- Verified all 44 article pages have a cover, a staging guide link and a demo link. Six formerly unillustrated articles reuse relevant artwork from the library. The NGINX guide uses its original cover. The blog index keeps the thumbnails decorative because their enclosing links already contain the article titles.
+- Verified the pricing FAQ against the documented production GKE pools. Three zones account for six system nodes and three monitoring nodes. Build and application capacity add to the provider bill.
+- Aligned the homepage with the architecture and audit documentation on workload location, control-plane hosting, EKS provisioning and cloud logging. The MCP example now illustrates a question a user can ask.
