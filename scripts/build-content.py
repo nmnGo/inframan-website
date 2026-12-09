@@ -91,11 +91,12 @@ def mode_link(path):
 
 HIGHLIGHTS = (
     '<aside class="header-highlights" aria-label="Platform highlights">'
-    '<div class="header-highlight-window">'
+    '<div class="header-highlight-window"><div class="header-highlight-track"><div class="header-highlight-group">'
     '<span>Use MCP with Claude or Cursor</span>'
-    '<span hidden>Kubernetes in your AWS or Google Cloud</span>'
-    '<span hidden>In-cluster metrics, logs, and traces</span>'
-    '</div>'
+    '<span>Kubernetes in your AWS or Google Cloud account</span>'
+    '<span>Deploy to EKS or GKE from GitHub</span>'
+    '<span>In-cluster metrics, logs, and traces</span>'
+    '</div></div></div>'
     '<a href="/docs/">Docs <span aria-hidden="true">→</span></a>'
     '<button class="header-highlights-toggle" type="button" aria-label="Pause announcements" hidden></button>'
     '</aside>'

@@ -5,43 +5,19 @@
     return;
   }
 
-  const highlights = document.querySelector('.header-highlights');
-  if (highlights) {
-    const viewport = highlights.querySelector('.header-highlight-window');
-    const messages = [...viewport.children];
+  const track = document.querySelector('.header-highlight-track');
+  if (track) {
+    const highlights = track.closest('.header-highlights');
     const toggle = highlights.querySelector('.header-highlights-toggle');
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let active = 0;
-    let timer;
-    let paused = false;
-
-    function scheduleNextHighlight() {
-      clearTimeout(timer);
-      toggle.hidden = motion.matches;
-      if (paused || motion.matches || document.hidden || highlights.matches(':hover, :focus-within')) return;
-      timer = setTimeout(() => {
-        messages[active].hidden = true;
-        active = (active + 1) % messages.length;
-        messages[active].hidden = false;
-        viewport.classList.add('is-rotating');
-        scheduleNextHighlight();
-      }, 6000);
-    }
-
+    const repeat = track.firstElementChild.cloneNode(true);
+    repeat.setAttribute('aria-hidden', 'true');
+    track.append(repeat);
+    highlights.classList.add('has-ticker');
+    toggle.hidden = false;
     toggle.addEventListener('click', () => {
-      paused = !paused;
+      const paused = highlights.classList.toggle('is-paused');
       toggle.setAttribute('aria-label', paused ? 'Play announcements' : 'Pause announcements');
-      scheduleNextHighlight();
     });
-    highlights.addEventListener('pointerenter', scheduleNextHighlight);
-    highlights.addEventListener('pointerleave', scheduleNextHighlight);
-    highlights.addEventListener('focusin', scheduleNextHighlight);
-    highlights.addEventListener('focusout', (event) => {
-      if (!highlights.contains(event.relatedTarget)) requestAnimationFrame(scheduleNextHighlight);
-    });
-    motion.addEventListener('change', scheduleNextHighlight);
-    document.addEventListener('visibilitychange', scheduleNextHighlight);
-    scheduleNextHighlight();
   }
 
   const menu = document.querySelector('.menu-toggle');
